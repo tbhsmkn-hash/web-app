@@ -87,51 +87,93 @@
     </div>
   </div>
 
-  <!-- Auth Modal (Login / Register Supabase Auth - Responsive Bottom Sheet on Mobile) -->
+  <!-- Auth Modal (Login / Daftar Staf) -->
   <div id="auth-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-8 border border-slate-100 max-h-[92vh] overflow-y-auto">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
       <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden"></div>
-      <div class="flex justify-between items-start mb-6">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-600/20">
-            <i data-lucide="wifi" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h2 class="text-xl font-bold text-slate-900">Autentikasi Staf</h2>
-            <p class="text-xs text-slate-500">Login Supabase Auth untuk akses penuh RLS</p>
-          </div>
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 id="auth-modal-title" class="text-base font-bold text-slate-900">Login Staf Mitra Billing</h3>
+          <p class="text-xs text-slate-500">Autentikasi Supabase Auth untuk akses RLS</p>
         </div>
-        <button onclick="toggleAuthModal(false)" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-xl">
+        <button onclick="toggleAuthModal(false)" aria-label="Tutup Login" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-
-      <!-- Tab Login / Register -->
-      <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-5">
-        <button id="tab-login" onclick="switchAuthMode('login')" class="min-h-[44px] py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">Masuk</button>
-        <button id="tab-register" onclick="switchAuthMode('register')" class="min-h-[44px] py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">Daftar Staf Baru</button>
-      </div>
-
-      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
-        <div id="register-name-group" class="hidden">
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap Staf</label>
-          <input type="text" id="auth-fullname" placeholder="Contoh: Budi Santoso" class="w-full min-h-[44px] px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+      <form onsubmit="handleAuthSubmit(event)" class="pt-4 space-y-3.5 text-xs">
+        <div id="auth-fullname-wrap" class="hidden">
+          <label class="block font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
+          <input type="text" id="auth-fullname" placeholder="Admin ISP" class="w-full min-h-[44px] px-3 py-2 border border-slate-200 rounded-xl" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label>
-          <input type="email" id="auth-email" required placeholder="admin@isp.local" class="w-full min-h-[44px] px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <label class="block font-semibold text-slate-700 mb-1">Email *</label>
+          <input type="email" id="auth-email" required placeholder="admin@isp.local" class="w-full min-h-[44px] px-3 py-2 border border-slate-200 rounded-xl" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
-          <input type="password" id="auth-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full min-h-[44px] px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <label class="block font-semibold text-slate-700 mb-1">Password *</label>
+          <input type="password" id="auth-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full min-h-[44px] px-3 py-2 border border-slate-200 rounded-xl" />
         </div>
-        <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 leading-relaxed">
-          <strong>Info RLS Supabase:</strong> Jika kebijakan RLS pada database Anda membatasi akses hanya untuk peran <code>authenticated</code>, silakan masuk/daftar akun staf di sini agar data muncul dan dapat disimpan.
-        </div>
-        <button type="submit" id="auth-submit-btn" class="w-full min-h-[48px] py-3 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm rounded-xl shadow-md shadow-brand-600/20 transition flex items-center justify-center gap-2">
-          <i data-lucide="log-in" class="w-4 h-4"></i>
-          <span>Masuk ke Mitra Billing</span>
+        <button type="submit" id="auth-submit-btn" class="w-full min-h-[46px] py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+          Masuk Sekarang
         </button>
+        <div class="text-center pt-1">
+          <button type="button" onclick="switchAuthMode()" id="auth-switch-btn" class="text-xs font-semibold text-brand-600 hover:text-brand-700">
+            Belum punya akun staf? Daftar Baru
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Detail Record (View) -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-100 max-h-[88vh] flex flex-col">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden"></div>
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2 bg-brand-50 text-brand-600 rounded-xl">
+            <i data-lucide="eye" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="detail-modal-title" class="text-base font-bold text-slate-900">Detail Data</h3>
+            <p id="detail-modal-subtitle" class="text-xs text-slate-500">Informasi lengkap record Supabase</p>
+          </div>
+        </div>
+        <button onclick="closeDetailModal()" aria-label="Tutup Detail" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="detail-modal-body" class="py-4 overflow-y-auto space-y-2.5 text-xs"></div>
+      <div class="pt-3 border-t border-slate-100 flex justify-end">
+        <button onclick="closeDetailModal()" class="min-h-[42px] px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit Record -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-100 max-h-[90vh] flex flex-col">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden"></div>
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2 bg-amber-50 text-amber-600 rounded-xl">
+            <i data-lucide="pencil" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="edit-modal-title" class="text-base font-bold text-slate-900">Edit Data</h3>
+            <p id="edit-modal-subtitle" class="text-xs text-slate-500">Perbarui data langsung ke Supabase</p>
+          </div>
+        </div>
+        <button onclick="closeEditModal()" aria-label="Tutup Edit" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="edit-modal-form" onsubmit="handleEditFormSubmit(event)" class="py-4 overflow-y-auto space-y-3.5 text-xs">
+        <div id="edit-modal-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeEditModal()" class="min-h-[42px] px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Batal</button>
+          <button type="submit" class="min-h-[42px] px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">Simpan Perubahan</button>
+        </div>
       </form>
     </div>
   </div>
@@ -155,6 +197,10 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="mobile-role-badge" onclick="cycleTestRole()" title="Indikator & Penguji Peran (Klik untuk uji Admin/Staf)" class="min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition flex items-center gap-1">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+          <span id="mobile-role-text">Staff</span>
+        </button>
         <button onclick="refreshAllData()" aria-label="Sinkronkan Data" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 rounded-xl transition" title="Sinkronkan Supabase">
           <i data-lucide="refresh-cw" class="w-5 h-5"></i>
         </button>
@@ -258,7 +304,16 @@
       </nav>
 
       <!-- User Session Footer -->
-      <div class="p-4 border-t border-slate-800">
+      <div class="p-4 border-t border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between gap-2 bg-slate-800/70 px-3 py-2 rounded-xl border border-slate-700/70">
+          <div class="text-[11px]">
+            <span class="text-slate-400">Hak Akses:</span>
+            <span id="sidebar-role-badge" class="ml-1 px-2 py-0.5 rounded-md font-bold bg-slate-700 text-slate-200">STAFF</span>
+          </div>
+          <button type="button" onclick="cycleTestRole()" class="text-[11px] font-semibold text-brand-400 hover:text-brand-300 underline">
+            Uji Role
+          </button>
+        </div>
         <div id="user-session-card" class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <p id="session-user-name" class="text-xs font-semibold text-white truncate">Mode Anonim (Publik)</p>
@@ -397,7 +452,7 @@
           <div class="flex flex-wrap gap-2 shrink-0">
             <span class="px-3 py-1.5 bg-white/10 rounded-xl text-xs font-medium">PostgreSQL</span>
             <span class="px-3 py-1.5 bg-white/10 rounded-xl text-xs font-medium">Supabase JS v2</span>
-            <span class="px-3 py-1.5 bg-white/10 rounded-xl text-xs font-medium">Responsive UI</span>
+            <span class="px-3 py-1.5 bg-white/10 rounded-xl text-xs font-medium">Router Control</span>
           </div>
         </div>
 
@@ -409,9 +464,7 @@
               <h3 class="font-bold text-slate-900 text-sm">Tagihan Terbaru</h3>
               <button onclick="navigateTo('bills')" class="min-h-[36px] px-2 text-xs font-semibold text-brand-600 hover:text-brand-700">Lihat Semua &rarr;</button>
             </div>
-            <!-- Mobile Card List -->
             <div id="dash-recent-bills-mobile" class="divide-y divide-slate-100 md:hidden"></div>
-            <!-- Desktop Table -->
             <div class="hidden md:block overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
@@ -435,9 +488,7 @@
               <h3 class="font-bold text-slate-900 text-sm">Tiket Gangguan & Instalasi</h3>
               <button onclick="navigateTo('tickets')" class="min-h-[36px] px-2 text-xs font-semibold text-brand-600 hover:text-brand-700">Kelola Tiket &rarr;</button>
             </div>
-            <!-- Mobile Card List -->
             <div id="dash-recent-tickets-mobile" class="divide-y divide-slate-100 md:hidden"></div>
-            <!-- Desktop Table -->
             <div class="hidden md:block overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
@@ -464,7 +515,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Data Pelanggan</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Kelola pelanggan aktif, isolir layanan, dan paket berlangganan.</p>
+            <p class="text-xs sm:text-sm text-slate-500">Kelola pelanggan aktif, isolir layanan router, dan paket berlangganan.</p>
           </div>
           <div class="flex items-center gap-2 w-full sm:w-auto">
             <input type="text" id="search-customers" oninput="renderCustomers()" placeholder="Cari nama, kode, PPPoE..." class="min-h-[44px] px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl flex-1 sm:w-64 focus:outline-none focus:ring-2 focus:ring-brand-500" />
@@ -550,13 +601,16 @@
                   <th class="px-4 py-3.5">Paket & PPPoE</th>
                   <th class="px-4 py-3.5">Tgl Tagih</th>
                   <th class="px-4 py-3.5">Status</th>
-                  <th class="px-4 py-3.5 text-right">Aksi</th>
+                  <th class="px-4 py-3.5 text-right">Aksi & Router</th>
                 </tr>
               </thead>
               <tbody id="table-customers" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
+
+        <!-- Pagination Pelanggan -->
+        <div id="pagination-customers" class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl border border-slate-200/80 shadow-sm text-xs"></div>
       </section>
 
       <!-- ========================================================= -->
@@ -613,10 +667,8 @@
           </form>
         </div>
 
-        <!-- Mobile & Tablet Card List -->
         <div id="cards-packages" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 lg:hidden"></div>
 
-        <!-- Desktop Table -->
         <div class="hidden lg:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -692,10 +744,8 @@
           </form>
         </div>
 
-        <!-- Mobile & Tablet Card List -->
         <div id="cards-bills" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 lg:hidden"></div>
 
-        <!-- Desktop Table -->
         <div class="hidden lg:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -713,6 +763,8 @@
             </table>
           </div>
         </div>
+
+        <div id="pagination-bills" class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl border border-slate-200/80 shadow-sm text-xs"></div>
       </section>
 
       <!-- ========================================================= -->
@@ -777,10 +829,8 @@
           </form>
         </div>
 
-        <!-- Mobile & Tablet Card List -->
         <div id="cards-payments" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 lg:hidden"></div>
 
-        <!-- Desktop Table -->
         <div class="hidden lg:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -798,6 +848,8 @@
             </table>
           </div>
         </div>
+
+        <div id="pagination-payments" class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl border border-slate-200/80 shadow-sm text-xs"></div>
       </section>
 
       <!-- ========================================================= -->
@@ -867,10 +919,8 @@
           </form>
         </div>
 
-        <!-- Mobile & Tablet Card List -->
         <div id="cards-tickets" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 lg:hidden"></div>
 
-        <!-- Desktop Table -->
         <div class="hidden lg:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -932,10 +982,8 @@
           </form>
         </div>
 
-        <!-- Mobile & Tablet Card List -->
         <div id="cards-technicians" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 lg:hidden"></div>
 
-        <!-- Desktop Table -->
         <div class="hidden lg:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -961,8 +1009,8 @@
       <section id="view-devices" class="view-section hidden space-y-5">
         <div class="flex items-center justify-between gap-3">
           <div>
-            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Inventaris Perangkat Jaringan</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Catat ONT/ONU pelanggan, Router, OLT, dan Switch.</p>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Inventaris Perangkat & Kontrol Router</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Catat ONT/ONU pelanggan, Router MikroTik, OLT, dan Switch serta uji koneksi/sinkronisasi router.</p>
           </div>
           <button onclick="toggleFormCard('form-card-device')" class="min-h-[44px] px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0 lg:hidden">
             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -975,13 +1023,13 @@
           <form id="form-device" onsubmit="handleCreateDevice(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Aset Perangkat *</label>
-              <input type="text" name="device_code" required placeholder="DEV-ONT-001" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+              <input type="text" name="device_code" required placeholder="DEV-RTR-001" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Perangkat *</label>
               <select name="device_type" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+                <option value="Router">Router MikroTik</option>
                 <option value="ONT">ONT / ONU</option>
-                <option value="Router">Router WiFi</option>
                 <option value="OLT">OLT</option>
                 <option value="Switch">Switch</option>
                 <option value="Access Point">Access Point</option>
@@ -990,8 +1038,8 @@
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Merek & Model</label>
               <div class="grid grid-cols-2 gap-2">
-                <input type="text" name="brand" placeholder="ZTE / Huawei" class="min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
-                <input type="text" name="model" placeholder="F609 / HG8245H" class="min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+                <input type="text" name="brand" placeholder="MikroTik / ZTE" class="min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+                <input type="text" name="model" placeholder="RB750Gr3 / F609" class="min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
               </div>
             </div>
             <div>
@@ -1003,8 +1051,8 @@
               <input type="text" name="mac_address" placeholder="AA:BB:CC:DD:EE:FF" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">IP Manajemen</label>
-              <input type="text" name="ip_address" placeholder="192.168.1.1" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+              <label class="block text-xs font-semibold text-slate-600 mb-1">IP / Host Router</label>
+              <input type="text" name="ip_address" placeholder="192.168.88.1 atau vpn.isp.id" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Terpasang Pada Pelanggan</label>
@@ -1020,10 +1068,8 @@
           </form>
         </div>
 
-        <!-- Mobile & Tablet Card List -->
         <div id="cards-devices" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 lg:hidden"></div>
 
-        <!-- Desktop Table -->
         <div class="hidden lg:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -1031,7 +1077,7 @@
                 <tr>
                   <th class="px-4 py-3.5">Kode & Jenis</th>
                   <th class="px-4 py-3.5">Merek / Model</th>
-                  <th class="px-4 py-3.5">SN & MAC Address</th>
+                  <th class="px-4 py-3.5">SN & IP/MAC</th>
                   <th class="px-4 py-3.5">Pelanggan / Lokasi</th>
                   <th class="px-4 py-3.5">Status</th>
                   <th class="px-4 py-3.5 text-right">Aksi</th>
@@ -1057,10 +1103,8 @@
           </button>
         </div>
 
-        <!-- Mobile & Tablet Card List -->
         <div id="cards-users" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 lg:hidden"></div>
 
-        <!-- Desktop Table -->
         <div class="hidden lg:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -1086,15 +1130,13 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Log Aktivitas Sistem</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Audit trail otomatis setiap kali data ditambah, diubah, atau dihapus.</p>
+            <p class="text-xs sm:text-sm text-slate-500">Audit trail otomatis setiap kali data ditambah, diubah, dihapus, atau disinkronkan ke router.</p>
           </div>
           <button onclick="loadLogs()" class="min-h-[44px] px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold rounded-xl">Refresh</button>
         </div>
 
-        <!-- Mobile & Tablet Card List -->
         <div id="cards-logs" class="space-y-3 lg:hidden"></div>
 
-        <!-- Desktop Table -->
         <div class="hidden lg:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -1118,7 +1160,7 @@
       <section id="view-config" class="view-section hidden space-y-5">
         <div>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Konfigurasi Sistem (system_config)</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Ubah profil perusahaan ISP dan aturan billing langsung ke tabel <code>system_config</code>.</p>
+          <p class="text-xs sm:text-sm text-slate-500">Ubah profil perusahaan ISP, aturan billing, dan kontrol router MikroTik langsung ke tabel <code>system_config</code>.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1170,6 +1212,54 @@
             </button>
           </form>
         </div>
+
+        <!-- Konfigurasi Kontrol Router MikroTik -->
+        <form onsubmit="handleSaveRouterConfig(event)" class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="router" class="w-4 h-4 text-brand-600"></i>
+                <span>Kontrol Router MikroTik (Bridge / Webhook)</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Kirim perintah isolir/buka isolir PPPoE secara otomatis ke server API MikroTik saat status pelanggan diubah.</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 self-start sm:self-auto">Key: router_control</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Endpoint URL Router Bridge (HTTPS)</label>
+              <input type="url" id="cfg-router-webhook-url" placeholder="https://mikrotik-bridge.ispanda.com/api/pppoe/sync" class="w-full min-h-[44px] px-3.5 py-2 text-sm border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">API / Bearer Token (Opsional)</label>
+              <input type="password" id="cfg-router-api-token" placeholder="Token otentikasi bridge router" class="w-full min-h-[44px] px-3.5 py-2 text-sm border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">PPP Profile Isolir di MikroTik</label>
+              <input type="text" id="cfg-router-isolate-profile" placeholder="ISOLIR" class="w-full min-h-[44px] px-3.5 py-2 text-sm border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">PPP Profile Aktif / Default</label>
+              <input type="text" id="cfg-router-active-profile" placeholder="default" class="w-full min-h-[44px] px-3.5 py-2 text-sm border border-slate-200 rounded-xl" />
+            </div>
+          </div>
+
+          <label class="flex items-center gap-3 pt-1 min-h-[44px] cursor-pointer">
+            <input type="checkbox" id="cfg-router-auto-sync" class="w-5 h-5 rounded text-brand-600 focus:ring-brand-500" />
+            <span class="text-sm text-slate-700 font-medium">Kirim perintah otomatis ke router saat status pelanggan diubah menjadi <code>suspended</code> atau <code>active</code></span>
+          </label>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="submit" class="min-h-[46px] px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+              Simpan Konfigurasi Router
+            </button>
+            <button type="button" onclick="testRouterBridgeConnection()" class="min-h-[46px] px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold rounded-xl transition flex items-center gap-2">
+              <i data-lucide="activity" class="w-4 h-4"></i>
+              <span>Uji Koneksi Bridge</span>
+            </button>
+          </div>
+        </form>
       </section>
 
     </main>
@@ -1215,7 +1305,10 @@
     const appState = {
       activeView: 'dashboard',
       currentUser: null,
+      currentRole: 'cs',
+      roleOverride: null,
       authMode: 'login',
+      editingContext: null,
       customers: [],
       packages: [],
       bills: [],
@@ -1225,275 +1318,615 @@
       devices: [],
       users: [],
       logs: [],
-      configs: {}
+      configs: {},
+      pagination: {
+        pageSize: 20,
+        customers: { page: 1, status: 'all' },
+        bills: { page: 1, status: 'all', search: '' },
+        payments: { page: 1, status: 'all', search: '' }
+      }
     };
 
-    const VIEW_METADATA = {
-      dashboard: { title: 'Dashboard', quickTarget: 'customers', quickLabel: '+ Pelanggan' },
-      customers: { title: 'Pelanggan', formId: 'form-card-customer', quickLabel: '+ Pelanggan' },
-      packages: { title: 'Paket Internet', formId: 'form-card-package', quickLabel: '+ Paket' },
-      bills: { title: 'Tagihan', formId: 'form-card-bill', quickLabel: '+ Invoice' },
-      payments: { title: 'Pembayaran', formId: 'form-card-payment', quickLabel: '+ Bayar' },
-      tickets: { title: 'Tiket NOC', formId: 'form-card-ticket', quickLabel: '+ Tiket' },
-      technicians: { title: 'Teknisi', formId: 'form-card-technician', quickLabel: '+ Teknisi' },
-      devices: { title: 'Perangkat', formId: 'form-card-device', quickLabel: '+ Aset' },
-      users: { title: 'Pengguna Staf', quickTarget: 'auth', quickLabel: '+ Staf' },
-      logs: { title: 'Activity Logs', quickTarget: 'refresh', quickLabel: 'Refresh' },
-      config: { title: 'System Config', quickTarget: 'refresh', quickLabel: 'Sync' }
-    };
-
-    // 3. UTILITAS UI (TOAST, CONFIRM MODAL, COLLAPSIBLE FORM)
-    function toggleFormCard(cardId) {
-      const card = document.getElementById(cardId);
-      if (!card) return;
-      card.classList.toggle('hidden');
-      if (!card.classList.contains('hidden')) {
-        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-
-    function handleMobileQuickAdd() {
-      const meta = VIEW_METADATA[appState.activeView] || VIEW_METADATA.dashboard;
-      if (meta.formId) {
-        const card = document.getElementById(meta.formId);
-        if (card) {
-          card.classList.remove('hidden');
-          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          const firstInput = card.querySelector('input, select');
-          if (firstInput) firstInput.focus();
-        }
-      } else if (meta.quickTarget === 'auth') {
-        toggleAuthModal(true);
-      } else if (meta.quickTarget === 'refresh') {
-        refreshAllData();
-      } else if (meta.quickTarget) {
-        navigateTo(meta.quickTarget);
-      }
-    }
-
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const colors = {
-        success: 'bg-emerald-600 text-white border-emerald-500',
-        error: 'bg-rose-600 text-white border-rose-500',
-        info: 'bg-slate-800 text-white border-slate-700'
+    function getPaginatedSlice(items, entityKey) {
+      const state = appState.pagination[entityKey];
+      const pageSize = appState.pagination.pageSize;
+      const totalItems = items.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+      if (state.page < 1) state.page = 1;
+      const startIndex = (state.page - 1) * pageSize;
+      return {
+        slice: items.slice(startIndex, startIndex + pageSize),
+        page: state.page,
+        totalPages,
+        totalItems,
+        startNum: totalItems === 0 ? 0 : startIndex + 1,
+        endNum: Math.min(startIndex + pageSize, totalItems)
       };
-      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-medium flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
-      toast.innerHTML = `
-        <span>${escapeHtml(message)}</span>
-        <button onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100">&times;</button>
+    }
+
+    function changeEntityPage(entityKey, newPage) {
+      appState.pagination[entityKey].page = newPage;
+      if (entityKey === 'customers') renderCustomers();
+      if (entityKey === 'bills') renderBills();
+      if (entityKey === 'payments') renderPayments();
+    }
+
+    function setEntityStatusFilter(entityKey, statusVal) {
+      appState.pagination[entityKey].status = statusVal;
+      appState.pagination[entityKey].page = 1;
+      if (entityKey === 'customers') renderCustomers();
+      if (entityKey === 'bills') renderBills();
+      if (entityKey === 'payments') renderPayments();
+    }
+
+    function renderPaginationBar(containerId, entityKey, meta) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      if (meta.totalItems === 0) {
+        el.innerHTML = '<span class="text-slate-400">Menampilkan 0 data</span>';
+        return;
+      }
+      el.innerHTML = `
+        <div class="text-slate-600">
+          Menampilkan <strong class="text-slate-900">${meta.startNum}–${meta.endNum}</strong> dari <strong class="text-slate-900">${meta.totalItems}</strong> data (20 / halaman)
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="changeEntityPage('${entityKey}', ${meta.page - 1})" ${meta.page <= 1 ? 'disabled' : ''}
+            class="min-h-[36px] px-3 py-1.5 rounded-xl border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition">
+            &larr; Sebelumnya
+          </button>
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100 font-bold text-slate-800">
+            Hal ${meta.page} / ${meta.totalPages}
+          </span>
+          <button type="button" onclick="changeEntityPage('${entityKey}', ${meta.page + 1})" ${meta.page >= meta.totalPages ? 'disabled' : ''}
+            class="min-h-[36px] px-3 py-1.5 rounded-xl border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition">
+            Berikutnya &rarr;
+          </button>
+        </div>
       `;
+    }
+
+    function ensureFilterBars() {
+      const custSearch = document.getElementById('search-customers');
+      if (custSearch && !document.getElementById('filter-status-customers')) {
+        custSearch.setAttribute('oninput', "appState.pagination.customers.page = 1; renderCustomers()");
+        const sel = document.createElement('select');
+        sel.id = 'filter-status-customers';
+        sel.className = 'min-h-[44px] px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl text-slate-700';
+        sel.innerHTML = `
+          <option value="all">Semua Status</option>
+          <option value="active">Active</option>
+          <option value="pending_install">Pending Install</option>
+          <option value="suspended">Suspended (Isolir)</option>
+          <option value="terminated">Terminated</option>
+        `;
+        sel.onchange = (e) => setEntityStatusFilter('customers', e.target.value);
+        custSearch.parentElement.insertBefore(sel, custSearch);
+      }
+
+      const billsSection = document.getElementById('view-bills');
+      if (billsSection && !document.getElementById('filter-bar-bills')) {
+        const bar = document.createElement('div');
+        bar.id = 'filter-bar-bills';
+        bar.className = 'flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm';
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-500 mr-1">Filter Status:</span>
+            <select id="filter-status-bills" onchange="setEntityStatusFilter('bills', this.value)" class="min-h-[40px] px-3 py-1.5 text-xs font-semibold border border-slate-200 rounded-xl bg-white text-slate-700">
+              <option value="all">Semua Tagihan</option>
+              <option value="unpaid">Unpaid (Belum Bayar)</option>
+              <option value="partial">Partial (Cicilan)</option>
+              <option value="paid">Paid (Lunas)</option>
+              <option value="overdue">Overdue (Jatuh Tempo)</option>
+              <option value="void">Void</option>
+            </select>
+          </div>
+          <input type="text" id="search-bills" oninput="appState.pagination.bills.search = this.value; appState.pagination.bills.page = 1; renderBills();"
+            placeholder="Cari no. invoice atau nama pelanggan..." class="min-h-[40px] px-3.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl sm:w-72 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        `;
+        const formCard = document.getElementById('form-card-bill');
+        billsSection.insertBefore(bar, formCard.nextSibling);
+      }
+
+      const paymentsSection = document.getElementById('view-payments');
+      if (paymentsSection && !document.getElementById('filter-bar-payments')) {
+        const bar = document.createElement('div');
+        bar.id = 'filter-bar-payments';
+        bar.className = 'flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm';
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-500 mr-1">Filter Status:</span>
+            <select id="filter-status-payments" onchange="setEntityStatusFilter('payments', this.value)" class="min-h-[40px] px-3 py-1.5 text-xs font-semibold border border-slate-200 rounded-xl bg-white text-slate-700">
+              <option value="all">Semua Pembayaran</option>
+              <option value="success">Success (Sah)</option>
+              <option value="pending">Pending</option>
+              <option value="failed">Failed</option>
+              <option value="refunded">Refunded</option>
+            </select>
+          </div>
+          <input type="text" id="search-payments" oninput="appState.pagination.payments.search = this.value; appState.pagination.payments.page = 1; renderPayments();"
+            placeholder="Cari kode bayar, invoice, pelanggan..." class="min-h-[40px] px-3.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl sm:w-72 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        `;
+        const formCard = document.getElementById('form-card-payment');
+        paymentsSection.insertBefore(bar, formCard.nextSibling);
+      }
+    }
+
+    function getEffectiveRole() {
+      if (appState.roleOverride) return appState.roleOverride;
+      return appState.currentUser ? appState.currentRole : 'admin';
+    }
+
+    function isAdminRole() {
+      return getEffectiveRole() === 'admin';
+    }
+
+    function updateRoleUI() {
+      const role = getEffectiveRole();
+      const isAdmin = role === 'admin';
+      const label = isAdmin ? 'ADMIN' : String(role || 'STAFF').toUpperCase();
+
+      const sideBadge = document.getElementById('sidebar-role-badge');
+      if (sideBadge) {
+        sideBadge.textContent = label;
+        sideBadge.className = isAdmin
+          ? 'ml-1 px-2 py-0.5 rounded-md font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+          : 'ml-1 px-2 py-0.5 rounded-md font-bold bg-slate-700 text-slate-200';
+      }
+
+      const mobBadge = document.getElementById('mobile-role-badge');
+      const mobText = document.getElementById('mobile-role-text');
+      if (mobText) mobText.textContent = label;
+      if (mobBadge) {
+        mobBadge.className = isAdmin
+          ? 'min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition flex items-center gap-1 bg-emerald-50 text-emerald-700 border-emerald-200'
+          : 'min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition flex items-center gap-1 bg-slate-100 text-slate-700 border-slate-200';
+      }
+    }
+
+    function cycleTestRole() {
+      const order = ['admin', 'kasir', 'cs', 'teknisi'];
+      const current = getEffectiveRole();
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      appState.roleOverride = next;
+      updateRoleUI();
+      renderCurrentSection();
+      showToast(`Mode uji peran diubah ke: ${next.toUpperCase()}`, 'info');
+    }
+
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRupiah(num) {
+      const n = Number(num || 0);
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        maximumFractionDigits: 0
+      }).format(n);
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr);
+      if (Number.isNaN(d.getTime())) return String(dateStr);
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function renderStatusBadge(status) {
+      const s = String(status || '').toLowerCase();
+      const map = {
+        active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        paid: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        success: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        resolved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        unpaid: 'bg-rose-50 text-rose-700 border-rose-200',
+        overdue: 'bg-rose-50 text-rose-700 border-rose-200',
+        suspended: 'bg-rose-50 text-rose-700 border-rose-200',
+        failed: 'bg-rose-50 text-rose-700 border-rose-200',
+        partial: 'bg-amber-50 text-amber-700 border-amber-200',
+        pending: 'bg-amber-50 text-amber-700 border-amber-200',
+        pending_install: 'bg-amber-50 text-amber-700 border-amber-200',
+        open: 'bg-amber-50 text-amber-700 border-amber-200',
+        in_progress: 'bg-blue-50 text-blue-700 border-blue-200',
+        terminated: 'bg-slate-100 text-slate-600 border-slate-200',
+        void: 'bg-slate-100 text-slate-600 border-slate-200',
+        closed: 'bg-slate-100 text-slate-600 border-slate-200',
+        cancelled: 'bg-slate-100 text-slate-600 border-slate-200',
+        refunded: 'bg-slate-100 text-slate-600 border-slate-200'
+      };
+      const cls = map[s] || 'bg-slate-100 text-slate-700 border-slate-200';
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cls}">${escapeHtml(status || '-')}</span>`;
+    }
+
+    function renderActionButtons({ table, id, label, onView, onEdit }) {
+      const canManage = isAdminRole();
+      const viewBtn = onView
+        ? `<button type="button" onclick="${onView}" title="Lihat Detail" aria-label="Lihat Detail" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-600 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition"><i data-lucide="eye" class="w-4 h-4"></i></button>`
+        : '';
+      const editBtn = (canManage && onEdit)
+        ? `<button type="button" onclick="${onEdit}" title="Edit Data (Khusus Admin)" aria-label="Edit Data" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-600 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>`
+        : '';
+      const deleteBtn = canManage
+        ? `<button type="button" onclick="confirmDeleteRecord('${table}', '${id}', '${escapeHtml(label)}')" title="Hapus Data (Khusus Admin)" aria-label="Hapus Data" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
+        : '';
+      return `<div class="inline-flex items-center gap-1">${viewBtn}${editBtn}${deleteBtn}</div>`;
+    }
+
+    // =========================================================
+    // FUNGSI KONTROL ROUTER (ISOLIR / BUKA ISOLIR / SYNC BRIDGE)
+    // =========================================================
+    function getRouterControlConfig() {
+      const cfg = appState.configs.router_control || {};
+      return {
+        webhookUrl: String(cfg.webhook_url || '').trim(),
+        apiToken: String(cfg.api_token || '').trim(),
+        isolateProfile: String(cfg.isolate_profile || 'ISOLIR').trim() || 'ISOLIR',
+        activeProfile: String(cfg.active_profile || 'default').trim() || 'default',
+        autoSync: Boolean(cfg.auto_sync)
+      };
+    }
+
+    async function syncCustomerRouterIsolation(customer, targetStatus, options = {}) {
+      const { silentIfUnconfigured = true } = options;
+      if (!customer) return { ok: false, reason: 'Pelanggan tidak ditemukan' };
+
+      const routerCfg = getRouterControlConfig();
+      const action = targetStatus === 'suspended' ? 'isolate' : 'unisolate';
+      const pppoeProfile = targetStatus === 'suspended' ? routerCfg.isolateProfile : routerCfg.activeProfile;
+      const matchedDevice = appState.devices.find(d => d.customer_id === customer.id && d.ip_address);
+
+      const payload = {
+        action,
+        customer_id: customer.id,
+        customer_code: customer.customer_code,
+        customer_name: customer.full_name,
+        pppoe_username: customer.pppoe_username || null,
+        target_status: targetStatus,
+        pppoe_profile: pppoeProfile,
+        router_host: matchedDevice?.ip_address || null,
+        timestamp: new Date().toISOString()
+      };
+
+      if (!routerCfg.webhookUrl) {
+        await writeActivityLog('ROUTER_SYNC_SKIPPED', 'customers', customer.id, {
+          ...payload,
+          reason: 'Endpoint router_control belum dikonfigurasi'
+        });
+        if (!silentIfUnconfigured) {
+          showToast('Endpoint Bridge Router belum diisi di menu System Config.', 'info');
+        }
+        return { ok: false, skipped: true };
+      }
+
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (routerCfg.apiToken) {
+          headers['Authorization'] = `Bearer ${routerCfg.apiToken}`;
+          headers['X-Router-Token'] = routerCfg.apiToken;
+        }
+
+        const resp = await fetch(routerCfg.webhookUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+
+        let respBody = null;
+        try { respBody = await resp.json(); } catch (_) {}
+
+        if (!resp.ok) {
+          const errMsg = respBody?.message || `HTTP ${resp.status}`;
+          await writeActivityLog('ROUTER_SYNC_FAILED', 'customers', customer.id, { ...payload, error: errMsg });
+          showToast(`Perintah router gagal (${errMsg}). Status di database tetap tersimpan.`, 'error');
+          return { ok: false, error: errMsg };
+        }
+
+        await writeActivityLog('ROUTER_SYNC_SUCCESS', 'customers', customer.id, { ...payload, response: respBody });
+        showToast(
+          action === 'isolate'
+            ? `Router disinkronkan: ${customer.pppoe_username || customer.full_name} dipindah ke profil ${pppoeProfile}.`
+            : `Router disinkronkan: isolir dibuka untuk ${customer.pppoe_username || customer.full_name}.`,
+          'success'
+        );
+        return { ok: true, data: respBody };
+      } catch (err) {
+        await writeActivityLog('ROUTER_SYNC_ERROR', 'customers', customer.id, {
+          ...payload,
+          error: String(err.message || err)
+        });
+        showToast(`Gagal menghubungi Bridge Router: ${err.message || err}`, 'error');
+        return { ok: false, error: err.message || String(err) };
+      }
+    }
+
+    async function toggleCustomerIsolation(customerId) {
+      if (!isAdminRole()) {
+        showToast('Kontrol isolir/buka isolir router hanya tersedia untuk role ADMIN.', 'error');
+        return;
+      }
+      const cust = appState.customers.find(c => c.id === customerId);
+      if (!cust) return;
+
+      const isCurrentlySuspended = cust.status === 'suspended';
+      const nextStatus = isCurrentlySuspended ? 'active' : 'suspended';
+      const verb = isCurrentlySuspended ? 'Buka Isolir (Aktifkan)' : 'Isolir Layanan (Suspend)';
+
+      const ok = await askConfirm({
+        title: `Kontrol Router: ${verb}`,
+        message: `${verb} untuk pelanggan "${cust.full_name}" (${cust.pppoe_username || cust.customer_code})? Status database akan diperbarui dan perintah sinkronisasi dikirim ke router jika aktif.`,
+        okText: isCurrentlySuspended ? 'Ya, Aktifkan' : 'Ya, Isolir'
+      });
+      if (!ok) return;
+
+      const { error } = await db.from('customers').update({ status: nextStatus }).eq('id', cust.id);
+      if (error) {
+        showToast(`Gagal memperbarui status pelanggan: ${error.message}`, 'error');
+        return;
+      }
+
+      await writeActivityLog('TOGGLE_CUSTOMER_ISOLATION', 'customers', cust.id, {
+        previous_status: cust.status,
+        new_status: nextStatus,
+        pppoe_username: cust.pppoe_username || null
+      });
+
+      await syncCustomerRouterIsolation({ ...cust, status: nextStatus }, nextStatus, { silentIfUnconfigured: false });
+      await refreshAllData();
+    }
+
+    async function testRouterBridgeConnection() {
+      if (!isAdminRole()) {
+        showToast('Uji koneksi router hanya tersedia untuk role ADMIN.', 'error');
+        return;
+      }
+      const urlInput = document.getElementById('cfg-router-webhook-url');
+      const tokenInput = document.getElementById('cfg-router-api-token');
+      const webhookUrl = (urlInput ? urlInput.value : getRouterControlConfig().webhookUrl).trim();
+      const apiToken = (tokenInput ? tokenInput.value : getRouterControlConfig().apiToken).trim();
+
+      if (!webhookUrl) {
+        showToast('Masukkan URL Endpoint Bridge Router terlebih dahulu.', 'error');
+        return;
+      }
+
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (apiToken) {
+          headers['Authorization'] = `Bearer ${apiToken}`;
+          headers['X-Router-Token'] = apiToken;
+        }
+        const resp = await fetch(webhookUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ action: 'ping', source: 'mitra-billing', timestamp: new Date().toISOString() })
+        });
+        if (!resp.ok) {
+          showToast(`Bridge merespons status ${resp.status}. Periksa URL/token server MikroTik.`, 'error');
+          return;
+        }
+        showToast('Koneksi ke Bridge Router berhasil!', 'success');
+      } catch (err) {
+        showToast(`Koneksi ke Bridge Router gagal: ${err.message || err}`, 'error');
+      }
+    }
+
+    async function handleSaveRouterConfig(e) {
+      e.preventDefault();
+      if (!isAdminRole()) {
+        showToast('Perubahan konfigurasi router hanya diizinkan untuk ADMIN.', 'error');
+        return;
+      }
+      const val = {
+        webhook_url: document.getElementById('cfg-router-webhook-url').value.trim(),
+        api_token: document.getElementById('cfg-router-api-token').value.trim(),
+        isolate_profile: document.getElementById('cfg-router-isolate-profile').value.trim() || 'ISOLIR',
+        active_profile: document.getElementById('cfg-router-active-profile').value.trim() || 'default',
+        auto_sync: document.getElementById('cfg-router-auto-sync').checked
+      };
+
+      const { error } = await db.from('system_config').upsert({
+        key: 'router_control',
+        value: val,
+        description: 'Konfigurasi bridge isolir & buka isolir router MikroTik',
+        updated_by: appState.currentUser?.id || null
+      });
+
+      if (error) {
+        showToast(`Gagal menyimpan konfigurasi router: ${error.message}`, 'error');
+        return;
+      }
+
+      await writeActivityLog('UPDATE_CONFIG', 'system_config', 'router_control', {
+        ...val,
+        api_token: val.api_token ? '***' : ''
+      });
+      showToast('Konfigurasi kontrol router berhasil disimpan!', 'success');
+      await refreshAllData();
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+        error: 'bg-rose-900 text-rose-50 border-rose-700',
+        info: 'bg-slate-900 text-slate-50 border-slate-700'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center justify-between gap-3 transition-all ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
       container.appendChild(toast);
       setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 300);
-      }, 4500);
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.remove(), 250);
+      }, 3600);
     }
 
-    function askConfirm(title, message) {
+    function askConfirm({ title, message, okText = 'Ya, Hapus' }) {
       return new Promise((resolve) => {
         const modal = document.getElementById('confirm-modal');
-        document.getElementById('confirm-title').textContent = title;
-        document.getElementById('confirm-message').textContent = message;
+        const titleEl = document.getElementById('confirm-title');
+        const msgEl = document.getElementById('confirm-message');
+        const okBtn = document.getElementById('confirm-ok-btn');
+        const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+        titleEl.textContent = title || 'Konfirmasi';
+        msgEl.textContent = message || 'Apakah Anda yakin?';
+        okBtn.textContent = okText;
+
         modal.classList.remove('hidden');
         modal.classList.add('flex');
 
         const cleanup = (result) => {
           modal.classList.add('hidden');
           modal.classList.remove('flex');
-          document.getElementById('confirm-ok-btn').onclick = null;
-          document.getElementById('confirm-cancel-btn').onclick = null;
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
           resolve(result);
         };
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
 
-        document.getElementById('confirm-ok-btn').onclick = () => cleanup(true);
-        document.getElementById('confirm-cancel-btn').onclick = () => cleanup(false);
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
       });
     }
 
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function formatRupiah(num) {
-      return new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0
-      }).format(Number(num || 0));
-    }
-
-    function formatDate(dateStr) {
-      if (!dateStr) return '-';
-      const d = new Date(dateStr);
-      if (isNaN(d.getTime())) return dateStr;
-      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-    }
-
-    // 4. NAVIGASI SPA & SIDEBAR
-    function navigateTo(viewName) {
-      appState.activeView = viewName;
-      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-      const target = document.getElementById(`view-${viewName}`);
-      if (target) target.classList.remove('hidden');
-
-      // Update Header Mobile/Tablet
-      const meta = VIEW_METADATA[viewName] || { title: 'Mitra Billing', quickLabel: 'Tambah' };
-      const mobileTitle = document.getElementById('mobile-page-title');
-      const mobileQuickLabel = document.getElementById('mobile-quick-add-label');
-      if (mobileTitle) mobileTitle.textContent = meta.title;
-      if (mobileQuickLabel) mobileQuickLabel.textContent = meta.quickLabel;
-
-      // Update Sidebar Active State
-      document.querySelectorAll('.nav-item').forEach(btn => {
-        const isActive = btn.getAttribute('data-nav') === viewName;
-        btn.className = isActive
-          ? 'nav-item w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold bg-brand-600 text-white shadow-md shadow-brand-600/20 transition'
-          : 'nav-item w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition';
-      });
-
-      // Update Bottom Nav Active State (Smartphone)
-      document.querySelectorAll('.bottom-nav-item').forEach(btn => {
-        const isActive = btn.getAttribute('data-bottom-nav') === viewName;
-        btn.className = isActive
-          ? 'bottom-nav-item flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-brand-600 transition'
-          : 'bottom-nav-item flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500 hover:text-slate-800 transition';
-      });
-
-      // Tutup sidebar di mobile/tablet setelah klik menu
-      const sidebar = document.getElementById('sidebar');
-      const backdrop = document.getElementById('sidebar-backdrop');
-      sidebar.classList.add('-translate-x-full');
-      backdrop.classList.add('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function toggleMobileSidebar() {
-      const sidebar = document.getElementById('sidebar');
-      const backdrop = document.getElementById('sidebar-backdrop');
-      sidebar.classList.toggle('-translate-x-full');
-      backdrop.classList.toggle('hidden');
-    }
-
-    // 5. AUTENTIKASI SUPABASE & AUTO-SYNC KE public.users
-    function toggleAuthModal(show) {
-      const modal = document.getElementById('auth-modal');
-      if (show) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      } else {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-    }
-
-    function switchAuthMode(mode) {
-      appState.authMode = mode;
-      const loginTab = document.getElementById('tab-login');
-      const regTab = document.getElementById('tab-register');
-      const nameGroup = document.getElementById('register-name-group');
-      const submitBtn = document.getElementById('auth-submit-btn');
-
-      if (mode === 'login') {
-        loginTab.className = 'py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
-        regTab.className = 'py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
-        nameGroup.classList.add('hidden');
-        submitBtn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk ke Mitra Billing</span>';
-      } else {
-        regTab.className = 'py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
-        loginTab.className = 'py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
-        nameGroup.classList.remove('hidden');
-        submitBtn.innerHTML = '<i data-lucide="user-plus" class="w-4 h-4"></i><span>Daftar & Masuk Staf</span>';
-      }
+    function openDetailModal(title, subtitle, rows) {
+      document.getElementById('detail-modal-title').textContent = title;
+      document.getElementById('detail-modal-subtitle').textContent = subtitle || '';
+      const body = document.getElementById('detail-modal-body');
+      body.innerHTML = rows.map(([k, v]) => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 py-2 border-b border-slate-100 last:border-none">
+          <span class="text-slate-500 font-medium">${escapeHtml(k)}</span>
+          <span class="text-slate-900 font-semibold break-all text-left sm:text-right">${escapeHtml(v)}</span>
+        </div>
+      `).join('');
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
       lucide.createIcons();
     }
 
-    async function handleAuthSubmit(e) {
-      e.preventDefault();
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const fullName = document.getElementById('auth-fullname').value.trim() || email.split('@')[0];
+    function closeDetailModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
 
-      try {
-        if (appState.authMode === 'register') {
-          const { data, error } = await db.auth.signUp({
-            email,
-            password,
-            options: { data: { full_name: fullName } }
-          });
-          if (error) throw error;
-
-          if (data.user) {
-            await ensureStaffProfile(data.user, fullName);
-          }
-          showToast('Pendaftaran berhasil! Cek email jika konfirmasi diaktifkan, atau langsung gunakan sesi aktif.', 'success');
-        } else {
-          const { data, error } = await db.auth.signInWithPassword({ email, password });
-          if (error) throw error;
-
-          if (data.user) {
-            await ensureStaffProfile(data.user, fullName);
-          }
-          showToast('Berhasil masuk ke Mitra Billing!', 'success');
+    function openEditModal(config) {
+      if (!isAdminRole()) {
+        showToast('Fitur edit hanya tersedia untuk role ADMIN.', 'error');
+        return;
+      }
+      appState.editingContext = config;
+      document.getElementById('edit-modal-title').textContent = config.title || 'Edit Data';
+      document.getElementById('edit-modal-subtitle').textContent = config.subtitle || 'Perbarui data langsung ke Supabase';
+      const container = document.getElementById('edit-modal-fields');
+      container.innerHTML = config.fields.map(f => {
+        const spanClass = f.fullWidth ? 'sm:col-span-2' : '';
+        if (f.type === 'checkbox') {
+          return `
+            <label class="flex items-center gap-2.5 min-h-[44px] cursor-pointer ${spanClass}">
+              <input type="checkbox" name="${escapeHtml(f.name)}" ${f.value ? 'checked' : ''} class="w-4 h-4 rounded text-brand-600" />
+              <span class="font-semibold text-slate-700">${escapeHtml(f.label)}</span>
+            </label>
+          `;
         }
+        if (f.type === 'select') {
+          const opts = (f.options || []).map(o =>
+            `<option value="${escapeHtml(o.value)}" ${String(o.value) === String(f.value) ? 'selected' : ''}>${escapeHtml(o.label)}</option>`
+          ).join('');
+          return `
+            <div class="${spanClass}">
+              <label class="block font-semibold text-slate-700 mb-1">${escapeHtml(f.label)}</label>
+              <select name="${escapeHtml(f.name)}" ${f.required ? 'required' : ''} class="w-full min-h-[42px] px-3 py-2 border border-slate-200 rounded-xl bg-white">${opts}</select>
+            </div>
+          `;
+        }
+        return `
+          <div class="${spanClass}">
+            <label class="block font-semibold text-slate-700 mb-1">${escapeHtml(f.label)}</label>
+            <input type="${escapeHtml(f.type || 'text')}" name="${escapeHtml(f.name)}" value="${escapeHtml(f.value ?? '')}" ${f.required ? 'required' : ''} class="w-full min-h-[42px] px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+        `;
+      }).join('');
 
-        toggleAuthModal(false);
-        await checkSessionAndLoad();
-      } catch (err) {
-        showToast(`Autentikasi gagal: ${err.message}`, 'error');
-      }
+      const modal = document.getElementById('edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
     }
 
-    async function ensureStaffProfile(authUser, fallbackName) {
-      // Pastikan user terdaftar di public.users agar fungsi current_user_role() di RLS bekerja
-      const { data: existing } = await db.from('users').select('id').eq('id', authUser.id).maybeSingle();
-      if (!existing) {
-        await db.from('users').insert({
-          id: authUser.id,
-          full_name: authUser.user_metadata?.full_name || fallbackName || authUser.email,
-          email: authUser.email,
-          role: 'admin',
-          is_active: true
-        });
-      }
+    function closeEditModal() {
+      appState.editingContext = null;
+      const modal = document.getElementById('edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
-    async function handleLogout() {
-      await db.auth.signOut();
-      appState.currentUser = null;
-      updateSessionUI();
-      showToast('Anda telah keluar dari sesi staf.', 'info');
+    async function handleEditFormSubmit(e) {
+      e.preventDefault();
+      if (!isAdminRole()) {
+        showToast('Akses ditolak: hanya ADMIN yang dapat menyimpan perubahan edit.', 'error');
+        return;
+      }
+      const ctx = appState.editingContext;
+      if (!ctx) return;
+      const fd = new FormData(e.target);
+      const payload = ctx.buildPayload(fd);
+
+      const { data: updatedRow, error } = await db.from(ctx.table).update(payload).eq('id', ctx.id).select().maybeSingle();
+      if (error) {
+        showToast(`Gagal memperbarui ${ctx.table}: ${error.message}`, 'error');
+        return;
+      }
+
+      await writeActivityLog(`UPDATE_${ctx.table.toUpperCase()}`, ctx.table, ctx.id, payload);
+
+      if (ctx.table === 'customers' && updatedRow && (updatedRow.status === 'suspended' || updatedRow.status === 'active')) {
+        const routerCfg = getRouterControlConfig();
+        if (routerCfg.autoSync && routerCfg.webhookUrl) {
+          await syncCustomerRouterIsolation(updatedRow, updatedRow.status, { silentIfUnconfigured: true });
+        }
+      }
+
+      showToast('Perubahan berhasil disimpan ke Supabase!', 'success');
+      closeEditModal();
       await refreshAllData();
     }
 
-    function updateSessionUI() {
-      const nameEl = document.getElementById('session-user-name');
-      const roleEl = document.getElementById('session-user-role');
-      const btnEl = document.getElementById('session-action-btn');
-
-      if (appState.currentUser) {
-        nameEl.textContent = appState.currentUser.email;
-        roleEl.textContent = 'Terautentikasi (Supabase Auth)';
-        btnEl.textContent = 'Logout';
-        btnEl.className = 'px-3 py-1.5 bg-slate-700 hover:bg-rose-600 text-white text-xs font-semibold rounded-lg transition shrink-0';
-        btnEl.onclick = handleLogout;
-      } else {
-        nameEl.textContent = 'Mode Anonim (Publik)';
-        roleEl.textContent = 'Klik Login untuk RLS Staf';
-        btnEl.textContent = 'Login';
-        btnEl.className = 'px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold rounded-lg transition shrink-0';
-        btnEl.onclick = () => toggleAuthModal(true);
+    async function confirmDeleteRecord(table, id, label) {
+      if (!isAdminRole()) {
+        showToast('Hanya role ADMIN yang diizinkan menghapus data.', 'error');
+        return;
       }
+      const ok = await askConfirm({
+        title: 'Hapus Data Permanen',
+        message: `Hapus "${label}" dari tabel ${table} di Supabase? Tindakan ini tidak dapat dibatalkan.`,
+        okText: 'Ya, Hapus'
+      });
+      if (!ok) return;
+
+      const { error } = await db.from(table).delete().eq('id', id);
+      if (error) {
+        showToast(`Gagal menghapus data: ${error.message}`, 'error');
+        return;
+      }
+      await writeActivityLog(`DELETE_${table.toUpperCase()}`, table, id, { label });
+      showToast(`"${label}" berhasil dihapus.`, 'success');
+      await refreshAllData();
     }
 
-    // 6. PENCATAT LOG AKTIVITAS KE TABEL logs
     async function writeActivityLog(action, entityName, entityId, newData = null) {
       try {
         await db.from('logs').insert({
@@ -1504,263 +1937,668 @@
           new_data: newData
         });
       } catch (_) {
-        // Abaikan jika log gagal agar tidak mengganggu transaksi utama
+        // Abaikan kegagalan log agar tidak mengganggu aksi utama
       }
     }
 
-    // 7. LOAD SEMUA DATA DARI SUPABASE
+    function setDbConnectionStatus(connected, labelText) {
+      const dot = document.getElementById('db-status-dot');
+      const txt = document.getElementById('db-status-text');
+      const mobDot = document.getElementById('mobile-db-dot');
+      if (dot) {
+        dot.className = connected
+          ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0'
+          : 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
+      }
+      if (mobDot) {
+        mobDot.className = connected
+          ? 'w-2 h-2 rounded-full bg-emerald-500 shrink-0'
+          : 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+      }
+      if (txt) txt.textContent = labelText || (connected ? 'Terhubung Supabase' : 'Koneksi Bermasalah');
+    }
+
+    function toggleRlsBanner(show, detailMsg) {
+      const banner = document.getElementById('rls-warning-banner');
+      const detail = document.getElementById('rls-warning-detail');
+      if (!banner) return;
+      if (show) {
+        if (detail && detailMsg) detail.textContent = detailMsg;
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+      } else {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
+    }
+
+    async function resolveCurrentUserRole() {
+      if (!appState.currentUser) {
+        appState.currentRole = 'cs';
+        return;
+      }
+      const { data } = await db
+        .from('users')
+        .select('role')
+        .eq('id', appState.currentUser.id)
+        .maybeSingle();
+      appState.currentRole = data?.role || 'admin';
+    }
+
+    function updateSessionUI() {
+      const nameEl = document.getElementById('session-user-name');
+      const roleEl = document.getElementById('session-user-role');
+      const btnEl = document.getElementById('session-action-btn');
+
+      if (appState.currentUser) {
+        if (nameEl) nameEl.textContent = appState.currentUser.email || 'Staf Aktif';
+        if (roleEl) roleEl.textContent = `Role: ${String(appState.currentRole || 'staf').toUpperCase()}`;
+        if (btnEl) {
+          btnEl.textContent = 'Logout';
+          btnEl.setAttribute('onclick', 'handleLogout()');
+        }
+      } else {
+        if (nameEl) nameEl.textContent = 'Mode Anonim (Publik)';
+        if (roleEl) roleEl.textContent = 'Klik Login untuk RLS Staf';
+        if (btnEl) {
+          btnEl.textContent = 'Login';
+          btnEl.setAttribute('onclick', 'toggleAuthModal(true)');
+        }
+      }
+      updateRoleUI();
+    }
+
+    function toggleAuthModal(show) {
+      const modal = document.getElementById('auth-modal');
+      if (!modal) return;
+      if (show) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      lucide.createIcons();
+    }
+
+    function switchAuthMode() {
+      appState.authMode = appState.authMode === 'login' ? 'register' : 'login';
+      const isReg = appState.authMode === 'register';
+      document.getElementById('auth-modal-title').textContent = isReg ? 'Daftar Akun Staf Baru' : 'Login Staf Mitra Billing';
+      document.getElementById('auth-fullname-wrap').classList.toggle('hidden', !isReg);
+      document.getElementById('auth-submit-btn').textContent = isReg ? 'Daftar Sekarang' : 'Masuk Sekarang';
+      document.getElementById('auth-switch-btn').textContent = isReg
+        ? 'Sudah punya akun staf? Login'
+        : 'Belum punya akun staf? Daftar Baru';
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const fullName = document.getElementById('auth-fullname').value.trim();
+
+      if (appState.authMode === 'register') {
+        const { data, error } = await db.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: fullName || email.split('@')[0] } }
+        });
+        if (error) {
+          showToast(`Gagal daftar: ${error.message}`, 'error');
+          return;
+        }
+        if (data?.user?.id) {
+          await db.from('users').upsert({
+            id: data.user.id,
+            full_name: fullName || email.split('@')[0],
+            email,
+            role: 'admin',
+            is_active: true
+          }, { onConflict: 'id' });
+        }
+        showToast('Akun staf berhasil didaftarkan! Silakan login jika diminta verifikasi email.', 'success');
+        appState.authMode = 'login';
+        switchAuthMode();
+        switchAuthMode();
+        return;
+      }
+
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        showToast(`Login gagal: ${error.message}`, 'error');
+        return;
+      }
+      appState.currentUser = data?.user || null;
+      await resolveCurrentUserRole();
+      updateSessionUI();
+      toggleAuthModal(false);
+      showToast('Berhasil login ke Mitra Billing!', 'success');
+      await refreshAllData();
+    }
+
+    async function handleLogout() {
+      await db.auth.signOut();
+      appState.currentUser = null;
+      appState.currentRole = 'cs';
+      updateSessionUI();
+      showToast('Anda telah keluar dari sesi staf.', 'info');
+      await refreshAllData();
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (!sidebar || !backdrop) return;
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+      if (isClosed) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function toggleFormCard(cardId) {
+      const card = document.getElementById(cardId);
+      if (!card) return;
+      card.classList.toggle('hidden');
+    }
+
+    function handleMobileQuickAdd() {
+      const map = {
+        dashboard: () => navigateTo('customers'),
+        customers: () => {
+          const el = document.getElementById('form-card-customer');
+          if (el) el.classList.remove('hidden');
+        },
+        packages: () => {
+          const el = document.getElementById('form-card-package');
+          if (el) el.classList.remove('hidden');
+        },
+        bills: () => {
+          const el = document.getElementById('form-card-bill');
+          if (el) el.classList.remove('hidden');
+        },
+        payments: () => {
+          const el = document.getElementById('form-card-payment');
+          if (el) el.classList.remove('hidden');
+        },
+        tickets: () => {
+          const el = document.getElementById('form-card-ticket');
+          if (el) el.classList.remove('hidden');
+        },
+        technicians: () => {
+          const el = document.getElementById('form-card-technician');
+          if (el) el.classList.remove('hidden');
+        },
+        devices: () => {
+          const el = document.getElementById('form-card-device');
+          if (el) el.classList.remove('hidden');
+        },
+        users: () => toggleAuthModal(true)
+      };
+      const fn = map[appState.activeView];
+      if (fn) fn();
+    }
+
+    function navigateTo(viewName) {
+      appState.activeView = viewName;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const targetSec = document.getElementById(`view-${viewName}`);
+      if (targetSec) targetSec.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const active = btn.getAttribute('data-nav') === viewName;
+        btn.classList.toggle('bg-brand-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-300', !active);
+        btn.classList.toggle('hover:bg-slate-800', !active);
+      });
+
+      document.querySelectorAll('.bottom-nav-item').forEach(btn => {
+        const active = btn.getAttribute('data-bottom-nav') === viewName;
+        btn.classList.toggle('text-brand-600', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+
+      const titles = {
+        dashboard: 'Dashboard',
+        customers: 'Pelanggan',
+        packages: 'Paket Internet',
+        bills: 'Tagihan (Bills)',
+        payments: 'Pembayaran',
+        tickets: 'Tiket Gangguan',
+        technicians: 'Teknisi',
+        devices: 'Perangkat & Router',
+        users: 'Pengguna Staf',
+        logs: 'Activity Logs',
+        config: 'System Config'
+      };
+      const mobTitle = document.getElementById('mobile-page-title');
+      if (mobTitle) mobTitle.textContent = titles[viewName] || 'Mitra Billing';
+
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (sidebar && !sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        sidebar.classList.add('-translate-x-full');
+        if (backdrop) backdrop.classList.add('hidden');
+      }
+
+      renderCurrentSection();
+      lucide.createIcons();
+    }
+
+    function renderCurrentSection() {
+      switch (appState.activeView) {
+        case 'dashboard': renderDashboard(); break;
+        case 'customers': renderCustomers(); break;
+        case 'packages': renderPackages(); break;
+        case 'bills': renderBills(); break;
+        case 'payments': renderPayments(); break;
+        case 'tickets': renderTickets(); break;
+        case 'technicians': renderTechnicians(); break;
+        case 'devices': renderDevices(); break;
+        case 'users': renderUsers(); break;
+        case 'logs': renderLogs(); break;
+        case 'config': renderConfigForm(); break;
+      }
+    }
+
     async function refreshAllData() {
-      const statusDot = document.getElementById('db-status-dot');
-      const mobileDot = document.getElementById('mobile-db-dot');
-      const statusText = document.getElementById('db-status-text');
-      const rlsBanner = document.getElementById('rls-warning-banner');
-
-      statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0';
-      if (mobileDot) mobileDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
-      statusText.textContent = 'Menyinkronkan...';
-
       try {
-        const [
-          resPackages,
-          resCustomers,
-          resBills,
-          resPayments,
-          resTickets,
-          resTechs,
-          resDevices,
-          resUsers,
-          resLogs,
-          resConfig
-        ] = await Promise.all([
-          db.from('packages').select('*').order('price', { ascending: true }),
+        const results = await Promise.all([
           db.from('customers').select('*').order('created_at', { ascending: false }),
+          db.from('packages').select('*').order('created_at', { ascending: false }),
           db.from('bills').select('*').order('created_at', { ascending: false }),
           db.from('payments').select('*').order('created_at', { ascending: false }),
           db.from('tickets').select('*').order('created_at', { ascending: false }),
-          db.from('technicians').select('*').order('full_name', { ascending: true }),
+          db.from('technicians').select('*').order('created_at', { ascending: false }),
           db.from('devices').select('*').order('created_at', { ascending: false }),
           db.from('users').select('*').order('created_at', { ascending: false }),
           db.from('logs').select('*').order('created_at', { ascending: false }).limit(50),
           db.from('system_config').select('*')
         ]);
 
-        // Cek apakah ada error RLS atau koneksi
-        const firstError = [resPackages, resCustomers, resBills, resPayments, resTickets, resTechs, resDevices]
-          .map(r => r.error)
-          .find(Boolean);
-
-        if (firstError) {
-          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
-          if (mobileDot) mobileDot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
-          statusText.textContent = 'Terhubung (RLS Terbatas)';
-          rlsBanner.classList.remove('hidden');
-          document.getElementById('rls-warning-detail').textContent = `Pesan Supabase: "${firstError.message}". Login sebagai staf untuk membuka akses penuh.`;
+        const firstErr = results.find(r => r.error)?.error;
+        if (firstErr) {
+          setDbConnectionStatus(false, 'Akses Terbatas / RLS');
+          const msg = String(firstErr.message || '');
+          if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('policy')) {
+            toggleRlsBanner(true, `Supabase mengembalikan: ${msg}. Login akun staf atau periksa kebijakan RLS.`);
+          } else {
+            showToast(`Peringatan sinkronisasi: ${msg}`, 'error');
+          }
         } else {
-          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
-          if (mobileDot) mobileDot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
-          statusText.textContent = 'Terhubung ke Supabase';
-          rlsBanner.classList.add('hidden');
+          setDbConnectionStatus(true, 'Terhubung Supabase');
+          toggleRlsBanner(false);
         }
 
-        appState.packages = resPackages.data || [];
-        appState.customers = resCustomers.data || [];
-        appState.bills = resBills.data || [];
-        appState.payments = resPayments.data || [];
-        appState.tickets = resTickets.data || [];
-        appState.technicians = resTechs.data || [];
-        appState.devices = resDevices.data || [];
-        appState.users = resUsers.data || [];
-        appState.logs = resLogs.data || [];
+        appState.customers = results[0].data || [];
+        appState.packages = results[1].data || [];
+        appState.bills = results[2].data || [];
+        appState.payments = results[3].data || [];
+        appState.tickets = results[4].data || [];
+        appState.technicians = results[5].data || [];
+        appState.devices = results[6].data || [];
+        appState.users = results[7].data || [];
+        appState.logs = results[8].data || [];
 
-        appState.configs = {};
-        (resConfig.data || []).forEach(row => {
-          appState.configs[row.key] = row.value;
+        const cfgMap = {};
+        (results[9].data || []).forEach(row => {
+          cfgMap[row.key] = row.value;
         });
+        appState.configs = cfgMap;
 
-        updateBadges();
+        const setBadge = (id, count) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = String(count);
+        };
+        setBadge('badge-customers', appState.customers.length);
+        setBadge('badge-packages', appState.packages.length);
+        setBadge('badge-bills', appState.bills.length);
+        setBadge('badge-payments', appState.payments.length);
+        setBadge('badge-tickets', appState.tickets.length);
+        setBadge('badge-technicians', appState.technicians.length);
+        setBadge('badge-devices', appState.devices.length);
+
         populateDropdowns();
         renderDashboard();
-        renderCustomers();
-        renderPackages();
-        renderBills();
-        renderPayments();
-        renderTickets();
-        renderTechnicians();
-        renderDevices();
-        renderUsers();
-        renderLogs();
-        renderConfigForm();
+        renderCurrentSection();
         lucide.createIcons();
       } catch (err) {
-        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
-        if (mobileDot) mobileDot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
-        statusText.textContent = 'Gagal Terhubung';
-        showToast(`Gagal memuat data Supabase: ${err.message}`, 'error');
+        setDbConnectionStatus(false, 'Gagal Memuat');
+        showToast(`Gagal memuat data Supabase: ${err.message || err}`, 'error');
       }
-    }
-
-    function updateBadges() {
-      document.getElementById('badge-customers').textContent = appState.customers.length;
-      document.getElementById('badge-packages').textContent = appState.packages.length;
-      document.getElementById('badge-bills').textContent = appState.bills.length;
-      document.getElementById('badge-payments').textContent = appState.payments.length;
-      document.getElementById('badge-tickets').textContent = appState.tickets.filter(t => ['open', 'in_progress'].includes(t.status)).length;
-      document.getElementById('badge-technicians').textContent = appState.technicians.length;
-      document.getElementById('badge-devices').textContent = appState.devices.length;
     }
 
     function populateDropdowns() {
-      // Dropdown Paket di Form Pelanggan
-      const pkgSelect = document.getElementById('select-customer-package');
-      pkgSelect.innerHTML = '<option value="">-- Pilih Paket --</option>' +
-        appState.packages.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.download_mbps}Mbps - ${formatRupiah(p.price)})</option>`).join('');
+      const custPkgSel = document.getElementById('select-customer-package');
+      if (custPkgSel) {
+        const cur = custPkgSel.value;
+        custPkgSel.innerHTML = '<option value="">-- Pilih Paket --</option>' +
+          appState.packages.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${formatRupiah(p.price)})</option>`).join('');
+        custPkgSel.value = cur;
+      }
 
-      // Dropdown Pelanggan di Form Bill, Tiket, Perangkat
-      const custOptions = '<option value="">-- Pilih Pelanggan --</option>' +
-        appState.customers.map(c => `<option value="${c.id}">${escapeHtml(c.customer_code)} - ${escapeHtml(c.full_name)}</option>`).join('');
-      document.getElementById('select-bill-customer').innerHTML = custOptions;
-      document.getElementById('select-ticket-customer').innerHTML = custOptions;
-      document.getElementById('select-device-customer').innerHTML = '<option value="">-- Gudang / Infrastruktur --</option>' +
-        appState.customers.map(c => `<option value="${c.id}">${escapeHtml(c.customer_code)} - ${escapeHtml(c.full_name)}</option>`).join('');
+      const billCustSel = document.getElementById('select-bill-customer');
+      if (billCustSel) {
+        const cur = billCustSel.value;
+        billCustSel.innerHTML = '<option value="">-- Pilih Pelanggan --</option>' +
+          appState.customers.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.customer_code)} - ${escapeHtml(c.full_name)}</option>`).join('');
+        billCustSel.value = cur;
+      }
 
-      // Dropdown Teknisi di Form Tiket
-      document.getElementById('select-ticket-tech').innerHTML = '<option value="">-- Belum Ditugaskan --</option>' +
-        appState.technicians.map(t => `<option value="${t.id}">${escapeHtml(t.full_name)} (${escapeHtml(t.area_zone || 'Umum')})</option>`).join('');
+      const payBillSel = document.getElementById('select-payment-bill');
+      if (payBillSel) {
+        const cur = payBillSel.value;
+        const unpaidBills = appState.bills.filter(b => b.status !== 'paid' && b.status !== 'void');
+        payBillSel.innerHTML = '<option value="">-- Pilih Tagihan --</option>' +
+          unpaidBills.map(b => {
+            const cust = appState.customers.find(c => c.id === b.customer_id);
+            const sisa = Math.max(0, Number(b.total_amount || 0) - Number(b.paid_amount || 0));
+            return `<option value="${escapeHtml(b.id)}">${escapeHtml(b.invoice_number)} • ${escapeHtml(cust?.full_name || '-')} (Sisa ${formatRupiah(sisa)})</option>`;
+          }).join('');
+        payBillSel.value = cur;
+      }
 
-      // Dropdown Tagihan di Form Pembayaran
-      const billSelect = document.getElementById('select-payment-bill');
-      if (billSelect) {
-        billSelect.innerHTML = '<option value="">-- Pilih Tagihan --</option>' +
-          appState.bills
-            .filter(b => b.status !== 'paid' && b.status !== 'void')
-            .map(b => {
-              const cust = appState.customers.find(c => c.id === b.customer_id);
-              const sisa = Math.max(0, Number(b.total_amount) - Number(b.paid_amount || 0));
-              return `<option value="${b.id}">${escapeHtml(b.invoice_number)} - ${escapeHtml(cust?.full_name || 'Pelanggan')} (Sisa: ${formatRupiah(sisa)})</option>`;
-            }).join('');
+      const tktCustSel = document.getElementById('select-ticket-customer');
+      if (tktCustSel) {
+        const cur = tktCustSel.value;
+        tktCustSel.innerHTML = '<option value="">-- Pilih Pelanggan --</option>' +
+          appState.customers.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.customer_code)} - ${escapeHtml(c.full_name)}</option>`).join('');
+        tktCustSel.value = cur;
+      }
+
+      const tktTechSel = document.getElementById('select-ticket-tech');
+      if (tktTechSel) {
+        const cur = tktTechSel.value;
+        tktTechSel.innerHTML = '<option value="">-- Belum Ditugaskan --</option>' +
+          appState.technicians.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.full_name)} (${escapeHtml(t.area_zone || 'Umum')})</option>`).join('');
+        tktTechSel.value = cur;
+      }
+
+      const devCustSel = document.getElementById('select-device-customer');
+      if (devCustSel) {
+        const cur = devCustSel.value;
+        devCustSel.innerHTML = '<option value="">-- Gudang / Infrastruktur --</option>' +
+          appState.customers.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.customer_code)} - ${escapeHtml(c.full_name)}</option>`).join('');
+        devCustSel.value = cur;
       }
     }
 
-    // 8. RENDER DASHBOARD KPI & TABEL TERBARU
     function renderDashboard() {
-      const totalCustomers = appState.customers.length;
-      const activeCustomers = appState.customers.filter(c => c.status === 'active').length;
-      const suspendedCustomers = appState.customers.filter(c => c.status === 'suspended').length;
+      const totalCust = appState.customers.length;
+      const activeCust = appState.customers.filter(c => c.status === 'active').length;
+      const suspendedCust = appState.customers.filter(c => c.status === 'suspended').length;
 
-      const unpaidBills = appState.bills.filter(b => ['unpaid', 'partial', 'overdue'].includes(b.status));
-      const unpaidTotal = unpaidBills.reduce((acc, b) => acc + Math.max(0, Number(b.total_amount || 0) - Number(b.paid_amount || 0)), 0);
+      const unpaidBills = appState.bills.filter(b => b.status !== 'paid' && b.status !== 'void');
+      const piutangTotal = unpaidBills.reduce((acc, b) => acc + Math.max(0, Number(b.total_amount || 0) - Number(b.paid_amount || 0)), 0);
 
       const successPayments = appState.payments.filter(p => p.status === 'success');
-      const paidTotal = successPayments.reduce((acc, p) => acc + Number(p.amount || 0), 0);
+      const pemasukanTotal = successPayments.reduce((acc, p) => acc + Number(p.amount || 0), 0);
 
-      const openTickets = appState.tickets.filter(t => ['open', 'in_progress'].includes(t.status)).length;
-      const readyTechs = appState.technicians.filter(t => t.is_available).length;
+      const openTickets = appState.tickets.filter(t => t.status === 'open' || t.status === 'in_progress').length;
+      const readyTech = appState.technicians.filter(t => t.is_available).length;
 
-      document.getElementById('stat-total-customers').textContent = totalCustomers;
-      document.getElementById('stat-customers-sub').textContent = `${activeCustomers} Aktif • ${suspendedCustomers} Isolir`;
+      const elTotalCust = document.getElementById('stat-total-customers');
+      if (elTotalCust) elTotalCust.textContent = String(totalCust);
+      const elCustSub = document.getElementById('stat-customers-sub');
+      if (elCustSub) elCustSub.textContent = `${activeCust} Aktif • ${suspendedCust} Isolir`;
 
-      document.getElementById('stat-unpaid-amount').textContent = formatRupiah(unpaidTotal);
-      document.getElementById('stat-unpaid-count').textContent = `${unpaidBills.length} tagihan belum lunas`;
+      const elUnpaidAmt = document.getElementById('stat-unpaid-amount');
+      if (elUnpaidAmt) elUnpaidAmt.textContent = formatRupiah(piutangTotal);
+      const elUnpaidCnt = document.getElementById('stat-unpaid-count');
+      if (elUnpaidCnt) elUnpaidCnt.textContent = `${unpaidBills.length} tagihan belum lunas`;
 
-      document.getElementById('stat-paid-amount').textContent = formatRupiah(paidTotal);
-      document.getElementById('stat-paid-count').textContent = `${successPayments.length} transaksi sukses`;
+      const elPaidAmt = document.getElementById('stat-paid-amount');
+      if (elPaidAmt) elPaidAmt.textContent = formatRupiah(pemasukanTotal);
+      const elPaidCnt = document.getElementById('stat-paid-count');
+      if (elPaidCnt) elPaidCnt.textContent = `${successPayments.length} transaksi sukses`;
 
-      document.getElementById('stat-open-tickets').textContent = openTickets;
-      document.getElementById('stat-tech-sub').textContent = `${readyTechs} teknisi siap tugas`;
+      const elOpenTkt = document.getElementById('stat-open-tickets');
+      if (elOpenTkt) elOpenTkt.textContent = String(openTickets);
+      const elTechSub = document.getElementById('stat-tech-sub');
+      if (elTechSub) elTechSub.textContent = `${readyTech} teknisi siap tugas`;
 
-      // Recent Bills (Desktop & Mobile)
-      const recentBillsBody = document.getElementById('dash-recent-bills');
-      const recentBillsMobile = document.getElementById('dash-recent-bills-mobile');
-      if (appState.bills.length === 0) {
-        recentBillsBody.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Belum ada data tagihan.</td></tr>';
-        recentBillsMobile.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Belum ada data tagihan.</div>';
-      } else {
-        recentBillsBody.innerHTML = appState.bills.slice(0, 5).map(b => {
-          const cust = appState.customers.find(c => c.id === b.customer_id);
-          return `
-            <tr class="hover:bg-slate-50/80">
-              <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(b.invoice_number)}</td>
-              <td class="px-4 py-3 text-slate-600">${escapeHtml(cust?.full_name || '-')}</td>
-              <td class="px-4 py-3 font-medium text-slate-800">${formatRupiah(b.total_amount)}</td>
-              <td class="px-4 py-3">${renderStatusBadge(b.status)}</td>
-            </tr>
-          `;
-        }).join('');
-
-        recentBillsMobile.innerHTML = appState.bills.slice(0, 5).map(b => {
-          const cust = appState.customers.find(c => c.id === b.customer_id);
-          return `
-            <div class="p-4 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(cust?.full_name || '-')}</p>
-                <p class="text-[11px] font-mono text-slate-500 mt-0.5">${escapeHtml(b.invoice_number)}</p>
-              </div>
-              <div class="text-right shrink-0">
-                <p class="text-xs font-bold text-slate-900 mb-1">${formatRupiah(b.total_amount)}</p>
+      const recentBills = appState.bills.slice(0, 5);
+      const billsTbody = document.getElementById('dash-recent-bills');
+      const billsMob = document.getElementById('dash-recent-bills-mobile');
+      if (billsTbody && billsMob) {
+        if (recentBills.length === 0) {
+          billsTbody.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Belum ada tagihan.</td></tr>';
+          billsMob.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Belum ada tagihan.</div>';
+        } else {
+          billsTbody.innerHTML = recentBills.map(b => {
+            const cust = appState.customers.find(c => c.id === b.customer_id);
+            return `
+              <tr>
+                <td class="px-4 py-3 font-mono font-semibold text-slate-800">${escapeHtml(b.invoice_number)}</td>
+                <td class="px-4 py-3 text-slate-700">${escapeHtml(cust?.full_name || '-')}</td>
+                <td class="px-4 py-3 font-bold text-slate-900">${formatRupiah(b.total_amount)}</td>
+                <td class="px-4 py-3">${renderStatusBadge(b.status)}</td>
+              </tr>
+            `;
+          }).join('');
+          billsMob.innerHTML = recentBills.map(b => {
+            const cust = appState.customers.find(c => c.id === b.customer_id);
+            return `
+              <div class="p-3.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(cust?.full_name || '-')}</p>
+                  <p class="text-[11px] font-mono text-slate-500">${escapeHtml(b.invoice_number)} • ${formatRupiah(b.total_amount)}</p>
+                </div>
                 ${renderStatusBadge(b.status)}
               </div>
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
+        }
       }
 
-      // Recent Tickets (Desktop & Mobile)
-      const recentTicketsBody = document.getElementById('dash-recent-tickets');
-      const recentTicketsMobile = document.getElementById('dash-recent-tickets-mobile');
-      if (appState.tickets.length === 0) {
-        recentTicketsBody.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Belum ada tiket gangguan.</td></tr>';
-        recentTicketsMobile.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Belum ada tiket gangguan.</div>';
-      } else {
-        recentTicketsBody.innerHTML = appState.tickets.slice(0, 5).map(t => {
-          const tech = appState.technicians.find(x => x.id === t.assigned_technician_id);
-          return `
-            <tr class="hover:bg-slate-50/80">
-              <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(t.ticket_number)}</td>
-              <td class="px-4 py-3 text-slate-600 truncate max-w-[160px]">${escapeHtml(t.subject)}</td>
-              <td class="px-4 py-3 text-slate-600">${escapeHtml(tech?.full_name || 'Belum ada')}</td>
-              <td class="px-4 py-3">${renderStatusBadge(t.status)}</td>
-            </tr>
-          `;
-        }).join('');
-
-        recentTicketsMobile.innerHTML = appState.tickets.slice(0, 5).map(t => {
-          const tech = appState.technicians.find(x => x.id === t.assigned_technician_id);
-          return `
-            <div class="p-4 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(t.subject)}</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(t.ticket_number)} • Teknisi: ${escapeHtml(tech?.full_name || '-')}</p>
+      const recentTickets = appState.tickets.slice(0, 5);
+      const tktTbody = document.getElementById('dash-recent-tickets');
+      const tktMob = document.getElementById('dash-recent-tickets-mobile');
+      if (tktTbody && tktMob) {
+        if (recentTickets.length === 0) {
+          tktTbody.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Belum ada tiket.</td></tr>';
+          tktMob.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Belum ada tiket.</div>';
+        } else {
+          tktTbody.innerHTML = recentTickets.map(t => {
+            const tech = appState.technicians.find(x => x.id === t.assigned_technician_id);
+            return `
+              <tr>
+                <td class="px-4 py-3 font-mono font-semibold text-slate-800">${escapeHtml(t.ticket_number)}</td>
+                <td class="px-4 py-3 text-slate-700">${escapeHtml(t.subject)}</td>
+                <td class="px-4 py-3 text-slate-600">${escapeHtml(tech?.full_name || '-')}</td>
+                <td class="px-4 py-3">${renderStatusBadge(t.status)}</td>
+              </tr>
+            `;
+          }).join('');
+          tktMob.innerHTML = recentTickets.map(t => {
+            const tech = appState.technicians.find(x => x.id === t.assigned_technician_id);
+            return `
+              <div class="p-3.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(t.subject)}</p>
+                  <p class="text-[11px] text-slate-500">${escapeHtml(t.ticket_number)} • ${escapeHtml(tech?.full_name || 'Belum ditugaskan')}</p>
+                </div>
+                ${renderStatusBadge(t.status)}
               </div>
-              <div class="shrink-0">${renderStatusBadge(t.status)}</div>
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
+        }
       }
     }
 
-    function renderStatusBadge(status) {
-      const map = {
-        active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        paid: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        success: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        resolved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        closed: 'bg-slate-100 text-slate-600 border-slate-200',
-        pending_install: 'bg-blue-50 text-blue-700 border-blue-200',
-        in_progress: 'bg-blue-50 text-blue-700 border-blue-200',
-        partial: 'bg-amber-50 text-amber-700 border-amber-200',
-        pending: 'bg-amber-50 text-amber-700 border-amber-200',
-        open: 'bg-amber-50 text-amber-700 border-amber-200',
-        unpaid: 'bg-rose-50 text-rose-700 border-rose-200',
-        overdue: 'bg-rose-50 text-rose-700 border-rose-200',
-        suspended: 'bg-rose-50 text-rose-700 border-rose-200',
-        failed: 'bg-rose-50 text-rose-700 border-rose-200',
-        terminated: 'bg-slate-200 text-slate-700 border-slate-300'
-      };
-      const cls = map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
-      return `<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cls}">${escapeHtml(status)}</span>`;
+    function viewCustomerDetail(id) {
+      const c = appState.customers.find(x => x.id === id);
+      if (!c) return;
+      const pkg = appState.packages.find(p => p.id === c.package_id);
+      openDetailModal('Detail Pelanggan', `${c.customer_code} • ${c.full_name}`, [
+        ['Kode Pelanggan', c.customer_code],
+        ['Nama Lengkap', c.full_name],
+        ['No. HP / WA', c.phone],
+        ['Alamat', c.address],
+        ['Zona / Area', c.area_zone || '-'],
+        ['Paket Internet', pkg ? `${pkg.name} (${formatRupiah(pkg.price)})` : 'Tanpa Paket'],
+        ['PPPoE Username', c.pppoe_username || '-'],
+        ['Tanggal Tagih', `Tanggal ${c.billing_day}`],
+        ['Status Layanan', c.status]
+      ]);
     }
 
-    // 9. CRUD PELANGGAN (CUSTOMERS)
+    function editCustomerModal(id) {
+      const c = appState.customers.find(x => x.id === id);
+      if (!c) return;
+      openEditModal({
+        table: 'customers',
+        id: c.id,
+        title: `Edit Pelanggan: ${c.full_name}`,
+        subtitle: `Kode ${c.customer_code}`,
+        fields: [
+          { name: 'full_name', label: 'Nama Lengkap *', value: c.full_name, required: true },
+          { name: 'phone', label: 'No. HP / WA *', value: c.phone, required: true },
+          {
+            name: 'package_id', label: 'Paket Internet', type: 'select', value: c.package_id || '',
+            options: [{ value: '', label: '-- Pilih Paket --' }, ...appState.packages.map(p => ({ value: p.id, label: p.name }))]
+          },
+          { name: 'pppoe_username', label: 'Username PPPoE', value: c.pppoe_username || '' },
+          { name: 'area_zone', label: 'Zona / Area', value: c.area_zone || '' },
+          { name: 'billing_day', label: 'Tanggal Tagih (1-28)', type: 'number', value: c.billing_day || 1 },
+          { name: 'address', label: 'Alamat *', value: c.address, required: true, fullWidth: true }
+        ],
+        buildPayload: (fd) => ({
+          full_name: fd.get('full_name').trim(),
+          phone: fd.get('phone').trim(),
+          package_id: fd.get('package_id') || null,
+          pppoe_username: fd.get('pppoe_username').trim() || null,
+          area_zone: fd.get('area_zone').trim() || null,
+          billing_day: Number(fd.get('billing_day') || 1),
+          address: fd.get('address').trim()
+        })
+      });
+    }
+
+    function renderCustomers() {
+      ensureFilterBars();
+      const keyword = (document.getElementById('search-customers')?.value || '').toLowerCase();
+      const statusFilter = appState.pagination.customers.status;
+
+      const filtered = appState.customers.filter(c => {
+        const matchStatus = statusFilter === 'all' || c.status === statusFilter;
+        const matchKeyword =
+          (c.customer_code || '').toLowerCase().includes(keyword) ||
+          (c.full_name || '').toLowerCase().includes(keyword) ||
+          (c.phone || '').toLowerCase().includes(keyword) ||
+          (c.pppoe_username || '').toLowerCase().includes(keyword);
+        return matchStatus && matchKeyword;
+      });
+
+      const pageMeta = getPaginatedSlice(filtered, 'customers');
+      renderPaginationBar('pagination-customers', 'customers', pageMeta);
+
+      const tbody = document.getElementById('table-customers');
+      const cards = document.getElementById('cards-customers');
+
+      if (pageMeta.slice.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tidak ada pelanggan yang sesuai filter.</td></tr>';
+        cards.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Tidak ada pelanggan yang sesuai filter.</div>';
+        return;
+      }
+
+      cards.innerHTML = pageMeta.slice.map(c => {
+        const pkg = appState.packages.find(p => p.id === c.package_id);
+        const isSuspended = c.status === 'suspended';
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[11px] font-mono font-bold text-slate-500">${escapeHtml(c.customer_code)}</span>
+                  <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(c.full_name)}</h4>
+                </div>
+                ${renderStatusBadge(c.status)}
+              </div>
+              <div class="mt-2 text-xs text-slate-600 space-y-1">
+                <p class="truncate">HP: ${escapeHtml(c.phone)} • PPPoE: <span class="font-mono">${escapeHtml(c.pppoe_username || '-')}</span></p>
+                <p class="truncate">Paket: <strong>${escapeHtml(pkg?.name || 'Tanpa Paket')}</strong> • Tgl: ${c.billing_day}</p>
+                <p class="text-[11px] text-slate-500 line-clamp-1">${escapeHtml(c.address)}</p>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              ${isAdminRole()
+                ? `<button type="button" onclick="toggleCustomerIsolation('${c.id}')" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${
+                    isSuspended
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                      : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                  }">
+                    <i data-lucide="${isSuspended ? 'wifi' : 'shield-off'}" class="w-3.5 h-3.5"></i>
+                    <span>${isSuspended ? 'Buka Isolir' : 'Isolir Router'}</span>
+                  </button>`
+                : '<span></span>'
+              }
+              ${renderActionButtons({
+                table: 'customers',
+                id: c.id,
+                label: c.full_name,
+                onView: `viewCustomerDetail('${c.id}')`,
+                onEdit: `editCustomerModal('${c.id}')`
+              })}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      tbody.innerHTML = pageMeta.slice.map(c => {
+        const pkg = appState.packages.find(p => p.id === c.package_id);
+        const isSuspended = c.status === 'suspended';
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="px-4 py-3.5">
+              <div class="font-mono text-[11px] font-bold text-slate-500">${escapeHtml(c.customer_code)}</div>
+              <div class="font-bold text-slate-900">${escapeHtml(c.full_name)}</div>
+            </td>
+            <td class="px-4 py-3.5">
+              <div class="text-slate-700">${escapeHtml(c.phone)}</div>
+              <div class="text-[11px] text-slate-500 max-w-xs truncate">${escapeHtml(c.address)}</div>
+            </td>
+            <td class="px-4 py-3.5">
+              <div class="font-semibold text-slate-800">${escapeHtml(pkg?.name || 'Tanpa Paket')}</div>
+              <div class="text-[11px] font-mono text-slate-500">PPPoE: ${escapeHtml(c.pppoe_username || '-')}</div>
+            </td>
+            <td class="px-4 py-3.5 font-semibold text-slate-700">Tgl ${c.billing_day}</td>
+            <td class="px-4 py-3.5">${renderStatusBadge(c.status)}</td>
+            <td class="px-4 py-3.5 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                ${isAdminRole()
+                  ? `<button type="button" onclick="toggleCustomerIsolation('${c.id}')" title="${isSuspended ? 'Buka Isolir di Router' : 'Isolir Pelanggan di Router'}"
+                      class="min-h-[34px] px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition inline-flex items-center gap-1 ${
+                        isSuspended
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                          : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                      }">
+                      <i data-lucide="${isSuspended ? 'wifi' : 'shield-off'}" class="w-3.5 h-3.5"></i>
+                      <span>${isSuspended ? 'Buka Isolir' : 'Isolir'}</span>
+                    </button>`
+                  : ''
+                }
+                ${renderActionButtons({
+                  table: 'customers',
+                  id: c.id,
+                  label: c.full_name,
+                  onView: `viewCustomerDetail('${c.id}')`,
+                  onEdit: `editCustomerModal('${c.id}')`
+                })}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
     async function handleCreateCustomer(e) {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -1773,7 +2611,7 @@
         package_id: fd.get('package_id') || null,
         pppoe_username: fd.get('pppoe_username').trim() || null,
         billing_day: Number(fd.get('billing_day') || 1),
-        status: fd.get('status')
+        status: fd.get('status') || 'active'
       };
 
       const { data, error } = await db.from('customers').insert(payload).select().single();
@@ -1781,219 +2619,39 @@
         showToast(`Gagal menambah pelanggan: ${error.message}`, 'error');
         return;
       }
-
       await writeActivityLog('CREATE_CUSTOMER', 'customers', data.id, payload);
-      showToast(`Pelanggan ${payload.full_name} berhasil disimpan ke Supabase!`, 'success');
+
+      const routerCfg = getRouterControlConfig();
+      if (routerCfg.autoSync && routerCfg.webhookUrl && (data.status === 'suspended' || data.status === 'active')) {
+        await syncCustomerRouterIsolation(data, data.status, { silentIfUnconfigured: true });
+      }
+
+      showToast(`Pelanggan ${payload.full_name} berhasil disimpan!`, 'success');
       e.target.reset();
       await refreshAllData();
     }
 
     async function handleUpdateCustomerStatus(id, newStatus) {
-      const { error } = await db.from('customers').update({ status: newStatus }).eq('id', id);
+      if (!isAdminRole()) {
+        showToast('Perubahan status pelanggan hanya diizinkan untuk ADMIN.', 'error');
+        return;
+      }
+      const { data: updatedCust, error } = await db.from('customers').update({ status: newStatus }).eq('id', id).select().maybeSingle();
       if (error) {
-        showToast(`Gagal mengubah status: ${error.message}`, 'error');
+        showToast(`Gagal mengubah status pelanggan: ${error.message}`, 'error');
         return;
       }
       await writeActivityLog('UPDATE_CUSTOMER_STATUS', 'customers', id, { status: newStatus });
-      showToast(`Status pelanggan diubah menjadi ${newStatus}`, 'success');
+
+      if (updatedCust && (newStatus === 'suspended' || newStatus === 'active')) {
+        const routerCfg = getRouterControlConfig();
+        if (routerCfg.autoSync && routerCfg.webhookUrl) {
+          await syncCustomerRouterIsolation(updatedCust, newStatus, { silentIfUnconfigured: true });
+        }
+      }
+
+      showToast(`Status pelanggan diperbarui menjadi ${newStatus}`, 'success');
       await refreshAllData();
-    }
-
-    async function handleDeleteRow(table, id, label) {
-      const confirmed = await askConfirm('Hapus Data Permanen', `Yakin ingin menghapus "${label}" dari tabel ${table} di Supabase?`);
-      if (!confirmed) return;
-
-      const { error } = await db.from(table).delete().eq('id', id);
-      if (error) {
-        showToast(`Gagal menghapus dari ${table}: ${error.message}`, 'error');
-        return;
-      }
-
-      await writeActivityLog(`DELETE_${table.toUpperCase()}`, table, id, { deleted_label: label });
-      showToast(`Data "${label}" berhasil dihapus dari Supabase.`, 'success');
-      await refreshAllData();
-    }
-
-    function renderCustomers() {
-      const keyword = (document.getElementById('search-customers').value || '').toLowerCase();
-      const filtered = appState.customers.filter(c =>
-        c.full_name.toLowerCase().includes(keyword) ||
-        c.customer_code.toLowerCase().includes(keyword) ||
-        (c.pppoe_username || '').toLowerCase().includes(keyword)
-      );
-
-      const tbody = document.getElementById('table-customers');
-      const cards = document.getElementById('cards-customers');
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tidak ada data pelanggan ditemukan.</td></tr>';
-        cards.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Tidak ada data pelanggan ditemukan.</div>';
-        return;
-      }
-
-      cards.innerHTML = filtered.map(c => {
-        const pkg = appState.packages.find(p => p.id === c.package_id);
-        return `
-          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <span class="text-[11px] font-mono font-semibold text-slate-500">${escapeHtml(c.customer_code)}</span>
-                  <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(c.full_name)}</h4>
-                </div>
-                ${renderStatusBadge(c.status)}
-              </div>
-              <div class="mt-2.5 space-y-1 text-xs text-slate-600">
-                <p class="font-semibold text-brand-700">${escapeHtml(pkg?.name || 'Tanpa Paket')} • Tgl Tagih ${c.billing_day}</p>
-                <p class="font-mono text-[11px] text-slate-500">PPPoE: ${escapeHtml(c.pppoe_username || '-')}</p>
-                <p class="text-slate-700">WA: ${escapeHtml(c.phone)}</p>
-                <p class="text-[11px] text-slate-500 line-clamp-2">${escapeHtml(c.address)}</p>
-              </div>
-            </div>
-            <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
-              ${c.status === 'active'
-                ? `<button onclick="handleUpdateCustomerStatus('${c.id}', 'suspended')" class="flex-1 min-h-[44px] px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold rounded-xl transition">Isolir Layanan</button>`
-                : `<button onclick="handleUpdateCustomerStatus('${c.id}', 'active')" class="flex-1 min-h-[44px] px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-xl transition">Aktifkan</button>`
-              }
-              <button onclick="handleDeleteRow('customers', '${c.id}', '${escapeHtml(c.full_name)}')" aria-label="Hapus Pelanggan" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      tbody.innerHTML = filtered.map(c => {
-        const pkg = appState.packages.find(p => p.id === c.package_id);
-        return `
-          <tr class="hover:bg-slate-50/80">
-            <td class="px-4 py-3.5">
-              <div class="font-bold text-slate-900">${escapeHtml(c.full_name)}</div>
-              <div class="text-[11px] text-slate-500 font-mono">${escapeHtml(c.customer_code)}</div>
-            </td>
-            <td class="px-4 py-3.5">
-              <div class="text-slate-800 font-medium">${escapeHtml(c.phone)}</div>
-              <div class="text-[11px] text-slate-500 max-w-xs truncate">${escapeHtml(c.address)}</div>
-            </td>
-            <td class="px-4 py-3.5">
-              <div class="font-semibold text-brand-700">${escapeHtml(pkg?.name || 'Tanpa Paket')}</div>
-              <div class="text-[11px] text-slate-500 font-mono">PPPoE: ${escapeHtml(c.pppoe_username || '-')}</div>
-            </td>
-            <td class="px-4 py-3.5 text-slate-700">Tgl ${c.billing_day}</td>
-            <td class="px-4 py-3.5">${renderStatusBadge(c.status)}</td>
-            <td class="px-4 py-3.5 text-right">
-              <div class="inline-flex items-center gap-1.5">
-                ${c.status === 'active'
-                  ? `<button onclick="handleUpdateCustomerStatus('${c.id}', 'suspended')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg font-semibold transition">Isolir</button>`
-                  : `<button onclick="handleUpdateCustomerStatus('${c.id}', 'active')" class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg font-semibold transition">Aktifkan</button>`
-                }
-                <button onclick="handleDeleteRow('customers', '${c.id}', '${escapeHtml(c.full_name)}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Hapus Pelanggan">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-      lucide.createIcons();
-    }
-
-    // 10. CRUD PAKET (PACKAGES)
-    async function handleCreatePackage(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const payload = {
-        code: fd.get('code').trim(),
-        name: fd.get('name').trim(),
-        description: fd.get('description').trim() || null,
-        download_mbps: Number(fd.get('download_mbps')),
-        upload_mbps: Number(fd.get('upload_mbps')),
-        price: Number(fd.get('price')),
-        billing_cycle_days: Number(fd.get('billing_cycle_days') || 30),
-        is_active: true
-      };
-
-      const { data, error } = await db.from('packages').insert(payload).select().single();
-      if (error) {
-        showToast(`Gagal menambah paket: ${error.message}`, 'error');
-        return;
-      }
-
-      await writeActivityLog('CREATE_PACKAGE', 'packages', data.id, payload);
-      showToast(`Paket ${payload.name} berhasil ditambahkan!`, 'success');
-      e.target.reset();
-      await refreshAllData();
-    }
-
-    async function togglePackageActive(id, currentState) {
-      const { error } = await db.from('packages').update({ is_active: !currentState }).eq('id', id);
-      if (error) {
-        showToast(`Gagal mengubah status paket: ${error.message}`, 'error');
-        return;
-      }
-      await refreshAllData();
-    }
-
-    function renderPackages() {
-      const tbody = document.getElementById('table-packages');
-      const cards = document.getElementById('cards-packages');
-
-      if (appState.packages.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada paket internet.</td></tr>';
-        cards.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Belum ada paket internet.</div>';
-        return;
-      }
-
-      cards.innerHTML = appState.packages.map(p => `
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="text-[11px] font-mono font-semibold text-slate-500">${escapeHtml(p.code)}</span>
-                <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(p.name)}</h4>
-              </div>
-              ${renderStatusBadge(p.is_active ? 'active' : 'terminated')}
-            </div>
-            <div class="mt-2.5 flex items-baseline justify-between">
-              <span class="text-base font-bold text-slate-900">${formatRupiah(p.price)}</span>
-              <span class="text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-lg">${p.download_mbps}/${p.upload_mbps} Mbps</span>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-1.5">${escapeHtml(p.description || 'Siklus ' + p.billing_cycle_days + ' hari')}</p>
-          </div>
-          <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
-            <button onclick="togglePackageActive('${p.id}', ${p.is_active})" class="flex-1 min-h-[44px] px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl">
-              ${p.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-            </button>
-            <button onclick="handleDeleteRow('packages', '${p.id}', '${escapeHtml(p.name)}')" aria-label="Hapus Paket" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-      `).join('');
-
-      tbody.innerHTML = appState.packages.map(p => `
-        <tr class="hover:bg-slate-50/80">
-          <td class="px-4 py-3.5 font-mono font-semibold text-slate-700">${escapeHtml(p.code)}</td>
-          <td class="px-4 py-3.5">
-            <div class="font-bold text-slate-900">${escapeHtml(p.name)}</div>
-            <div class="text-[11px] text-slate-500">${escapeHtml(p.description || '-')}</div>
-          </td>
-          <td class="px-4 py-3.5 font-semibold text-brand-700">${p.download_mbps} Mbps / ${p.upload_mbps} Mbps</td>
-          <td class="px-4 py-3.5 font-bold text-slate-900">${formatRupiah(p.price)} <span class="text-slate-400 font-normal">/ ${p.billing_cycle_days} hr</span></td>
-          <td class="px-4 py-3.5">${renderStatusBadge(p.is_active ? 'active' : 'terminated')}</td>
-          <td class="px-4 py-3.5 text-right">
-            <div class="inline-flex items-center gap-1.5">
-              <button onclick="togglePackageActive('${p.id}', ${p.is_active})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold">
-                ${p.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-              </button>
-              <button onclick="handleDeleteRow('packages', '${p.id}', '${escapeHtml(p.name)}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Hapus Paket">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </td>
-        </tr>
-      `).join('');
-      lucide.createIcons();
     }
 
     // 11. CRUD TAGIHAN (BILLS)
@@ -2004,12 +2662,19 @@
       const d = String(now.getDate()).padStart(2, '0');
       const lastDay = new Date(y, now.getMonth() + 1, 0).getDate();
 
-      document.getElementById('bill-invoice-input').value = `INV-${y}${m}-${Math.floor(1000 + Math.random() * 9000)}`;
-      document.getElementById('bill-period-start').value = `${y}-${m}-01`;
-      document.getElementById('bill-period-end').value = `${y}-${m}-${String(lastDay).padStart(2, '0')}`;
-      document.getElementById('bill-due-date').value = `${y}-${m}-10`;
-      document.getElementById('payment-code-input').value = `PAY-${y}${m}${d}-${Math.floor(100 + Math.random() * 900)}`;
-      document.getElementById('ticket-number-input').value = `TKT-${y}${m}-${Math.floor(100 + Math.random() * 900)}`;
+      const invInput = document.getElementById('bill-invoice-input');
+      if (invInput) invInput.value = `INV-${y}${m}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const pStart = document.getElementById('bill-period-start');
+      if (pStart) pStart.value = `${y}-${m}-01`;
+      const pEnd = document.getElementById('bill-period-end');
+      if (pEnd) pEnd.value = `${y}-${m}-${String(lastDay).padStart(2, '0')}`;
+      const due = document.getElementById('bill-due-date');
+      if (due) due.value = `${y}-${m}-10`;
+
+      const payCode = document.getElementById('payment-code-input');
+      if (payCode) payCode.value = `PAY-${y}${m}${d}-${Math.floor(100 + Math.random() * 900)}`;
+      const tktNum = document.getElementById('ticket-number-input');
+      if (tktNum) tktNum.value = `TKT-${y}${m}-${Math.floor(1000 + Math.random() * 9000)}`;
     }
 
     function autoFillBillFromCustomer(customerId) {
@@ -2017,7 +2682,7 @@
       if (!cust || !cust.package_id) return;
       const pkg = appState.packages.find(p => p.id === cust.package_id);
       if (pkg) {
-        document.getElementById('bill-subtotal').value = pkg.price;
+        document.getElementById('bill-subtotal').value = Number(pkg.price || 0);
       }
     }
 
@@ -2028,9 +2693,7 @@
       const cust = appState.customers.find(c => c.id === customerId);
       const subtotal = Number(fd.get('subtotal') || 0);
       const discount = Number(fd.get('discount') || 0);
-      const taxPercent = Number(appState.configs?.billing_rules?.tax_percent || 0);
-      const taxAmount = Math.round(((subtotal - discount) * taxPercent) / 100);
-      const totalAmount = Math.max(0, subtotal - discount + taxAmount);
+      const total = Math.max(0, subtotal - discount);
 
       const payload = {
         invoice_number: fd.get('invoice_number').trim(),
@@ -2041,8 +2704,8 @@
         due_date: fd.get('due_date'),
         subtotal,
         discount,
-        tax_amount: taxAmount,
-        total_amount: totalAmount,
+        tax_amount: 0,
+        total_amount: total,
         paid_amount: 0,
         status: 'unpaid'
       };
@@ -2054,7 +2717,8 @@
       }
 
       await writeActivityLog('CREATE_BILL', 'bills', data.id, payload);
-      showToast(`Invoice ${payload.invoice_number} berhasil diterbitkan!`, 'success');
+      showToast(`Invoice ${payload.invoice_number} berhasil dibuat!`, 'success');
+      e.target.reset();
       setDefaultFormDates();
       await refreshAllData();
     }
@@ -2062,114 +2726,38 @@
     async function quickPayBill(billId) {
       const bill = appState.bills.find(b => b.id === billId);
       if (!bill) return;
-      const remaining = Number(bill.total_amount) - Number(bill.paid_amount || 0);
-      if (remaining <= 0) return;
+      const sisa = Math.max(0, Number(bill.total_amount) - Number(bill.paid_amount || 0));
+      if (sisa <= 0) return;
 
-      const payPayload = {
-        payment_code: `PAY-${Date.now().toString().slice(-6)}`,
+      const payCode = `PAY-${Date.now().toString().slice(-6)}`;
+      const { error } = await db.from('payments').insert({
+        payment_code: payCode,
         bill_id: bill.id,
         customer_id: bill.customer_id,
         received_by: appState.currentUser?.id || null,
-        amount: remaining,
+        amount: sisa,
         payment_method: 'cash',
         status: 'success',
         paid_at: new Date().toISOString(),
-        notes: 'Pelunasan cepat via tombol Bayar Lunas'
-      };
+        notes: 'Pelunasan cepat dari daftar tagihan'
+      });
 
-      const { data, error } = await db.from('payments').insert(payPayload).select().single();
       if (error) {
-        showToast(`Gagal mencatat pelunasan: ${error.message}`, 'error');
+        showToast(`Gagal memproses pembayaran cepat: ${error.message}`, 'error');
         return;
       }
-
-      await writeActivityLog('QUICK_PAY_BILL', 'payments', data.id, payPayload);
+      await writeActivityLog('QUICK_PAY_BILL', 'bills', bill.id, { amount: sisa });
       showToast(`Tagihan ${bill.invoice_number} berhasil dilunasi!`, 'success');
       await refreshAllData();
-    }
-
-    function renderBills() {
-      const tbody = document.getElementById('table-bills');
-      const cards = document.getElementById('cards-bills');
-
-      if (appState.bills.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada tagihan.</td></tr>';
-        cards.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Belum ada tagihan.</div>';
-        return;
-      }
-
-      cards.innerHTML = appState.bills.map(b => {
-        const cust = appState.customers.find(c => c.id === b.customer_id);
-        return `
-          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <span class="text-[11px] font-mono font-bold text-slate-500">${escapeHtml(b.invoice_number)}</span>
-                  <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(cust?.full_name || '-')}</h4>
-                </div>
-                ${renderStatusBadge(b.status)}
-              </div>
-              <div class="mt-2.5 flex items-baseline justify-between">
-                <span class="text-base font-bold text-slate-900">${formatRupiah(b.total_amount)}</span>
-                <span class="text-[11px] text-emerald-600 font-semibold">Terbayar: ${formatRupiah(b.paid_amount)}</span>
-              </div>
-              <p class="text-[11px] text-rose-600 font-medium mt-1">Jatuh tempo: ${formatDate(b.due_date)}</p>
-            </div>
-            <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
-              ${b.status !== 'paid'
-                ? `<button onclick="quickPayBill('${b.id}')" class="flex-1 min-h-[44px] px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition">Bayar Lunas</button>`
-                : `<span class="flex-1 text-center text-xs font-semibold text-emerald-600 py-2">Sudah Lunas</span>`
-              }
-              <button onclick="handleDeleteRow('bills', '${b.id}', '${escapeHtml(b.invoice_number)}')" aria-label="Hapus Tagihan" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      tbody.innerHTML = appState.bills.map(b => {
-        const cust = appState.customers.find(c => c.id === b.customer_id);
-        return `
-          <tr class="hover:bg-slate-50/80">
-            <td class="px-4 py-3.5 font-mono font-bold text-slate-900">${escapeHtml(b.invoice_number)}</td>
-            <td class="px-4 py-3.5">
-              <div class="font-semibold text-slate-900">${escapeHtml(cust?.full_name || '-')}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(cust?.customer_code || '')}</div>
-            </td>
-            <td class="px-4 py-3.5">
-              <div class="text-slate-700">${formatDate(b.billing_period_start)} - ${formatDate(b.billing_period_end)}</div>
-              <div class="text-[11px] text-rose-600 font-medium">Jatuh tempo: ${formatDate(b.due_date)}</div>
-            </td>
-            <td class="px-4 py-3.5">
-              <div class="font-bold text-slate-900">${formatRupiah(b.total_amount)}</div>
-              <div class="text-[11px] text-emerald-600">Terbayar: ${formatRupiah(b.paid_amount)}</div>
-            </td>
-            <td class="px-4 py-3.5">${renderStatusBadge(b.status)}</td>
-            <td class="px-4 py-3.5 text-right">
-              <div class="inline-flex items-center gap-1.5">
-                ${b.status !== 'paid'
-                  ? `<button onclick="quickPayBill('${b.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold transition">Bayar Lunas</button>`
-                  : ''
-                }
-                <button onclick="handleDeleteRow('bills', '${b.id}', '${escapeHtml(b.invoice_number)}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Hapus Tagihan">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-      lucide.createIcons();
     }
 
     // 12. CRUD PEMBAYARAN (PAYMENTS)
     function autoFillPaymentAmount(billId) {
       const bill = appState.bills.find(b => b.id === billId);
       if (!bill) return;
-      const sisa = Math.max(0, Number(bill.total_amount) - Number(bill.paid_amount || 0));
-      document.getElementById('payment-amount-input').value = sisa;
+      const sisa = Math.max(0, Number(bill.total_amount || 0) - Number(bill.paid_amount || 0));
+      const amtInput = document.getElementById('payment-amount-input');
+      if (amtInput) amtInput.value = sisa;
     }
 
     async function handleCreatePayment(e) {
@@ -2178,11 +2766,11 @@
       const billId = fd.get('bill_id');
       const bill = appState.bills.find(b => b.id === billId);
       if (!bill) {
-        showToast('Pilih tagihan terlebih dahulu.', 'error');
+        showToast('Silakan pilih tagihan terlebih dahulu.', 'error');
         return;
       }
 
-      const status = fd.get('status');
+      const status = fd.get('status') || 'success';
       const payload = {
         payment_code: fd.get('payment_code').trim(),
         bill_id: billId,
@@ -2202,65 +2790,10 @@
       }
 
       await writeActivityLog('CREATE_PAYMENT', 'payments', data.id, payload);
-      showToast(`Pembayaran ${payload.payment_code} berhasil dicatat!`, 'success');
+      showToast(`Pembayaran ${payload.payment_code} berhasil disimpan!`, 'success');
       e.target.reset();
       setDefaultFormDates();
       await refreshAllData();
-    }
-
-    function renderPayments() {
-      const tbody = document.getElementById('table-payments');
-      const cards = document.getElementById('cards-payments');
-
-      if (appState.payments.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada riwayat pembayaran.</td></tr>';
-        cards.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Belum ada riwayat pembayaran.</div>';
-        return;
-      }
-
-      cards.innerHTML = appState.payments.map(p => {
-        const bill = appState.bills.find(b => b.id === p.bill_id);
-        const cust = appState.customers.find(c => c.id === p.customer_id);
-        return `
-          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-[11px] font-mono font-bold text-slate-500">${escapeHtml(p.payment_code)}</span>
-                ${renderStatusBadge(p.status)}
-              </div>
-              <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(cust?.full_name || '-')}</h4>
-              <p class="text-xs font-bold text-emerald-700 mt-0.5">${formatRupiah(p.amount)} <span class="text-[11px] font-normal text-slate-500 uppercase">(${escapeHtml(p.payment_method)})</span></p>
-              <p class="text-[11px] text-slate-400 mt-0.5">Ref: ${escapeHtml(bill?.invoice_number || '-')}</p>
-            </div>
-            <button onclick="handleDeleteRow('payments', '${p.id}', '${escapeHtml(p.payment_code)}')" aria-label="Hapus Pembayaran" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl shrink-0">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          </div>
-        `;
-      }).join('');
-
-      tbody.innerHTML = appState.payments.map(p => {
-        const bill = appState.bills.find(b => b.id === p.bill_id);
-        const cust = appState.customers.find(c => c.id === p.customer_id);
-        return `
-          <tr class="hover:bg-slate-50/80">
-            <td class="px-4 py-3.5 font-mono font-bold text-slate-900">${escapeHtml(p.payment_code)}</td>
-            <td class="px-4 py-3.5">
-              <div class="font-semibold text-slate-900">${escapeHtml(bill?.invoice_number || '-')}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(cust?.full_name || '-')}</div>
-            </td>
-            <td class="px-4 py-3.5 uppercase font-semibold text-slate-600">${escapeHtml(p.payment_method)}</td>
-            <td class="px-4 py-3.5 font-bold text-emerald-700">${formatRupiah(p.amount)}</td>
-            <td class="px-4 py-3.5">${renderStatusBadge(p.status)}</td>
-            <td class="px-4 py-3.5 text-right">
-              <button onclick="handleDeleteRow('payments', '${p.id}', '${escapeHtml(p.payment_code)}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Hapus Pembayaran">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-      lucide.createIcons();
     }
 
     // 13. CRUD TIKET (TICKETS)
@@ -2293,6 +2826,10 @@
     }
 
     async function handleUpdateTicketStatus(id, newStatus) {
+      if (!isAdminRole()) {
+        showToast('Perubahan status tiket hanya diizinkan untuk ADMIN.', 'error');
+        return;
+      }
       const updates = { status: newStatus };
       if (newStatus === 'resolved') updates.resolved_at = new Date().toISOString();
       if (newStatus === 'closed') updates.closed_at = new Date().toISOString();
@@ -2305,6 +2842,438 @@
       await writeActivityLog('UPDATE_TICKET_STATUS', 'tickets', id, updates);
       showToast(`Status tiket diperbarui menjadi ${newStatus}`, 'success');
       await refreshAllData();
+    }
+
+    function viewPackageDetail(id) {
+      const p = appState.packages.find(x => x.id === id);
+      if (!p) return;
+      openDetailModal('Detail Paket Internet', `${p.code} • ${p.name}`, [
+        ['Kode Paket', p.code],
+        ['Nama Paket', p.name],
+        ['Kecepatan Download', `${p.download_mbps} Mbps`],
+        ['Kecepatan Upload', `${p.upload_mbps} Mbps`],
+        ['Tarif Bulanan', formatRupiah(p.price)],
+        ['Siklus Tagihan', `${p.billing_cycle_days} Hari`],
+        ['Status Aktif', p.is_active ? 'Aktif' : 'Nonaktif'],
+        ['Deskripsi', p.description || '-']
+      ]);
+    }
+
+    function editPackageModal(id) {
+      const p = appState.packages.find(x => x.id === id);
+      if (!p) return;
+      openEditModal({
+        table: 'packages',
+        id: p.id,
+        title: `Edit Paket: ${p.name}`,
+        subtitle: `Kode ${p.code}`,
+        fields: [
+          { name: 'name', label: 'Nama Paket *', value: p.name, required: true },
+          { name: 'price', label: 'Harga (Rp) *', type: 'number', value: p.price, required: true },
+          { name: 'download_mbps', label: 'Download (Mbps) *', type: 'number', value: p.download_mbps, required: true },
+          { name: 'upload_mbps', label: 'Upload (Mbps) *', type: 'number', value: p.upload_mbps, required: true },
+          { name: 'billing_cycle_days', label: 'Siklus (Hari)', type: 'number', value: p.billing_cycle_days || 30 },
+          { name: 'is_active', label: 'Paket Aktif', type: 'checkbox', value: p.is_active },
+          { name: 'description', label: 'Deskripsi', value: p.description || '', fullWidth: true }
+        ],
+        buildPayload: (fd) => ({
+          name: fd.get('name').trim(),
+          price: Number(fd.get('price')),
+          download_mbps: Number(fd.get('download_mbps')),
+          upload_mbps: Number(fd.get('upload_mbps')),
+          billing_cycle_days: Number(fd.get('billing_cycle_days') || 30),
+          is_active: fd.get('is_active') === 'on',
+          description: fd.get('description').trim() || null
+        })
+      });
+    }
+
+    function renderPackages() {
+      const tbody = document.getElementById('table-packages');
+      const cards = document.getElementById('cards-packages');
+
+      if (appState.packages.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada paket internet.</td></tr>';
+        cards.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Belum ada paket internet.</div>';
+        return;
+      }
+
+      cards.innerHTML = appState.packages.map(p => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-mono font-semibold text-slate-500">${escapeHtml(p.code)}</span>
+                <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(p.name)}</h4>
+              </div>
+              ${renderStatusBadge(p.is_active ? 'active' : 'terminated')}
+            </div>
+            <div class="mt-2.5 flex items-baseline justify-between">
+              <span class="text-base font-bold text-slate-900">${formatRupiah(p.price)}</span>
+              <span class="text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-lg">${p.download_mbps}/${p.upload_mbps} Mbps</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5">${escapeHtml(p.description || 'Siklus ' + p.billing_cycle_days + ' hari')}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-end">
+            ${renderActionButtons({
+              table: 'packages',
+              id: p.id,
+              label: p.name,
+              onView: `viewPackageDetail('${p.id}')`,
+              onEdit: `editPackageModal('${p.id}')`
+            })}
+          </div>
+        </div>
+      `).join('');
+
+      tbody.innerHTML = appState.packages.map(p => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="px-4 py-3.5 font-mono font-semibold text-slate-700">${escapeHtml(p.code)}</td>
+          <td class="px-4 py-3.5">
+            <div class="font-bold text-slate-900">${escapeHtml(p.name)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(p.description || '-')}</div>
+          </td>
+          <td class="px-4 py-3.5 font-semibold text-brand-700">${p.download_mbps} Mbps / ${p.upload_mbps} Mbps</td>
+          <td class="px-4 py-3.5 font-bold text-slate-900">${formatRupiah(p.price)} <span class="text-slate-400 font-normal">/ ${p.billing_cycle_days} hr</span></td>
+          <td class="px-4 py-3.5">${renderStatusBadge(p.is_active ? 'active' : 'terminated')}</td>
+          <td class="px-4 py-3.5 text-right">
+            ${renderActionButtons({
+              table: 'packages',
+              id: p.id,
+              label: p.name,
+              onView: `viewPackageDetail('${p.id}')`,
+              onEdit: `editPackageModal('${p.id}')`
+            })}
+          </td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function viewBillDetail(id) {
+      const b = appState.bills.find(x => x.id === id);
+      if (!b) return;
+      const cust = appState.customers.find(c => c.id === b.customer_id);
+      openDetailModal('Detail Tagihan (Bill)', `${b.invoice_number}`, [
+        ['No. Invoice', b.invoice_number],
+        ['Pelanggan', cust ? `${cust.full_name} (${cust.customer_code})` : '-'],
+        ['Periode', `${formatDate(b.billing_period_start)} - ${formatDate(b.billing_period_end)}`],
+        ['Jatuh Tempo', formatDate(b.due_date)],
+        ['Subtotal', formatRupiah(b.subtotal)],
+        ['Diskon', formatRupiah(b.discount)],
+        ['Total Tagihan', formatRupiah(b.total_amount)],
+        ['Sudah Terbayar', formatRupiah(b.paid_amount)],
+        ['Status', b.status]
+      ]);
+    }
+
+    function editBillModal(id) {
+      const b = appState.bills.find(x => x.id === id);
+      if (!b) return;
+      openEditModal({
+        table: 'bills',
+        id: b.id,
+        title: `Edit Tagihan: ${b.invoice_number}`,
+        fields: [
+          { name: 'due_date', label: 'Jatuh Tempo *', type: 'date', value: b.due_date, required: true },
+          { name: 'total_amount', label: 'Total Tagihan (Rp) *', type: 'number', value: b.total_amount, required: true },
+          {
+            name: 'status', label: 'Status Tagihan', type: 'select', value: b.status,
+            options: [
+              { value: 'unpaid', label: 'Unpaid' },
+              { value: 'partial', label: 'Partial' },
+              { value: 'paid', label: 'Paid' },
+              { value: 'overdue', label: 'Overdue' },
+              { value: 'void', label: 'Void' }
+            ]
+          },
+          { name: 'notes', label: 'Catatan', value: b.notes || '' }
+        ],
+        buildPayload: (fd) => ({
+          due_date: fd.get('due_date'),
+          total_amount: Number(fd.get('total_amount')),
+          status: fd.get('status'),
+          notes: fd.get('notes').trim() || null
+        })
+      });
+    }
+
+    function renderBills() {
+      ensureFilterBars();
+      const statusFilter = appState.pagination.bills.status;
+      const keyword = (appState.pagination.bills.search || '').toLowerCase();
+
+      const filtered = appState.bills.filter(b => {
+        const cust = appState.customers.find(c => c.id === b.customer_id);
+        const matchStatus = statusFilter === 'all' || b.status === statusFilter;
+        const matchKeyword =
+          (b.invoice_number || '').toLowerCase().includes(keyword) ||
+          (cust?.full_name || '').toLowerCase().includes(keyword) ||
+          (cust?.customer_code || '').toLowerCase().includes(keyword);
+        return matchStatus && matchKeyword;
+      });
+
+      const pageMeta = getPaginatedSlice(filtered, 'bills');
+      renderPaginationBar('pagination-bills', 'bills', pageMeta);
+
+      const tbody = document.getElementById('table-bills');
+      const cards = document.getElementById('cards-bills');
+
+      if (pageMeta.slice.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tidak ada tagihan yang sesuai filter.</td></tr>';
+        cards.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Tidak ada tagihan yang sesuai filter.</div>';
+        return;
+      }
+
+      cards.innerHTML = pageMeta.slice.map(b => {
+        const cust = appState.customers.find(c => c.id === b.customer_id);
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[11px] font-mono font-bold text-slate-500">${escapeHtml(b.invoice_number)}</span>
+                  <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(cust?.full_name || '-')}</h4>
+                </div>
+                ${renderStatusBadge(b.status)}
+              </div>
+              <div class="mt-2.5 flex items-baseline justify-between">
+                <span class="text-base font-bold text-slate-900">${formatRupiah(b.total_amount)}</span>
+                <span class="text-[11px] text-emerald-600 font-semibold">Terbayar: ${formatRupiah(b.paid_amount)}</span>
+              </div>
+              <p class="text-[11px] text-rose-600 font-medium mt-1">Jatuh tempo: ${formatDate(b.due_date)}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              ${b.status !== 'paid'
+                ? `<button onclick="quickPayBill('${b.id}')" class="flex-1 min-h-[40px] px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition">Bayar Lunas</button>`
+                : `<span class="text-xs font-semibold text-emerald-600">Lunas</span>`
+              }
+              ${renderActionButtons({
+                table: 'bills',
+                id: b.id,
+                label: b.invoice_number,
+                onView: `viewBillDetail('${b.id}')`,
+                onEdit: `editBillModal('${b.id}')`
+              })}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      tbody.innerHTML = pageMeta.slice.map(b => {
+        const cust = appState.customers.find(c => c.id === b.customer_id);
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="px-4 py-3.5 font-mono font-bold text-slate-900">${escapeHtml(b.invoice_number)}</td>
+            <td class="px-4 py-3.5">
+              <div class="font-semibold text-slate-900">${escapeHtml(cust?.full_name || '-')}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(cust?.customer_code || '')}</div>
+            </td>
+            <td class="px-4 py-3.5">
+              <div class="text-slate-700">${formatDate(b.billing_period_start)} - ${formatDate(b.billing_period_end)}</div>
+              <div class="text-[11px] text-rose-600 font-medium">Jatuh tempo: ${formatDate(b.due_date)}</div>
+            </td>
+            <td class="px-4 py-3.5">
+              <div class="font-bold text-slate-900">${formatRupiah(b.total_amount)}</div>
+              <div class="text-[11px] text-emerald-600">Terbayar: ${formatRupiah(b.paid_amount)}</div>
+            </td>
+            <td class="px-4 py-3.5">${renderStatusBadge(b.status)}</td>
+            <td class="px-4 py-3.5 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                ${b.status !== 'paid'
+                  ? `<button onclick="quickPayBill('${b.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold transition">Bayar</button>`
+                  : ''
+                }
+                ${renderActionButtons({
+                  table: 'bills',
+                  id: b.id,
+                  label: b.invoice_number,
+                  onView: `viewBillDetail('${b.id}')`,
+                  onEdit: `editBillModal('${b.id}')`
+                })}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function viewPaymentDetail(id) {
+      const p = appState.payments.find(x => x.id === id);
+      if (!p) return;
+      const bill = appState.bills.find(b => b.id === p.bill_id);
+      const cust = appState.customers.find(c => c.id === p.customer_id);
+      openDetailModal('Detail Pembayaran', p.payment_code, [
+        ['Kode Pembayaran', p.payment_code],
+        ['Invoice', bill?.invoice_number || '-'],
+        ['Pelanggan', cust?.full_name || '-'],
+        ['Nominal', formatRupiah(p.amount)],
+        ['Metode', p.payment_method],
+        ['Status', p.status],
+        ['Catatan', p.notes || '-']
+      ]);
+    }
+
+    function editPaymentModal(id) {
+      const p = appState.payments.find(x => x.id === id);
+      if (!p) return;
+      openEditModal({
+        table: 'payments',
+        id: p.id,
+        title: `Edit Pembayaran: ${p.payment_code}`,
+        fields: [
+          { name: 'amount', label: 'Nominal (Rp) *', type: 'number', value: p.amount, required: true },
+          {
+            name: 'status', label: 'Status Transaksi', type: 'select', value: p.status,
+            options: [
+              { value: 'success', label: 'Success' },
+              { value: 'pending', label: 'Pending' },
+              { value: 'failed', label: 'Failed' },
+              { value: 'refunded', label: 'Refunded' }
+            ]
+          },
+          { name: 'notes', label: 'Catatan', value: p.notes || '', fullWidth: true }
+        ],
+        buildPayload: (fd) => ({
+          amount: Number(fd.get('amount')),
+          status: fd.get('status'),
+          notes: fd.get('notes').trim() || null
+        })
+      });
+    }
+
+    function renderPayments() {
+      ensureFilterBars();
+      const statusFilter = appState.pagination.payments.status;
+      const keyword = (appState.pagination.payments.search || '').toLowerCase();
+
+      const filtered = appState.payments.filter(p => {
+        const bill = appState.bills.find(b => b.id === p.bill_id);
+        const cust = appState.customers.find(c => c.id === p.customer_id);
+        const matchStatus = statusFilter === 'all' || p.status === statusFilter;
+        const matchKeyword =
+          (p.payment_code || '').toLowerCase().includes(keyword) ||
+          (bill?.invoice_number || '').toLowerCase().includes(keyword) ||
+          (cust?.full_name || '').toLowerCase().includes(keyword);
+        return matchStatus && matchKeyword;
+      });
+
+      const pageMeta = getPaginatedSlice(filtered, 'payments');
+      renderPaginationBar('pagination-payments', 'payments', pageMeta);
+
+      const tbody = document.getElementById('table-payments');
+      const cards = document.getElementById('cards-payments');
+
+      if (pageMeta.slice.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tidak ada riwayat pembayaran yang sesuai filter.</td></tr>';
+        cards.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Tidak ada riwayat pembayaran yang sesuai filter.</div>';
+        return;
+      }
+
+      cards.innerHTML = pageMeta.slice.map(p => {
+        const bill = appState.bills.find(b => b.id === p.bill_id);
+        const cust = appState.customers.find(c => c.id === p.customer_id);
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-[11px] font-mono font-bold text-slate-500">${escapeHtml(p.payment_code)}</span>
+                ${renderStatusBadge(p.status)}
+              </div>
+              <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(cust?.full_name || '-')}</h4>
+              <p class="text-xs font-bold text-emerald-700 mt-0.5">${formatRupiah(p.amount)} <span class="text-[11px] font-normal text-slate-500 uppercase">(${escapeHtml(p.payment_method)})</span></p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Ref: ${escapeHtml(bill?.invoice_number || '-')}</p>
+            </div>
+            ${renderActionButtons({
+              table: 'payments',
+              id: p.id,
+              label: p.payment_code,
+              onView: `viewPaymentDetail('${p.id}')`,
+              onEdit: `editPaymentModal('${p.id}')`
+            })}
+          </div>
+        `;
+      }).join('');
+
+      tbody.innerHTML = pageMeta.slice.map(p => {
+        const bill = appState.bills.find(b => b.id === p.bill_id);
+        const cust = appState.customers.find(c => c.id === p.customer_id);
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="px-4 py-3.5 font-mono font-bold text-slate-900">${escapeHtml(p.payment_code)}</td>
+            <td class="px-4 py-3.5">
+              <div class="font-semibold text-slate-900">${escapeHtml(bill?.invoice_number || '-')}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(cust?.full_name || '-')}</div>
+            </td>
+            <td class="px-4 py-3.5 uppercase font-semibold text-slate-600">${escapeHtml(p.payment_method)}</td>
+            <td class="px-4 py-3.5 font-bold text-emerald-700">${formatRupiah(p.amount)}</td>
+            <td class="px-4 py-3.5">${renderStatusBadge(p.status)}</td>
+            <td class="px-4 py-3.5 text-right">
+              ${renderActionButtons({
+                table: 'payments',
+                id: p.id,
+                label: p.payment_code,
+                onView: `viewPaymentDetail('${p.id}')`,
+                onEdit: `editPaymentModal('${p.id}')`
+              })}
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function viewTicketDetail(id) {
+      const t = appState.tickets.find(x => x.id === id);
+      if (!t) return;
+      const cust = appState.customers.find(c => c.id === t.customer_id);
+      const tech = appState.technicians.find(x => x.id === t.assigned_technician_id);
+      openDetailModal('Detail Tiket', `${t.ticket_number} • ${t.subject}`, [
+        ['No. Tiket', t.ticket_number],
+        ['Pelanggan', cust?.full_name || '-'],
+        ['Teknisi', tech?.full_name || 'Belum ditugaskan'],
+        ['Kategori', t.category],
+        ['Prioritas', t.priority],
+        ['Status', t.status],
+        ['Subjek', t.subject],
+        ['Deskripsi', t.description || '-'],
+        ['Catatan Penyelesaian', t.resolution_notes || '-']
+      ]);
+    }
+
+    function editTicketModal(id) {
+      const t = appState.tickets.find(x => x.id === id);
+      if (!t) return;
+      openEditModal({
+        table: 'tickets',
+        id: t.id,
+        title: `Edit Tiket: ${t.ticket_number}`,
+        fields: [
+          { name: 'subject', label: 'Subjek *', value: t.subject, required: true, fullWidth: true },
+          {
+            name: 'assigned_technician_id', label: 'Teknisi', type: 'select', value: t.assigned_technician_id || '',
+            options: [{ value: '', label: '-- Belum Ditugaskan --' }, ...appState.technicians.map(x => ({ value: x.id, label: x.full_name }))]
+          },
+          {
+            name: 'status', label: 'Status Tiket', type: 'select', value: t.status,
+            options: [
+              { value: 'open', label: 'Open' },
+              { value: 'in_progress', label: 'In Progress' },
+              { value: 'resolved', label: 'Resolved' },
+              { value: 'closed', label: 'Closed' },
+              { value: 'cancelled', label: 'Cancelled' }
+            ]
+          },
+          { name: 'resolution_notes', label: 'Catatan Penyelesaian', value: t.resolution_notes || '', fullWidth: true }
+        ],
+        buildPayload: (fd) => ({
+          subject: fd.get('subject').trim(),
+          assigned_technician_id: fd.get('assigned_technician_id') || null,
+          status: fd.get('status'),
+          resolution_notes: fd.get('resolution_notes').trim() || null
+        })
+      });
     }
 
     function renderTickets() {
@@ -2335,16 +3304,14 @@
                 <p>Teknisi: ${escapeHtml(tech?.full_name || 'Belum ditugaskan')} • Prioritas: <span class="uppercase font-semibold">${escapeHtml(t.priority)}</span></p>
               </div>
             </div>
-            <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
-              <select onchange="handleUpdateTicketStatus('${t.id}', this.value)" class="flex-1 min-h-[44px] px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white">
-                <option value="open" ${t.status === 'open' ? 'selected' : ''}>Status: Open</option>
-                <option value="in_progress" ${t.status === 'in_progress' ? 'selected' : ''}>Status: In Progress</option>
-                <option value="resolved" ${t.status === 'resolved' ? 'selected' : ''}>Status: Resolved</option>
-                <option value="closed" ${t.status === 'closed' ? 'selected' : ''}>Status: Closed</option>
-              </select>
-              <button onclick="handleDeleteRow('tickets', '${t.id}', '${escapeHtml(t.ticket_number)}')" aria-label="Hapus Tiket" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-end">
+              ${renderActionButtons({
+                table: 'tickets',
+                id: t.id,
+                label: t.ticket_number,
+                onView: `viewTicketDetail('${t.id}')`,
+                onEdit: `editTicketModal('${t.id}')`
+              })}
             </div>
           </div>
         `;
@@ -2367,17 +3334,13 @@
             <td class="px-4 py-3.5 text-slate-700">${escapeHtml(tech?.full_name || 'Belum ditugaskan')}</td>
             <td class="px-4 py-3.5">${renderStatusBadge(t.status)}</td>
             <td class="px-4 py-3.5 text-right">
-              <div class="inline-flex items-center gap-1.5">
-                <select onchange="handleUpdateTicketStatus('${t.id}', this.value)" class="px-2 py-1 text-xs border border-slate-200 rounded-lg bg-white">
-                  <option value="open" ${t.status === 'open' ? 'selected' : ''}>Open</option>
-                  <option value="in_progress" ${t.status === 'in_progress' ? 'selected' : ''}>In Progress</option>
-                  <option value="resolved" ${t.status === 'resolved' ? 'selected' : ''}>Resolved</option>
-                  <option value="closed" ${t.status === 'closed' ? 'selected' : ''}>Closed</option>
-                </select>
-                <button onclick="handleDeleteRow('tickets', '${t.id}', '${escapeHtml(t.ticket_number)}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Hapus Tiket">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              </div>
+              ${renderActionButtons({
+                table: 'tickets',
+                id: t.id,
+                label: t.ticket_number,
+                onView: `viewTicketDetail('${t.id}')`,
+                onEdit: `editTicketModal('${t.id}')`
+              })}
             </td>
           </tr>
         `;
@@ -2385,37 +3348,38 @@
       lucide.createIcons();
     }
 
-    // 14. CRUD TEKNISI (TECHNICIANS)
-    async function handleCreateTechnician(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const payload = {
-        employee_code: fd.get('employee_code').trim(),
-        full_name: fd.get('full_name').trim(),
-        phone: fd.get('phone').trim(),
-        area_zone: fd.get('area_zone').trim() || null,
-        is_available: true
-      };
-
-      const { data, error } = await db.from('technicians').insert(payload).select().single();
-      if (error) {
-        showToast(`Gagal menambah teknisi: ${error.message}`, 'error');
-        return;
-      }
-
-      await writeActivityLog('CREATE_TECHNICIAN', 'technicians', data.id, payload);
-      showToast(`Teknisi ${payload.full_name} berhasil ditambahkan!`, 'success');
-      e.target.reset();
-      await refreshAllData();
+    function viewTechnicianDetail(id) {
+      const t = appState.technicians.find(x => x.id === id);
+      if (!t) return;
+      openDetailModal('Detail Teknisi', `${t.employee_code} • ${t.full_name}`, [
+        ['Kode Teknisi', t.employee_code],
+        ['Nama Lengkap', t.full_name],
+        ['No. HP / WA', t.phone],
+        ['Zona Area', t.area_zone || '-'],
+        ['Ketersediaan', t.is_available ? 'Siap Tugas' : 'Sedang Tugas / Off']
+      ]);
     }
 
-    async function toggleTechAvailability(id, currentVal) {
-      const { error } = await db.from('technicians').update({ is_available: !currentVal }).eq('id', id);
-      if (error) {
-        showToast(`Gagal memperbarui teknisi: ${error.message}`, 'error');
-        return;
-      }
-      await refreshAllData();
+    function editTechnicianModal(id) {
+      const t = appState.technicians.find(x => x.id === id);
+      if (!t) return;
+      openEditModal({
+        table: 'technicians',
+        id: t.id,
+        title: `Edit Teknisi: ${t.full_name}`,
+        fields: [
+          { name: 'full_name', label: 'Nama Teknisi *', value: t.full_name, required: true },
+          { name: 'phone', label: 'No. HP / WA *', value: t.phone, required: true },
+          { name: 'area_zone', label: 'Zona Area Tugas', value: t.area_zone || '' },
+          { name: 'is_available', label: 'Siap Tugas', type: 'checkbox', value: t.is_available }
+        ],
+        buildPayload: (fd) => ({
+          full_name: fd.get('full_name').trim(),
+          phone: fd.get('phone').trim(),
+          area_zone: fd.get('area_zone').trim() || null,
+          is_available: fd.get('is_available') === 'on'
+        })
+      });
     }
 
     function renderTechnicians() {
@@ -2443,13 +3407,14 @@
             </div>
             <p class="text-xs text-slate-600 mt-2">HP: ${escapeHtml(t.phone)} • Zona: ${escapeHtml(t.area_zone || '-')}</p>
           </div>
-          <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
-            <button onclick="toggleTechAvailability('${t.id}', ${t.is_available})" class="flex-1 min-h-[44px] px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl">
-              Ubah Status Tugas
-            </button>
-            <button onclick="handleDeleteRow('technicians', '${t.id}', '${escapeHtml(t.full_name)}')" aria-label="Hapus Teknisi" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-end">
+            ${renderActionButtons({
+              table: 'technicians',
+              id: t.id,
+              label: t.full_name,
+              onView: `viewTechnicianDetail('${t.id}')`,
+              onEdit: `editTechnicianModal('${t.id}')`
+            })}
           </div>
         </div>
       `).join('');
@@ -2467,18 +3432,241 @@
             }
           </td>
           <td class="px-4 py-3.5 text-right">
-            <div class="inline-flex items-center gap-1.5">
-              <button onclick="toggleTechAvailability('${t.id}', ${t.is_available})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold">
-                Ubah Status
-              </button>
-              <button onclick="handleDeleteRow('technicians', '${t.id}', '${escapeHtml(t.full_name)}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Hapus Teknisi">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
+            ${renderActionButtons({
+              table: 'technicians',
+              id: t.id,
+              label: t.full_name,
+              onView: `viewTechnicianDetail('${t.id}')`,
+              onEdit: `editTechnicianModal('${t.id}')`
+            })}
           </td>
         </tr>
       `).join('');
       lucide.createIcons();
+    }
+
+    function viewDeviceDetail(id) {
+      const d = appState.devices.find(x => x.id === id);
+      if (!d) return;
+      const cust = appState.customers.find(c => c.id === d.customer_id);
+      openDetailModal('Detail Perangkat', `${d.device_code} • ${d.device_type}`, [
+        ['Kode Perangkat', d.device_code],
+        ['Jenis Perangkat', d.device_type],
+        ['Merek / Model', `${d.brand || '-'} ${d.model || ''}`],
+        ['Serial Number', d.serial_number || '-'],
+        ['MAC Address', d.mac_address || '-'],
+        ['IP / Host Router', d.ip_address || '-'],
+        ['Pelanggan', cust ? `${cust.full_name} (${cust.customer_code})` : 'Infrastruktur / Gudang'],
+        ['Status', d.status]
+      ]);
+    }
+
+    function editDeviceModal(id) {
+      const d = appState.devices.find(x => x.id === id);
+      if (!d) return;
+      openEditModal({
+        table: 'devices',
+        id: d.id,
+        title: `Edit Perangkat: ${d.device_code}`,
+        fields: [
+          { name: 'device_type', label: 'Jenis Perangkat *', value: d.device_type, required: true },
+          { name: 'status', label: 'Status', value: d.status },
+          { name: 'brand', label: 'Merek', value: d.brand || '' },
+          { name: 'model', label: 'Model', value: d.model || '' },
+          { name: 'ip_address', label: 'IP / Host Router', value: d.ip_address || '' },
+          { name: 'serial_number', label: 'Serial Number', value: d.serial_number || '' },
+          {
+            name: 'customer_id', label: 'Pelanggan', type: 'select', value: d.customer_id || '',
+            options: [{ value: '', label: '-- Gudang / Infrastruktur --' }, ...appState.customers.map(c => ({ value: c.id, label: `${c.customer_code} - ${c.full_name}` }))]
+          }
+        ],
+        buildPayload: (fd) => ({
+          device_type: fd.get('device_type').trim(),
+          status: fd.get('status').trim() || 'active',
+          brand: fd.get('brand').trim() || null,
+          model: fd.get('model').trim() || null,
+          ip_address: fd.get('ip_address').trim() || null,
+          serial_number: fd.get('serial_number').trim() || null,
+          customer_id: fd.get('customer_id') || null
+        })
+      });
+    }
+
+    function renderDevices() {
+      const tbody = document.getElementById('table-devices');
+      const cards = document.getElementById('cards-devices');
+
+      if (appState.devices.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada perangkat terdaftar.</td></tr>';
+        cards.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Belum ada perangkat terdaftar.</div>';
+        return;
+      }
+
+      cards.innerHTML = appState.devices.map(d => {
+        const cust = appState.customers.find(c => c.id === d.customer_id);
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-mono font-bold text-slate-500">${escapeHtml(d.device_code)} • ${escapeHtml(d.device_type)}</span>
+                  <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(d.brand || '-')} ${escapeHtml(d.model || '')}</h4>
+                </div>
+                ${renderStatusBadge(d.status)}
+              </div>
+              <div class="mt-2 text-xs text-slate-600 space-y-0.5">
+                <p>IP/Host: <span class="font-mono">${escapeHtml(d.ip_address || '-')}</span> • SN: <span class="font-mono">${escapeHtml(d.serial_number || '-')}</span></p>
+                <p>Pelanggan: <strong>${escapeHtml(cust?.full_name || 'Gudang / Infrastruktur')}</strong></p>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-end">
+              ${renderActionButtons({
+                table: 'devices',
+                id: d.id,
+                label: d.device_code,
+                onView: `viewDeviceDetail('${d.id}')`,
+                onEdit: `editDeviceModal('${d.id}')`
+              })}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      tbody.innerHTML = appState.devices.map(d => {
+        const cust = appState.customers.find(c => c.id === d.customer_id);
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="px-4 py-3.5">
+              <div class="font-mono font-bold text-slate-900">${escapeHtml(d.device_code)}</div>
+              <div class="text-[11px] text-brand-700 font-semibold">${escapeHtml(d.device_type)}</div>
+            </td>
+            <td class="px-4 py-3.5 text-slate-700">${escapeHtml(d.brand || '-')} ${escapeHtml(d.model || '')}</td>
+            <td class="px-4 py-3.5 font-mono text-[11px] text-slate-600">
+              <div>IP: ${escapeHtml(d.ip_address || '-')}</div>
+              <div>SN: ${escapeHtml(d.serial_number || '-')} • MAC: ${escapeHtml(d.mac_address || '-')}</div>
+            </td>
+            <td class="px-4 py-3.5 text-slate-700">${escapeHtml(cust?.full_name || 'Gudang / Infrastruktur')}</td>
+            <td class="px-4 py-3.5">${renderStatusBadge(d.status)}</td>
+            <td class="px-4 py-3.5 text-right">
+              ${renderActionButtons({
+                table: 'devices',
+                id: d.id,
+                label: d.device_code,
+                onView: `viewDeviceDetail('${d.id}')`,
+                onEdit: `editDeviceModal('${d.id}')`
+              })}
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function viewUserDetail(id) {
+      const u = appState.users.find(x => x.id === id);
+      if (!u) return;
+      openDetailModal('Detail Pengguna Staf', u.full_name, [
+        ['Nama Lengkap', u.full_name],
+        ['Email', u.email],
+        ['No. HP', u.phone || '-'],
+        ['Peran (Role)', String(u.role || '').toUpperCase()],
+        ['Status Aktif', u.is_active ? 'Aktif' : 'Nonaktif']
+      ]);
+    }
+
+    function renderUsers() {
+      const tbody = document.getElementById('table-users');
+      const cards = document.getElementById('cards-users');
+      if (!tbody || !cards) return;
+
+      if (appState.users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Belum ada pengguna staf terdaftar.</td></tr>';
+        cards.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Belum ada pengguna staf terdaftar.</div>';
+        return;
+      }
+
+      cards.innerHTML = appState.users.map(u => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(u.full_name)}</h4>
+                <p class="text-xs text-slate-500 truncate">${escapeHtml(u.email)}</p>
+              </div>
+              ${renderStatusBadge(u.is_active ? 'active' : 'terminated')}
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            ${isAdminRole()
+              ? `<select onchange="handleUpdateUserRole('${u.id}', this.value)" class="min-h-[38px] px-2.5 py-1 text-xs border border-slate-200 rounded-xl bg-white">
+                  <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+                  <option value="kasir" ${u.role === 'kasir' ? 'selected' : ''}>Kasir</option>
+                  <option value="cs" ${u.role === 'cs' ? 'selected' : ''}>CS</option>
+                  <option value="teknisi" ${u.role === 'teknisi' ? 'selected' : ''}>Teknisi</option>
+                </select>`
+              : `<span class="text-xs font-semibold text-slate-600 uppercase">${escapeHtml(u.role)}</span>`
+            }
+            ${renderActionButtons({
+              table: 'users',
+              id: u.id,
+              label: u.full_name,
+              onView: `viewUserDetail('${u.id}')`
+            })}
+          </div>
+        </div>
+      `).join('');
+
+      tbody.innerHTML = appState.users.map(u => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="px-4 py-3.5 font-bold text-slate-900">${escapeHtml(u.full_name)}</td>
+          <td class="px-4 py-3.5 text-slate-600">${escapeHtml(u.email)}</td>
+          <td class="px-4 py-3.5">
+            ${isAdminRole()
+              ? `<select onchange="handleUpdateUserRole('${u.id}', this.value)" class="px-2.5 py-1 text-xs border border-slate-200 rounded-lg bg-white font-semibold">
+                  <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+                  <option value="kasir" ${u.role === 'kasir' ? 'selected' : ''}>Kasir</option>
+                  <option value="cs" ${u.role === 'cs' ? 'selected' : ''}>CS</option>
+                  <option value="teknisi" ${u.role === 'teknisi' ? 'selected' : ''}>Teknisi</option>
+                </select>`
+              : `<span class="text-xs font-semibold text-slate-700 uppercase">${escapeHtml(u.role)}</span>`
+            }
+          </td>
+          <td class="px-4 py-3.5">${renderStatusBadge(u.is_active ? 'active' : 'terminated')}</td>
+          <td class="px-4 py-3.5 text-right">
+            ${renderActionButtons({
+              table: 'users',
+              id: u.id,
+              label: u.full_name,
+              onView: `viewUserDetail('${u.id}')`
+            })}
+          </td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // 14. CRUD TEKNISI (TECHNICIANS)
+    async function handleCreateTechnician(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = {
+        employee_code: fd.get('employee_code').trim(),
+        full_name: fd.get('full_name').trim(),
+        phone: fd.get('phone').trim(),
+        area_zone: fd.get('area_zone').trim() || null,
+        is_available: true
+      };
+
+      const { data, error } = await db.from('technicians').insert(payload).select().single();
+      if (error) {
+        showToast(`Gagal menambah teknisi: ${error.message}`, 'error');
+        return;
+      }
+
+      await writeActivityLog('CREATE_TECHNICIAN', 'technicians', data.id, payload);
+      showToast(`Teknisi ${payload.full_name} berhasil ditambahkan!`, 'success');
+      e.target.reset();
+      await refreshAllData();
     }
 
     // 15. CRUD PERANGKAT (DEVICES)
@@ -2509,132 +3697,28 @@
       await refreshAllData();
     }
 
-    function renderDevices() {
-      const tbody = document.getElementById('table-devices');
-      const cards = document.getElementById('cards-devices');
-
-      if (appState.devices.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada perangkat terdaftar.</td></tr>';
-        cards.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Belum ada perangkat terdaftar.</div>';
+    // 16. PENGGUNA STAF (USERS), LOGS & SYSTEM CONFIG
+    async function handleUpdateUserRole(userId, newRole) {
+      if (!isAdminRole()) {
+        showToast('Perubahan role pengguna hanya diizinkan untuk ADMIN.', 'error');
         return;
       }
-
-      cards.innerHTML = appState.devices.map(d => {
-        const cust = appState.customers.find(c => c.id === d.customer_id);
-        return `
-          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-start justify-between gap-3">
-            <div class="min-w-0 space-y-1">
-              <div class="flex items-center gap-2">
-                <span class="font-mono font-bold text-xs text-slate-900">${escapeHtml(d.device_code)}</span>
-                <span class="text-[11px] font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md">${escapeHtml(d.device_type)}</span>
-              </div>
-              <p class="text-xs font-semibold text-slate-800">${escapeHtml(d.brand || '-')} ${escapeHtml(d.model || '')}</p>
-              <p class="font-mono text-[11px] text-slate-500">SN: ${escapeHtml(d.serial_number || '-')} | MAC: ${escapeHtml(d.mac_address || '-')}</p>
-              <p class="text-[11px] text-slate-600">Lokasi: ${escapeHtml(cust ? cust.full_name : 'Infrastruktur / Gudang')}</p>
-            </div>
-            <button onclick="handleDeleteRow('devices', '${d.id}', '${escapeHtml(d.device_code)}')" aria-label="Hapus Perangkat" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl shrink-0">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          </div>
-        `;
-      }).join('');
-
-      tbody.innerHTML = appState.devices.map(d => {
-        const cust = appState.customers.find(c => c.id === d.customer_id);
-        return `
-          <tr class="hover:bg-slate-50/80">
-            <td class="px-4 py-3.5">
-              <div class="font-mono font-bold text-slate-900">${escapeHtml(d.device_code)}</div>
-              <div class="text-[11px] text-brand-600 font-semibold">${escapeHtml(d.device_type)}</div>
-            </td>
-            <td class="px-4 py-3.5 text-slate-800">${escapeHtml(d.brand || '-')} ${escapeHtml(d.model || '')}</td>
-            <td class="px-4 py-3.5 font-mono text-[11px]">
-              <div>SN: ${escapeHtml(d.serial_number || '-')}</div>
-              <div class="text-slate-500">MAC: ${escapeHtml(d.mac_address || '-')}</div>
-            </td>
-            <td class="px-4 py-3.5 text-slate-700">${escapeHtml(cust ? `${cust.full_name} (${cust.customer_code})` : 'Infrastruktur / Gudang')}</td>
-            <td class="px-4 py-3.5">${renderStatusBadge(d.status)}</td>
-            <td class="px-4 py-3.5 text-right">
-              <button onclick="handleDeleteRow('devices', '${d.id}', '${escapeHtml(d.device_code)}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Hapus Perangkat">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-      lucide.createIcons();
-    }
-
-    // 16. PENGGUNA (USERS), LOGS & SYSTEM CONFIG
-    async function handleUpdateUserRole(id, newRole) {
-      const { error } = await db.from('users').update({ role: newRole }).eq('id', id);
+      const { error } = await db.from('users').update({ role: newRole }).eq('id', userId);
       if (error) {
-        showToast(`Gagal mengubah peran: ${error.message}`, 'error');
+        showToast(`Gagal mengubah role pengguna: ${error.message}`, 'error');
         return;
       }
-      await writeActivityLog('UPDATE_USER_ROLE', 'users', id, { role: newRole });
-      showToast('Peran pengguna diperbarui.', 'success');
+      await writeActivityLog('UPDATE_USER_ROLE', 'users', userId, { role: newRole });
+      showToast(`Peran pengguna diubah menjadi ${newRole.toUpperCase()}`, 'success');
       await refreshAllData();
     }
 
-    function renderUsers() {
-      const tbody = document.getElementById('table-users');
-      const cards = document.getElementById('cards-users');
-
-      if (appState.users.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Belum ada pengguna staf di tabel users.</td></tr>';
-        cards.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Belum ada pengguna staf di tabel users.</div>';
+    async function loadLogs() {
+      const { data, error } = await db.from('logs').select('*').order('created_at', { ascending: false }).limit(50);
+      if (error) {
+        showToast(`Gagal memuat log: ${error.message}`, 'error');
         return;
       }
-
-      cards.innerHTML = appState.users.map(u => `
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(u.full_name)}</h4>
-              <p class="text-xs text-slate-500 truncate">${escapeHtml(u.email)}</p>
-            </div>
-            ${renderStatusBadge(u.is_active ? 'active' : 'terminated')}
-          </div>
-          <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
-            <select onchange="handleUpdateUserRole('${u.id}', this.value)" class="flex-1 min-h-[44px] px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white font-semibold">
-              <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Role: Admin</option>
-              <option value="kasir" ${u.role === 'kasir' ? 'selected' : ''}>Role: Kasir</option>
-              <option value="cs" ${u.role === 'cs' ? 'selected' : ''}>Role: CS</option>
-              <option value="teknisi" ${u.role === 'teknisi' ? 'selected' : ''}>Role: Teknisi</option>
-            </select>
-            <button onclick="handleDeleteRow('users', '${u.id}', '${escapeHtml(u.full_name)}')" aria-label="Hapus Pengguna" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-      `).join('');
-
-      tbody.innerHTML = appState.users.map(u => `
-        <tr class="hover:bg-slate-50/80">
-          <td class="px-4 py-3.5 font-bold text-slate-900">${escapeHtml(u.full_name)}</td>
-          <td class="px-4 py-3.5 text-slate-600">${escapeHtml(u.email)}</td>
-          <td class="px-4 py-3.5">
-            <select onchange="handleUpdateUserRole('${u.id}', this.value)" class="px-2.5 py-1 text-xs border border-slate-200 rounded-lg bg-white font-semibold">
-              <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
-              <option value="kasir" ${u.role === 'kasir' ? 'selected' : ''}>Kasir</option>
-              <option value="cs" ${u.role === 'cs' ? 'selected' : ''}>CS</option>
-              <option value="teknisi" ${u.role === 'teknisi' ? 'selected' : ''}>Teknisi</option>
-            </select>
-          </td>
-          <td class="px-4 py-3.5">${renderStatusBadge(u.is_active ? 'active' : 'terminated')}</td>
-          <td class="px-4 py-3.5 text-right">
-            <button onclick="handleDeleteRow('users', '${u.id}', '${escapeHtml(u.full_name)}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Hapus Pengguna">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          </td>
-        </tr>
-      `).join('');
-      lucide.createIcons();
-    }
-
-    async function loadLogs() {
-      const { data } = await db.from('logs').select('*').order('created_at', { ascending: false }).limit(50);
       appState.logs = data || [];
       renderLogs();
     }
@@ -2642,21 +3726,22 @@
     function renderLogs() {
       const tbody = document.getElementById('table-logs');
       const cards = document.getElementById('cards-logs');
+      if (!tbody || !cards) return;
 
       if (appState.logs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">Belum ada log aktivitas.</td></tr>';
-        cards.innerHTML = '<div class="bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Belum ada log aktivitas.</div>';
+        tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">Belum ada aktivitas tercatat.</td></tr>';
+        cards.innerHTML = '<div class="bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Belum ada aktivitas tercatat.</div>';
         return;
       }
 
       cards.innerHTML = appState.logs.map(l => `
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-mono text-xs font-bold text-brand-700">${escapeHtml(l.action)}</span>
+            <span class="font-mono font-bold text-xs text-brand-700">${escapeHtml(l.action)}</span>
             <span class="text-[11px] text-slate-400">${new Date(l.created_at).toLocaleString('id-ID')}</span>
           </div>
-          <p class="text-xs font-semibold text-slate-800">Tabel: ${escapeHtml(l.entity_name)}</p>
-          <p class="font-mono text-[11px] text-slate-500 break-all">${escapeHtml(JSON.stringify(l.new_data || {}))}</p>
+          <p class="text-xs text-slate-700 font-semibold">Entitas: ${escapeHtml(l.entity_name)} ${l.entity_id ? `(${escapeHtml(l.entity_id)})` : ''}</p>
+          <p class="text-[11px] font-mono text-slate-500 break-all">${escapeHtml(l.new_data ? JSON.stringify(l.new_data) : '-')}</p>
         </div>
       `).join('');
 
@@ -2665,28 +3750,52 @@
           <td class="px-4 py-3 text-slate-500 whitespace-nowrap">${new Date(l.created_at).toLocaleString('id-ID')}</td>
           <td class="px-4 py-3 font-mono font-bold text-brand-700">${escapeHtml(l.action)}</td>
           <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(l.entity_name)}</td>
-          <td class="px-4 py-3 font-mono text-[11px] text-slate-600 max-w-md truncate">${escapeHtml(JSON.stringify(l.new_data || {}))}</td>
+          <td class="px-4 py-3 font-mono text-[11px] text-slate-600 max-w-md truncate">${escapeHtml(l.new_data ? JSON.stringify(l.new_data) : '-')}</td>
         </tr>
       `).join('');
     }
 
     function renderConfigForm() {
-      const profile = appState.configs.isp_profile || {};
+      const isp = appState.configs.isp_profile || {};
       const rules = appState.configs.billing_rules || {};
+      const rtr = appState.configs.router_control || {};
 
-      document.getElementById('cfg-isp-name').value = profile.name || 'Mitra Billing ISP';
-      document.getElementById('cfg-isp-email').value = profile.email || 'billing@mitraisp.id';
-      document.getElementById('cfg-isp-phone').value = profile.phone || '081200000000';
-      document.getElementById('cfg-isp-address').value = profile.address || '';
+      const nameEl = document.getElementById('cfg-isp-name');
+      if (nameEl) nameEl.value = isp.name || 'Mitra Billing ISP';
+      const emailEl = document.getElementById('cfg-isp-email');
+      if (emailEl) emailEl.value = isp.email || 'billing@isp.local';
+      const phoneEl = document.getElementById('cfg-isp-phone');
+      if (phoneEl) phoneEl.value = isp.phone || '081200000000';
+      const addrEl = document.getElementById('cfg-isp-address');
+      if (addrEl) addrEl.value = isp.address || '';
 
-      document.getElementById('cfg-invoice-prefix').value = rules.invoice_prefix || 'INV';
-      document.getElementById('cfg-grace-days').value = rules.grace_period_days ?? 3;
-      document.getElementById('cfg-tax-percent').value = rules.tax_percent ?? 0;
-      document.getElementById('cfg-auto-isolate').checked = Boolean(rules.auto_isolate_overdue);
+      const prefEl = document.getElementById('cfg-invoice-prefix');
+      if (prefEl) prefEl.value = rules.invoice_prefix || 'INV';
+      const graceEl = document.getElementById('cfg-grace-days');
+      if (graceEl) graceEl.value = rules.grace_period_days ?? 3;
+      const taxEl = document.getElementById('cfg-tax-percent');
+      if (taxEl) taxEl.value = rules.tax_percent ?? 0;
+      const isoEl = document.getElementById('cfg-auto-isolate');
+      if (isoEl) isoEl.checked = Boolean(rules.auto_isolate_overdue);
+
+      const rUrlEl = document.getElementById('cfg-router-webhook-url');
+      if (rUrlEl) rUrlEl.value = rtr.webhook_url || '';
+      const rTokEl = document.getElementById('cfg-router-api-token');
+      if (rTokEl) rTokEl.value = rtr.api_token || '';
+      const rIsoProfEl = document.getElementById('cfg-router-isolate-profile');
+      if (rIsoProfEl) rIsoProfEl.value = rtr.isolate_profile || 'ISOLIR';
+      const rActProfEl = document.getElementById('cfg-router-active-profile');
+      if (rActProfEl) rActProfEl.value = rtr.active_profile || 'default';
+      const rSyncEl = document.getElementById('cfg-router-auto-sync');
+      if (rSyncEl) rSyncEl.checked = Boolean(rtr.auto_sync);
     }
 
     async function handleSaveIspProfile(e) {
       e.preventDefault();
+      if (!isAdminRole()) {
+        showToast('Perubahan konfigurasi sistem hanya diizinkan untuk ADMIN.', 'error');
+        return;
+      }
       const val = {
         name: document.getElementById('cfg-isp-name').value.trim(),
         email: document.getElementById('cfg-isp-email').value.trim(),
@@ -2713,6 +3822,10 @@
 
     async function handleSaveBillingRules(e) {
       e.preventDefault();
+      if (!isAdminRole()) {
+        showToast('Perubahan aturan billing hanya diizinkan untuk ADMIN.', 'error');
+        return;
+      }
       const val = {
         invoice_prefix: document.getElementById('cfg-invoice-prefix').value.trim(),
         grace_period_days: Number(document.getElementById('cfg-grace-days').value),
@@ -2741,6 +3854,7 @@
     async function checkSessionAndLoad() {
       const { data } = await db.auth.getSession();
       appState.currentUser = data?.session?.user || null;
+      await resolveCurrentUserRole();
       updateSessionUI();
       await refreshAllData();
     }
