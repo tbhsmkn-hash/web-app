@@ -255,8 +255,6 @@
         </button>
 
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Billing & Pelanggan</p>
-        <button onclick="navigateTo('monitor')" data-nav="monitor" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">Monitoring</button>
-        <button onclick="navigateTo('pesan')" data-nav="pesan" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">Pesan</button>
         <button onclick="navigateTo('customers')" data-nav="customers" class="nav-item w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium transition">
           <span class="flex items-center gap-3"><i data-lucide="users" class="w-4 h-4 shrink-0"></i> Pelanggan</span>
           <span id="badge-customers" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0</span>
@@ -274,6 +272,10 @@
           <span id="badge-payments" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0</span>
         </button>
 
+        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Monitoring & Pesan</p>
+        <button onclick="navigateTo('monitor')" data-nav="monitor" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">Monitoring</button>
+        <button onclick="navigateTo('pesan')" data-nav="pesan" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">Pesan</button>
+        
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Operasional & NOC</p>
         <button onclick="navigateTo('tickets')" data-nav="tickets" class="nav-item w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium transition">
           <span class="flex items-center gap-3"><i data-lucide="life-buoy" class="w-4 h-4 shrink-0"></i> Tiket Gangguan</span>
@@ -538,7 +540,7 @@
           <form id="form-customer" onsubmit="handleCreateCustomer(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Pelanggan *</label>
-              <input type="text" name="customer_code" readonly placeholder="Otomatis saat disimpan" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+              <input type="text" name="customer_code" readonly placeholder="CUST-001" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap *</label>
@@ -2255,7 +2257,31 @@
       }
     }
 
+    function nextCode(items, key, prefix, width) {
+      const max = items.reduce((n, item) => {
+        const code = String(item[key] || '');
+        const num = code.startsWith(prefix) ? code.slice(prefix.length) : '';
+        return /^\d+$/.test(num) ? Math.max(n, Number(num)) : n;
+      }, 0);
+      return prefix + String(max + 1).padStart(width, '0');
+    }
+
+    function fillCodes() {
+      const set = (name, value) => {
+        const input = document.querySelector(`form input[name="${name}"]:not(#edit-modal-form input)`);
+        if (input) input.value = value;
+      };
+      set('customer_code', nextCode(appState.customers, 'customer_code', 'CUST-', 3));
+      set('employee_code', nextCode(appState.technicians, 'employee_code', 'TECH-', 2));
+      const select = document.querySelector('select[name="device_type"]');
+      if (!select) return;
+      const short = { Router: 'RTR', ONT: 'ONT', OLT: 'OLT', Switch: 'SW', 'Access Point': 'AP' }[select.value] || 'DEV';
+      set('device_code', nextCode(appState.devices, 'device_code', `DEV-${short}-`, 3));
+      select.onchange = fillCodes;
+    }
+
     function populateDropdowns() {
+      fillCodes();
       const custPkgSel = document.getElementById('select-customer-package');
       if (custPkgSel) {
         const cur = custPkgSel.value;
