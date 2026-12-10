@@ -35,10 +35,10 @@
   </script>
 
   <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 
   <!-- Supabase JS Client v2 CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 
   <style>
     /* Mencegah auto-zoom saat tap input di iOS Safari & Android Chrome */
@@ -93,8 +93,8 @@
       <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden"></div>
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-          <h3 id="auth-modal-title" class="text-base font-bold text-slate-900">Login Staf Mitra Billing</h3>
-          <p class="text-xs text-slate-500">Autentikasi Supabase Auth untuk akses RLS</p>
+          <h3 id="auth-modal-title" class="text-base font-bold text-slate-900">Masuk ke Mitra Billing</h3>
+          <p class="text-xs text-slate-500">Akun dibuat oleh admin ISP</p>
         </div>
         <button onclick="toggleAuthModal(false)" aria-label="Tutup Login" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -117,9 +117,7 @@
           Masuk Sekarang
         </button>
         <div class="text-center pt-1">
-          <button type="button" onclick="switchAuthMode()" id="auth-switch-btn" class="text-xs font-semibold text-brand-600 hover:text-brand-700">
-            Belum punya akun staf? Daftar Baru
-          </button>
+          <button type="button" id="auth-switch-btn" hidden></button>
         </div>
       </form>
     </div>
@@ -257,6 +255,8 @@
         </button>
 
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Billing & Pelanggan</p>
+        <button onclick="navigateTo('monitor')" data-nav="monitor" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">Monitoring</button>
+        <button onclick="navigateTo('pesan')" data-nav="pesan" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">Pesan</button>
         <button onclick="navigateTo('customers')" data-nav="customers" class="nav-item w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium transition">
           <span class="flex items-center gap-3"><i data-lucide="users" class="w-4 h-4 shrink-0"></i> Pelanggan</span>
           <span id="badge-customers" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0</span>
@@ -538,7 +538,7 @@
           <form id="form-customer" onsubmit="handleCreateCustomer(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Pelanggan *</label>
-              <input type="text" name="customer_code" required placeholder="CUST-001" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+              <input type="text" name="customer_code" readonly placeholder="Otomatis saat disimpan" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap *</label>
@@ -1157,6 +1157,15 @@
       <!-- ========================================================= -->
       <!-- VIEW 11: SYSTEM CONFIG                                    -->
       <!-- ========================================================= -->
+      <section id="view-monitor" class="view-section hidden space-y-3"></section>
+      <section id="view-pesan" class="view-section hidden space-y-3">
+        <select id="msg-type" onchange="msgTemplate()" class="w-full min-h-[44px] px-3 border rounded-xl"></select>
+        <select id="msg-target" class="w-full min-h-[44px] px-3 border rounded-xl"></select>
+        <textarea id="msg-body" rows="4" class="w-full p-3 border rounded-xl"></textarea>
+        <p class="text-xs">Isian otomatis: {nama}, {tagihan}, {jatuh_tempo}</p>
+        <button onclick="sendMessages(this)" class="min-h-[44px] px-4 bg-brand-600 text-white rounded-xl font-semibold">Simpan pesan</button>
+        <div id="msg-list" class="space-y-2"></div>
+      </section>
       <section id="view-config" class="view-section hidden space-y-5">
         <div>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Konfigurasi Sistem (system_config)</h2>
@@ -1454,8 +1463,7 @@
     }
 
     function getEffectiveRole() {
-      if (appState.roleOverride) return appState.roleOverride;
-      return appState.currentUser ? appState.currentRole : 'admin';
+      return appState.currentUser ? appState.currentRole : 'none';
     }
 
     function isAdminRole() {
@@ -1464,6 +1472,10 @@
 
     function updateRoleUI() {
       const role = getEffectiveRole();
+      document.querySelectorAll('[data-nav],[data-bottom-nav]').forEach(el => {
+        const v = el.dataset.nav || el.dataset.bottomNav;
+        el.style.display = role !== 'admin' && ['users', 'logs', 'config'].includes(v) ? 'none' : '';
+      });
       const isAdmin = role === 'admin';
       const label = isAdmin ? 'ADMIN' : String(role || 'STAFF').toUpperCase();
 
@@ -1485,15 +1497,7 @@
       }
     }
 
-    function cycleTestRole() {
-      const order = ['admin', 'kasir', 'cs', 'teknisi'];
-      const current = getEffectiveRole();
-      const next = order[(order.indexOf(current) + 1) % order.length];
-      appState.roleOverride = next;
-      updateRoleUI();
-      renderCurrentSection();
-      showToast(`Mode uji peran diubah ke: ${next.toUpperCase()}`, 'info');
-    }
+    function cycleTestRole() {}
 
     function escapeHtml(val) {
       if (val === null || val === undefined) return '';
@@ -1973,16 +1977,14 @@
     }
 
     async function resolveCurrentUserRole() {
-      if (!appState.currentUser) {
-        appState.currentRole = 'cs';
-        return;
-      }
-      const { data } = await db
-        .from('users')
-        .select('role')
-        .eq('id', appState.currentUser.id)
-        .maybeSingle();
-      appState.currentRole = data?.role || 'admin';
+      appState.currentRole = 'none';
+      appState.me = null;
+      if (!appState.currentUser) return;
+      const uid = appState.currentUser.id;
+      const { data: staff } = await db.from('users').select('role,is_active').eq('id', uid).maybeSingle();
+      if (staff) { if (staff.is_active) appState.currentRole = staff.role; return; }
+      const { data: cust } = await db.from('customers').select('*').eq('user_id', uid).maybeSingle();
+      if (cust) { appState.currentRole = 'pelanggan'; appState.me = cust; }
     }
 
     function updateSessionUI() {
@@ -2038,32 +2040,6 @@
       const password = document.getElementById('auth-password').value;
       const fullName = document.getElementById('auth-fullname').value.trim();
 
-      if (appState.authMode === 'register') {
-        const { data, error } = await db.auth.signUp({
-          email,
-          password,
-          options: { data: { full_name: fullName || email.split('@')[0] } }
-        });
-        if (error) {
-          showToast(`Gagal daftar: ${error.message}`, 'error');
-          return;
-        }
-        if (data?.user?.id) {
-          await db.from('users').upsert({
-            id: data.user.id,
-            full_name: fullName || email.split('@')[0],
-            email,
-            role: 'admin',
-            is_active: true
-          }, { onConflict: 'id' });
-        }
-        showToast('Akun staf berhasil didaftarkan! Silakan login jika diminta verifikasi email.', 'success');
-        appState.authMode = 'login';
-        switchAuthMode();
-        switchAuthMode();
-        return;
-      }
-
       const { data, error } = await db.auth.signInWithPassword({ email, password });
       if (error) {
         showToast(`Login gagal: ${error.message}`, 'error');
@@ -2082,8 +2058,7 @@
       appState.currentUser = null;
       appState.currentRole = 'cs';
       updateSessionUI();
-      showToast('Anda telah keluar dari sesi staf.', 'info');
-      await refreshAllData();
+      location.reload();
     }
 
     function toggleMobileSidebar() {
@@ -2175,7 +2150,9 @@
         devices: 'Perangkat & Router',
         users: 'Pengguna Staf',
         logs: 'Activity Logs',
-        config: 'System Config'
+        config: 'System Config',
+        monitor: 'Monitoring',
+        pesan: 'Pesan'
       };
       const mobTitle = document.getElementById('mobile-page-title');
       if (mobTitle) mobTitle.textContent = titles[viewName] || 'Mitra Billing';
@@ -2194,6 +2171,8 @@
     function renderCurrentSection() {
       switch (appState.activeView) {
         case 'dashboard': renderDashboard(); break;
+        case 'monitor': renderMonitor(); break;
+        case 'pesan': renderPesan(); break;
         case 'customers': renderCustomers(); break;
         case 'packages': renderPackages(); break;
         case 'bills': renderBills(); break;
@@ -2208,6 +2187,8 @@
     }
 
     async function refreshAllData() {
+      if (['none', 'teknisi', 'pelanggan'].includes(getEffectiveRole())) return renderPortal();
+      showPortal(false);
       try {
         const results = await Promise.all([
           db.from('customers').select('*').order('created_at', { ascending: false }),
@@ -2603,7 +2584,7 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       const payload = {
-        customer_code: fd.get('customer_code').trim(),
+        customer_code: '',
         full_name: fd.get('full_name').trim(),
         phone: fd.get('phone').trim(),
         address: fd.get('address').trim(),
@@ -2728,6 +2709,8 @@
       if (!bill) return;
       const sisa = Math.max(0, Number(bill.total_amount) - Number(bill.paid_amount || 0));
       if (sisa <= 0) return;
+      if (!['admin', 'kasir'].includes(getEffectiveRole())) return showToast('Hanya admin atau kasir.', 'error');
+      if (!await askConfirm({ title: 'Terima pembayaran tunai', message: `Lunasi ${bill.invoice_number} sebesar ${formatRupiah(sisa)}?`, okText: 'Ya, Lunasi' })) return;
 
       const payCode = `PAY-${Date.now().toString().slice(-6)}`;
       const { error } = await db.from('payments').insert({
@@ -3851,6 +3834,189 @@
     }
 
     // 17. INISIALISASI SAAT HALAMAN DIMUAT
+    // MONITORING
+    function monitorRows(rows) {
+      return rows.map(r => {
+        const stale = Date.now() - new Date(r.checked_at) > 180000;
+        const state = stale ? 'Data usang' : r.online ? 'Online' : 'Offline';
+        const color = stale ? 'text-amber-600' : r.online ? 'text-emerald-600' : 'text-rose-600';
+        return `<p class="text-sm border-t py-2"><b class="${color}">${state}</b> ${r.kind === 'ont' ? 'ONT' : 'Router'} ${escapeHtml(r.name)}<br>${escapeHtml(r.info)}</p>`;
+      }).join('') || '<p class="text-sm">Belum ada data. Jalankan monitor_agent.py.</p>';
+    }
+
+    async function renderMonitor() {
+      const el = document.getElementById('view-monitor');
+      const { data, error } = await db.from('monitor_status').select('*').order('kind').order('online');
+      el.innerHTML = '<button onclick="renderMonitor()" class="min-h-[44px] px-4 bg-slate-200 rounded-xl">Muat ulang</button>' +
+        (error ? escapeHtml(error.message) : monitorRows(data));
+    }
+
+    // PESAN
+    const MSG = {
+      tagihan: 'Yth. {nama}, tagihan internet Anda {tagihan}, jatuh tempo {jatuh_tempo}. Mohon segera dibayar. Terima kasih.',
+      broadcast: 'Yth. {nama}, ',
+      gangguan: 'Yth. {nama}, sedang ada gangguan jaringan di area Anda. Tim kami sedang menanganinya.',
+      promosi: 'Halo {nama}, ada promo untuk Anda: '
+    };
+    const MSG_ROLE = { admin: Object.keys(MSG), cs: ['broadcast', 'gangguan'], kasir: ['tagihan'] };
+
+    function unpaidOf(id) {
+      return appState.bills.filter(b => b.customer_id === id && !['paid', 'void'].includes(b.status))
+        .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+    }
+
+    function msgTemplate() {
+      const type = document.getElementById('msg-type').value;
+      document.getElementById('msg-body').value = MSG[type] || '';
+      const list = appState.customers.filter(c => c.status !== 'terminated' && (type !== 'tagihan' || unpaidOf(c.id).length));
+      const areas = [...new Set(list.map(c => c.area_zone).filter(Boolean))];
+      document.getElementById('msg-target').innerHTML = '<option value="all">Semua penerima</option>' +
+        areas.map(a => `<option value="area:${escapeHtml(a)}">Area ${escapeHtml(a)}</option>`).join('') +
+        list.map(c => `<option value="${c.id}">${escapeHtml(c.customer_code)} - ${escapeHtml(c.full_name)}</option>`).join('');
+    }
+
+    async function renderPesan() {
+      const select = document.getElementById('msg-type');
+      const allowed = MSG_ROLE[getEffectiveRole()] || [];
+      select.innerHTML = allowed.map(t => `<option value="${t}">${t === 'gangguan' ? 'info gangguan' : t}</option>`).join('');
+      msgTemplate();
+      const { data } = await db.from('messages').select('*').order('created_at', { ascending: false }).limit(100);
+      document.getElementById('msg-list').innerHTML = (data || []).map(m => {
+        const c = appState.customers.find(x => x.id === m.customer_id) || {};
+        const phone = String(c.phone || '').replace(/\D/g, '').replace(/^0/, '62');
+        return `<p class="text-sm border-t pt-2"><b>${escapeHtml(c.full_name)}</b> (${m.type}) ${escapeHtml(m.body)}
+          ${phone ? `<a class="font-semibold text-brand-600" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent(m.body)}">Kirim WhatsApp</a>` : ''}</p>`;
+      }).join('');
+    }
+
+    async function sendMessages(button) {
+      const type = document.getElementById('msg-type').value;
+      const target = document.getElementById('msg-target').value;
+      const body = document.getElementById('msg-body').value.trim();
+      if (!type || !body) return showToast('Isi pesan terlebih dahulu.', 'error');
+      const rows = appState.customers.filter(c => c.status !== 'terminated'
+          && (target === 'all' || target === c.id || target === `area:${c.area_zone}`)
+          && (type !== 'tagihan' || unpaidOf(c.id).length))
+        .map(c => {
+          const due = unpaidOf(c.id);
+          const total = due.reduce((n, b) => n + Math.max(0, b.total_amount - b.paid_amount), 0);
+          return { customer_id: c.id, type, body: body.replaceAll('{nama}', c.full_name)
+            .replaceAll('{tagihan}', formatRupiah(total)).replaceAll('{jatuh_tempo}', due[0] ? formatDate(due[0].due_date) : '-') };
+        });
+      if (!rows.length) return showToast('Tidak ada penerima.', 'error');
+      if (!await askConfirm({ title: 'Simpan pesan', message: `Buat pesan untuk ${rows.length} pelanggan?`, okText: 'Ya, Simpan' })) return;
+      button.disabled = true;
+      const { error } = await db.from('messages').insert(rows);
+      button.disabled = false;
+      if (error) return showToast(error.message, 'error');
+      showToast('Pesan tampil di portal. Kirim WhatsApp dari daftar di bawah.', 'success');
+      await renderPesan();
+    }
+
+    // PORTAL TEKNISI & PELANGGAN
+    function showPortal(show) {
+      let el = document.getElementById('portal');
+      if (!el) {
+        el = document.createElement('main');
+        el.id = 'portal';
+        el.className = 'fixed inset-0 z-40 overflow-y-auto bg-slate-50';
+        document.body.appendChild(el);
+      }
+      el.hidden = !show;
+      [...document.body.children].forEach(c => {
+        if (c !== el && !['toast-container', 'auth-modal', 'confirm-modal'].includes(c.id)) c.inert = show;
+      });
+      return el;
+    }
+
+    const box = (html) => `<section class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">${html}</section>`;
+    const btn = 'min-h-[44px] px-4 rounded-xl text-sm font-semibold';
+    const field = 'w-full min-h-[44px] px-3 py-2 border border-slate-200 rounded-xl text-base';
+
+    async function renderPortal() {
+      const el = showPortal(true);
+      const role = getEffectiveRole();
+      const head = (title) => `<header class="flex justify-between items-center gap-2"><h1 class="text-xl font-bold">${title}</h1>
+        <span><button class="${btn} bg-slate-200" onclick="renderPortal()">Muat ulang</button>
+        <button class="${btn} bg-slate-900 text-white" onclick="handleLogout()">Keluar</button></span></header>`;
+      const wrap = (html) => { el.innerHTML = `<div class="max-w-2xl mx-auto p-4 space-y-4">${html}</div>`; };
+
+      if (!appState.currentUser) {
+        return wrap(box(`<h1 class="text-xl font-bold">Mitra Billing</h1><p>Masuk untuk melihat tagihan atau tugas Anda.</p>
+          <button class="${btn} bg-brand-600 text-white" onclick="toggleAuthModal(true)">Masuk</button>`));
+      }
+      if (role === 'none') return wrap(head('Akun belum aktif') + box('Hubungi admin ISP untuk mengaktifkan akun ini.'));
+
+      const [t, c, b, p, pk] = await Promise.all([
+        db.from('tickets').select('*').order('created_at', { ascending: false }),
+        db.from('customers').select('*'),
+        db.from('bills').select('*').order('due_date', { ascending: false }),
+        db.from('payments').select('*').order('created_at', { ascending: false }).limit(10),
+        db.from('packages').select('*')
+      ]);
+      const err = [t, c, b, p, pk].find(r => r.error)?.error;
+      if (err) return wrap(head('Gagal memuat') + box(escapeHtml(err.message)));
+      const e = escapeHtml;
+      const extra = (await db.from(role === 'teknisi' ? 'monitor_status' : 'messages').select('*')
+        .order(role === 'teknisi' ? 'online' : 'created_at', { ascending: role === 'teknisi' }).limit(50)).data || [];
+
+      if (role === 'teknisi') {
+        const open = t.data.filter(x => ['open', 'in_progress'].includes(x.status));
+        const done = t.data.filter(x => ['resolved', 'closed'].includes(x.status));
+        const rank = { critical: 0, high: 1, medium: 2, low: 3 };
+        open.sort((x, y) => rank[x.priority] - rank[y.priority]);
+        return wrap(head('Tugas teknisi') + box('<h2 class="font-bold">Status jaringan</h2>' + monitorRows(extra)) + box(`<b>${open.length}</b> tugas aktif, <b>${done.length}</b> selesai`) +
+          (open.map(x => {
+            const u = c.data.find(v => v.id === x.customer_id) || {};
+            const phone = String(u.phone || '').replace(/\D/g, '').replace(/^0/, '62');
+            const map = u.latitude && u.longitude ? `${u.latitude},${u.longitude}` : u.address;
+            return box(`<div class="flex justify-between gap-2"><b>${e(x.subject)}</b><span>${renderStatusBadge(x.status)}</span></div>
+              <p class="text-sm">${e(x.ticket_number)}, prioritas ${e(x.priority)}</p><p class="text-sm">${e(x.description)}</p>
+              <p class="text-sm"><b>${e(u.full_name)}</b><br>${e(u.address)}<br>PPPoE: ${e(u.pppoe_username || '-')}</p>
+              <p class="text-sm font-semibold text-brand-600 flex gap-4">
+                ${phone ? `<a target="_blank" rel="noopener" href="https://wa.me/${phone}">WhatsApp</a>` : ''}
+                ${map ? `<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(map)}">Buka peta</a>` : ''}</p>
+              <textarea id="note-${x.id}" class="${field}" placeholder="Catatan pekerjaan">${e(x.resolution_notes)}</textarea>
+              <div class="flex gap-2">${x.status === 'open' ? `<button class="${btn} bg-slate-200" onclick="techUpdate('${x.id}','in_progress')">Mulai kerjakan</button>` : ''}
+              <button class="${btn} bg-brand-600 text-white" onclick="techUpdate('${x.id}','resolved')">Tandai selesai</button></div>`);
+          }).join('') || box('Tidak ada tugas aktif.')));
+      }
+
+      const me = c.data[0] || {};
+      const pack = pk.data.find(x => x.id === me.package_id);
+      const due = b.data.filter(x => !['paid', 'void'].includes(x.status));
+      const total = due.reduce((n, x) => n + Math.max(0, x.total_amount - x.paid_amount), 0);
+      wrap(head(`Halo, ${e(me.full_name)}`) +
+        box('<h2 class="font-bold">Pesan</h2>' + (extra.map(m => `<p class="text-sm border-t pt-2">${formatDate(m.created_at)}: ${e(m.body)}</p>`).join('') || '<p>Belum ada pesan.</p>')) +
+        box(`<p class="text-sm">Total belum dibayar</p><p class="text-3xl font-bold">${formatRupiah(total)}</p>
+          <p class="text-sm">${pack ? `${e(pack.name)}, ${pack.download_mbps}/${pack.upload_mbps} Mbps` : 'Belum ada paket'}. Status layanan: ${renderStatusBadge(me.status)}</p>`) +
+        box(`<h2 class="font-bold">Tagihan</h2>` + (b.data.map(x => `<p class="text-sm flex justify-between gap-2 border-t pt-2">
+          <span>${e(x.invoice_number)}<br>Jatuh tempo ${formatDate(x.due_date)}</span><span class="text-right">${formatRupiah(x.total_amount)}<br>${renderStatusBadge(x.status)}</span></p>`).join('') || '<p>Belum ada tagihan.</p>')) +
+        box(`<h2 class="font-bold">Pembayaran terakhir</h2>` + (p.data.map(x => `<p class="text-sm flex justify-between"><span>${formatDate(x.paid_at || x.created_at)}, ${e(x.payment_method)}</span><span>${formatRupiah(x.amount)} ${renderStatusBadge(x.status)}</span></p>`).join('') || '<p>Belum ada pembayaran.</p>')) +
+        box(`<h2 class="font-bold">Lapor gangguan</h2><input id="rep-subject" class="${field}" maxlength="120" placeholder="Judul, mis. internet mati">
+          <textarea id="rep-desc" class="${field}" maxlength="1000" placeholder="Jelaskan kendalanya"></textarea>
+          <button class="${btn} bg-brand-600 text-white" onclick="sendReport(this)">Kirim laporan</button>` +
+          t.data.map(x => `<p class="text-sm border-t pt-2">${e(x.subject)} ${renderStatusBadge(x.status)}</p>`).join('')));
+    }
+
+    async function techUpdate(id, status) {
+      const { error } = await db.rpc('tech_update_ticket', { p_id: id, p_status: status, p_notes: document.getElementById(`note-${id}`).value.trim() });
+      if (error) return showToast(error.message, 'error');
+      showToast('Tiket diperbarui', 'success');
+      await renderPortal();
+    }
+
+    async function sendReport(button) {
+      const subject = document.getElementById('rep-subject').value.trim();
+      if (!subject) return showToast('Isi judul laporan.', 'error');
+      button.disabled = true;
+      const { error } = await db.rpc('customer_create_ticket', { p_subject: subject, p_description: document.getElementById('rep-desc').value.trim() });
+      button.disabled = false;
+      if (error) return showToast(error.message, 'error');
+      showToast('Laporan terkirim', 'success');
+      await renderPortal();
+    }
+
     async function checkSessionAndLoad() {
       const { data } = await db.auth.getSession();
       appState.currentUser = data?.session?.user || null;
