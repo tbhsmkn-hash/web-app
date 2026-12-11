@@ -1,2 +1,24 @@
-# web-app
-consumer web app
+# Mitraberkah Manage: Verifikasi Aplikasi Android
+## Isi repository
+| File | Fungsi |
+|---|---|
+| `.well-known/assetlinks.json` | Menghubungkan domain dengan aplikasi Android |
+| `.nojekyll` | Agar folder `.well-known` ikut ditayangkan |
+| `README.md` | Panduan ini |
+
+**Jangan hapus atau ganti nama** file dan repository ini. Jika hilang, kolom alamat akan muncul lagi di aplikasi.
+
+## Cara mengecek
+Buka <https://tbhsmkn-hash.github.io/.well-known/assetlinks.json>. Yang tampil harus teks JSON, bukan halaman 404.
+
+## Kapan perlu diubah
+- Package ID aplikasi berubah.
+- Signing key diganti.
+- Aplikasi diterbitkan di Play Store: tambahkan sidik jari SHA-256 dari Play Console.
+
+## Keamanan
+
+Repository ini bersifat publik. **Jangan pernah mengunggah:**
+- `signing.keystore` dan `signing-key-info.txt`
+- password, token router, atau service key database
+- file backup database atau data pelanggan
