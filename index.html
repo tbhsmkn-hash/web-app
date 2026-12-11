@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mitra Billing - Sistem Manajemen & Billing ISP</title>
+  <title>Billing - Sistem Manajemen & Billing</title>
   
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,6 +64,16 @@
     }
   </style>
 <style>
+    body[data-role="cs"] [onclick*="form-card-bill'"],
+    body[data-role="cs"] [onclick*="form-card-payment'"],
+    body[data-role="cs"] [onclick*="form-card-package'"],
+    body[data-role="cs"] [onclick*="form-card-technician'"],
+    body[data-role="cs"] [onclick*="form-card-device'"],
+    body[data-role="kasir"] [onclick*="form-card-customer'"],
+    body[data-role="kasir"] [onclick*="form-card-package'"],
+    body[data-role="kasir"] [onclick*="form-card-ticket'"],
+    body[data-role="kasir"] [onclick*="form-card-technician'"],
+    body[data-role="kasir"] [onclick*="form-card-device'"] { display: none !important; }
     .form-modal { display: none; }
     .form-modal:has(> :not(.hidden)) { display: flex; position: fixed; inset: 0; z-index: 45; overflow-y: auto; padding: 12px; background: rgba(15,23,42,.55); }
     .form-modal > * { margin: auto !important; width: 100%; max-width: 640px; background: #fff; }
@@ -306,6 +316,7 @@
           <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
           <span>Activity Logs</span>
         </button>
+        <button onclick="navigateTo('backup')" data-nav="backup" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">Backup Database</button>
         <button onclick="navigateTo('config')" data-nav="config" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">
           <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
           <span>System Config</span>
@@ -358,6 +369,10 @@
       <!-- VIEW 1: DASHBOARD                                         -->
       <!-- ========================================================= -->
       <section id="view-dashboard" class="view-section space-y-6">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="quickAdd('bills','bill')" class="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-white bg-brand-600">+ Tambah Tagihan</button>
+          <button onclick="quickAdd('payments','payment')" class="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-white bg-emerald-600">+ Catat Pembayaran</button>
+        </div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Dashboard Mitra Billing</h2>
@@ -631,7 +646,7 @@
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Paket Layanan Internet</h2>
             <p class="text-xs sm:text-sm text-slate-500">Atur profil bandwidth dan tarif langganan bulanan ISP.</p>
           </div>
-          <button onclick="toggleFormCard('form-card-package')" class="min-h-[44px] px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0 lg:hidden">
+          <button onclick="toggleFormCard('form-card-package')" class="min-h-[44px] px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Baru</span>
           </button>
@@ -706,7 +721,7 @@
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Tagihan Pelanggan (Bills)</h2>
             <p class="text-xs sm:text-sm text-slate-500">Terbitkan invoice bulanan dan tandai pelunasan otomatis.</p>
           </div>
-          <button onclick="toggleFormCard('form-card-bill')" class="min-h-[44px] px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0 lg:hidden">
+          <button onclick="toggleFormCard('form-card-bill')" class="min-h-[44px] px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Baru</span>
           </button>
@@ -785,7 +800,7 @@
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Riwayat & Input Pembayaran</h2>
             <p class="text-xs sm:text-sm text-slate-500">Pembayaran <strong>Success</strong> otomatis melunasi tagihan terkait.</p>
           </div>
-          <button onclick="toggleFormCard('form-card-payment')" class="min-h-[44px] px-4 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0 lg:hidden">
+          <button onclick="toggleFormCard('form-card-payment')" class="min-h-[44px] px-4 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Baru</span>
           </button>
@@ -870,7 +885,7 @@
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Tiket Gangguan & Instalasi</h2>
             <p class="text-xs sm:text-sm text-slate-500">Catat keluhan pelanggan dan tugaskan teknisi lapangan.</p>
           </div>
-          <button onclick="toggleFormCard('form-card-ticket')" class="min-h-[44px] px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0 lg:hidden">
+          <button onclick="toggleFormCard('form-card-ticket')" class="min-h-[44px] px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Baru</span>
           </button>
@@ -958,7 +973,7 @@
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Manajemen Teknisi Lapangan</h2>
             <p class="text-xs sm:text-sm text-slate-500">Kelola data teknisi instalasi dan pemeliharaan jaringan ISP.</p>
           </div>
-          <button onclick="toggleFormCard('form-card-technician')" class="min-h-[44px] px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0 lg:hidden">
+          <button onclick="toggleFormCard('form-card-technician')" class="min-h-[44px] px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Baru</span>
           </button>
@@ -1021,7 +1036,7 @@
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Inventaris Perangkat & Kontrol Router</h2>
             <p class="text-xs sm:text-sm text-slate-500">Catat ONT/ONU pelanggan, Router MikroTik, OLT, dan Switch serta uji koneksi/sinkronisasi router.</p>
           </div>
-          <button onclick="toggleFormCard('form-card-device')" class="min-h-[44px] px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0 lg:hidden">
+          <button onclick="toggleFormCard('form-card-device')" class="min-h-[44px] px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Baru</span>
           </button>
@@ -1107,7 +1122,7 @@
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Pengguna Sistem (Staf ISP)</h2>
             <p class="text-xs sm:text-sm text-slate-500">Daftar pengguna pada tabel <code>public.users</code> yang terhubung dengan Supabase Auth.</p>
           </div>
-          <button onclick="toggleAuthModal(true)" class="min-h-[44px] px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow-sm transition self-start">
+          <button onclick="toggleFormCard('form-card-staff')" class="min-h-[44px] px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow-sm transition self-start">
             + Daftarkan Akun Staf Baru
           </button>
         </div>
@@ -1129,6 +1144,17 @@
               <tbody id="table-users" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+        </div>
+      
+        <div id="form-card-staff" class="hidden p-4 rounded-2xl">
+          <form onsubmit="handleCreateStaff(event)" class="grid gap-3">
+            <input name="full_name" required placeholder="Nama lengkap" class="w-full min-h-[44px] px-3 border border-slate-200 rounded-xl text-sm">
+            <input name="email" type="email" required placeholder="Email" class="w-full min-h-[44px] px-3 border border-slate-200 rounded-xl text-sm">
+            <input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="Password (min. 8)" class="w-full min-h-[44px] px-3 border border-slate-200 rounded-xl text-sm">
+            <select name="role" onchange="fillStaffLink(this.value)" class="w-full min-h-[44px] px-3 border border-slate-200 rounded-xl text-sm"><option value="cs">CS</option><option value="kasir">Kasir</option><option value="teknisi">Teknisi</option><option value="pelanggan">Pelanggan</option><option value="admin">Admin</option></select>
+            <select name="link_id" id="staff-link" hidden class="w-full min-h-[44px] px-3 border border-slate-200 rounded-xl text-sm"></select>
+            <button class="min-h-[44px] bg-brand-600 text-white rounded-xl font-semibold">Buat akun</button>
+          </form>
         </div>
       </section>
 
@@ -1174,6 +1200,10 @@
         <p class="text-xs">Isian otomatis: {nama}, {tagihan}, {jatuh_tempo}</p>
         <button onclick="sendMessages(this)" class="min-h-[44px] px-4 bg-brand-600 text-white rounded-xl font-semibold">Simpan pesan</button>
         <div id="msg-list" class="space-y-2"></div>
+      </section>
+      <section id="view-backup" class="view-section hidden space-y-3">
+        <p class="text-sm">Unduh seluruh data aplikasi dalam satu file JSON. Simpan di tempat aman karena berisi data pribadi.</p>
+        <button onclick="downloadBackup(this)" class="min-h-[44px] px-4 bg-brand-600 text-white rounded-xl font-semibold">Unduh backup</button>
       </section>
       <section id="view-config" class="view-section hidden space-y-5">
         <div>
@@ -1481,9 +1511,10 @@
 
     function updateRoleUI() {
       const role = getEffectiveRole();
+      document.body.dataset.role = role;
       document.querySelectorAll('[data-nav],[data-bottom-nav]').forEach(el => {
         const v = el.dataset.nav || el.dataset.bottomNav;
-        el.style.display = role !== 'admin' && ['users', 'logs', 'config'].includes(v) ? 'none' : '';
+        el.style.display = role === 'admin' || ROLE_MENU[role]?.includes(v) ? '' : 'none';
       });
       const isAdmin = role === 'admin';
       const label = isAdmin ? 'ADMIN' : String(role || 'STAFF').toUpperCase();
@@ -2161,7 +2192,8 @@
         logs: 'Activity Logs',
         config: 'System Config',
         monitor: 'Monitoring',
-        pesan: 'Pesan'
+        pesan: 'Pesan',
+        backup: 'Backup Database'
       };
       const mobTitle = document.getElementById('mobile-page-title');
       if (mobTitle) mobTitle.textContent = titles[viewName] || 'Mitra Billing';
@@ -4094,6 +4126,123 @@
       checkSessionAndLoad();
     });
   
+    // HAK MENU & DASHBOARD PER PERAN
+    var ROLE_MENU = {
+      kasir: ['dashboard', 'customers', 'packages', 'bills', 'payments', 'monitor', 'pesan'],
+      cs: ['dashboard', 'customers', 'packages', 'bills', 'tickets', 'technicians', 'devices', 'monitor', 'pesan']
+    };
+    const baseNavigate = window.navigateTo;
+    window.navigateTo = (view) => {
+      const menu = ROLE_MENU[getEffectiveRole()];
+      baseNavigate(menu && !menu.includes(view) ? 'dashboard' : view);
+    };
+    const adminDashboard = window.renderDashboard;
+    window.renderDashboard = () => {
+      const role = getEffectiveRole();
+      const view = document.getElementById('view-dashboard');
+      let panel = document.getElementById('role-dash');
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'role-dash';
+        panel.className = 'space-y-3';
+        view.appendChild(panel);
+      }
+      const special = role === 'kasir' || role === 'cs';
+      [...view.children].forEach(c => c.style.display = (c === panel) === special ? '' : 'none');
+      if (!special) return adminDashboard();
+      const stat = (label, value) => `<div class="bg-white border border-slate-200 rounded-xl p-3"><p class="text-xs text-slate-500">${label}</p><p class="text-xl font-bold">${value}</p></div>`;
+      const go = (target, label) => `<button onclick="navigateTo('${target}')" class="min-h-[44px] px-4 bg-brand-600 text-white rounded-xl text-sm font-semibold">${label}</button>`;
+      const name = id => escapeHtml(appState.customers.find(c => c.id === id)?.full_name || '-');
+      let stats, actions, title, rows;
+      if (role === 'kasir') {
+        const paid = appState.payments.filter(p => p.status === 'success');
+        const day = d => new Date(d).toLocaleDateString('sv-SE');
+        const today = day(Date.now());
+        const sum = list => formatRupiah(list.reduce((n, p) => n + Number(p.amount), 0));
+        const due = appState.bills.filter(b => !['paid', 'void'].includes(b.status)).sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+        stats = stat('Diterima hari ini', sum(paid.filter(p => day(p.paid_at || p.created_at) === today))) +
+          stat('Diterima bulan ini', sum(paid.filter(p => day(p.paid_at || p.created_at).slice(0, 7) === today.slice(0, 7)))) +
+          stat('Tagihan belum lunas', due.length) + stat('Lewat jatuh tempo', due.filter(b => b.due_date < today).length);
+        actions = `<button onclick="quickAdd('bills','bill')" class="min-h-[44px] px-4 bg-brand-600 text-white rounded-xl text-sm font-semibold">+ Tambah Tagihan</button>
+          <button onclick="quickAdd('payments','payment')" class="min-h-[44px] px-4 bg-emerald-600 text-white rounded-xl text-sm font-semibold">+ Catat Pembayaran</button>` + go('pesan', 'Kirim tagihan');
+        title = 'Jatuh tempo terdekat';
+        rows = due.slice(0, 10).map(b => `<span>${name(b.customer_id)}<br>${formatDate(b.due_date)}</span>
+          <button onclick="quickPayBill('${b.id}')" class="min-h-[44px] px-3 border rounded-xl font-semibold">Bayar ${formatRupiah(b.total_amount - b.paid_amount)}</button>`);
+      } else {
+        const open = appState.tickets.filter(t => ['open', 'in_progress'].includes(t.status));
+        stats = stat('Tiket baru', open.filter(t => t.status === 'open').length) + stat('Dikerjakan', open.filter(t => t.status === 'in_progress').length) +
+          stat('Pelanggan aktif', appState.customers.filter(c => c.status === 'active').length) +
+          stat('Menunggu pasang', appState.customers.filter(c => c.status === 'pending_install').length);
+        actions = go('customers', 'Pelanggan') + go('tickets', 'Tiket') + go('monitor', 'Monitoring') + go('pesan', 'Pesan');
+        title = 'Tiket belum selesai';
+        rows = open.slice(0, 10).map(t => `<span>${escapeHtml(t.subject)}<br>${name(t.customer_id)}</span><span>${renderStatusBadge(t.status)}</span>`);
+      }
+      panel.innerHTML = `<h2 class="text-lg font-bold">Dashboard ${role === 'cs' ? 'CS' : 'Kasir'}</h2><div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${stats}</div>
+        <div class="flex flex-wrap gap-2">${actions}</div><div class="bg-white border border-slate-200 rounded-xl p-3"><h3 class="font-bold">${title}</h3>
+        ${rows.map(r => `<div class="flex justify-between items-center gap-2 border-t py-2 text-sm">${r}</div>`).join('') || '<p class="text-sm">Tidak ada.</p>'}</div>`;
+    };
+
+    function quickAdd(view, form) {
+      navigateTo(view);
+      document.getElementById(`form-card-${form}`).classList.remove('hidden');
+    }
+
+    // AKUN STAF
+    function fillStaffLink(role) {
+      const select = document.getElementById('staff-link');
+      const list = role === 'teknisi' ? appState.technicians : role === 'pelanggan' ? appState.customers : [];
+      select.hidden = select.disabled = !['teknisi', 'pelanggan'].includes(role);
+      select.required = !select.hidden;
+      select.innerHTML = '<option value="">Hubungkan ke data...</option>' + list.filter(x => !x.user_id)
+        .map(x => `<option value="${x.id}">${escapeHtml(x.employee_code || x.customer_code)} - ${escapeHtml(x.full_name || x.name)}</option>`).join('');
+    }
+
+    async function handleCreateStaff(event) {
+      event.preventDefault();
+      const form = event.target;
+      const button = form.querySelector('button');
+      button.disabled = true;
+      const { error } = await db.functions.invoke('kelola-staf', { body: Object.fromEntries(new FormData(form)) });
+      button.disabled = false;
+      if (error) {
+        const detail = await error.context?.json?.().catch(() => null);
+        return showToast(detail?.message || error.message, 'error');
+      }
+      showToast('Akun berhasil dibuat', 'success');
+      form.reset();
+      fillStaffLink('cs');
+      await refreshAllData();
+    }
+
+    // BACKUP
+    async function downloadBackup(button) {
+      if (!isAdminRole()) return showToast('Hanya admin.', 'error');
+      button.disabled = true;
+      const backup = { dibuat: new Date().toISOString(), data: {} };
+      try {
+        for (const table of ['users', 'technicians', 'packages', 'customers', 'devices', 'bills', 'payments', 'tickets', 'messages', 'logs', 'system_config']) {
+          const rows = [];
+          for (let from = 0; ; from += 500) {
+            const { data, error } = await db.from(table).select('*').order(table === 'system_config' ? 'key' : 'id').range(from, from + 499);
+            if (error) throw new Error(`${table}: ${error.message}`);
+            rows.push(...data);
+            if (data.length < 500) break;
+          }
+          backup.data[table] = rows;
+        }
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+        link.download = `backup-billing-${backup.dibuat.slice(0, 10)}.json`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        showToast('Backup diunduh', 'success');
+      } catch (err) {
+        showToast(`Backup gagal, ${err.message}`, 'error');
+      } finally {
+        button.disabled = false;
+      }
+    }
+
     // PAGINATION 20 DATA PER HALAMAN
     [['packages', 'renderPackages'], ['technicians', 'renderTechnicians'], ['tickets', 'renderTickets'],
      ['devices', 'renderDevices'], ['users', 'renderUsers'], ['logs', 'renderLogs']].forEach(([key, name]) => {
