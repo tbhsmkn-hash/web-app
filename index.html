@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Billing - Sistem Manajemen & Billing</title>
+  <title>Mitra Billing - Sistem Manajemen & Billing ISP</title>
   
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4078,19 +4078,52 @@
 
       const me = c.data[0] || {};
       const pack = pk.data.find(x => x.id === me.package_id);
-      const due = b.data.filter(x => !['paid', 'void'].includes(x.status));
+      const due = b.data.filter(x => !['paid', 'void'].includes(x.status)).sort((x, y) => String(x.due_date).localeCompare(String(y.due_date)));
       const total = due.reduce((n, x) => n + Math.max(0, x.total_amount - x.paid_amount), 0);
-      wrap(head(`Halo, ${e(me.full_name)}`) +
-        box('<h2 class="font-bold">Pesan</h2>' + (extra.map(m => `<p class="text-sm border-t pt-2">${formatDate(m.created_at)}: ${e(m.body)}</p>`).join('') || '<p>Belum ada pesan.</p>')) +
-        box(`<p class="text-sm">Total belum dibayar</p><p class="text-3xl font-bold">${formatRupiah(total)}</p>
-          <p class="text-sm">${pack ? `${e(pack.name)}, ${pack.download_mbps}/${pack.upload_mbps} Mbps` : 'Belum ada paket'}. Status layanan: ${renderStatusBadge(me.status)}</p>`) +
-        box(`<h2 class="font-bold">Tagihan</h2>` + (b.data.map(x => `<p class="text-sm flex justify-between gap-2 border-t pt-2">
-          <span>${e(x.invoice_number)}<br>Jatuh tempo ${formatDate(x.due_date)}</span><span class="text-right">${formatRupiah(x.total_amount)}<br>${renderStatusBadge(x.status)}</span></p>`).join('') || '<p>Belum ada tagihan.</p>')) +
-        box(`<h2 class="font-bold">Pembayaran terakhir</h2>` + (p.data.map(x => `<p class="text-sm flex justify-between"><span>${formatDate(x.paid_at || x.created_at)}, ${e(x.payment_method)}</span><span>${formatRupiah(x.amount)} ${renderStatusBadge(x.status)}</span></p>`).join('') || '<p>Belum ada pembayaran.</p>')) +
-        box(`<h2 class="font-bold">Lapor gangguan</h2><input id="rep-subject" class="${field}" maxlength="120" placeholder="Judul, mis. internet mati">
-          <textarea id="rep-desc" class="${field}" maxlength="1000" placeholder="Jelaskan kendalanya"></textarea>
-          <button class="${btn} bg-brand-600 text-white" onclick="sendReport(this)">Kirim laporan</button>` +
-          t.data.map(x => `<p class="text-sm border-t pt-2">${e(x.subject)} ${renderStatusBadge(x.status)}</p>`).join('')));
+      const LABEL = { paid: 'Lunas', unpaid: 'Belum dibayar', partial: 'Dibayar sebagian', overdue: 'Terlambat', void: 'Batal',
+        success: 'Berhasil', pending: 'Menunggu', failed: 'Gagal', refunded: 'Dikembalikan',
+        active: 'Aktif', suspended: 'Diisolir', pending_install: 'Menunggu pasang', terminated: 'Berhenti',
+        open: 'Diterima', in_progress: 'Dikerjakan', resolved: 'Selesai', closed: 'Ditutup' };
+      const chip = v => {
+        const tone = ['paid', 'success', 'active', 'resolved', 'closed'].includes(v) ? 'bg-emerald-100 text-emerald-800'
+          : ['unpaid', 'overdue', 'failed', 'suspended'].includes(v) ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800';
+        return `<span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold ${tone}">${e(LABEL[v] || v)}</span>`;
+      };
+      const panel = (title, html) => `<section class="min-w-0 bg-white rounded-3xl shadow-sm ring-1 ring-slate-200/70 p-5">
+        <h2 class="font-bold text-slate-900 mb-2">${title}</h2><div class="divide-y divide-slate-100">${html}</div></section>`;
+      const row = (title, sub, right) => `<div class="flex justify-between items-center gap-3 py-3">
+        <div class="min-w-0"><p class="text-sm font-semibold text-slate-800 break-words">${title}</p><p class="text-xs text-slate-500">${sub}</p></div>
+        <div class="text-right text-sm font-semibold">${right}</div></div>`;
+      const empty = text => `<p class="py-3 text-sm text-slate-500">${text}</p>`;
+      const message = m => `<div class="py-3"><p class="text-xs text-slate-500">${formatDate(m.created_at)}</p><p class="text-sm text-slate-700">${e(m.body)}</p></div>`;
+      const top = 'min-h-[44px] px-4 rounded-full text-sm font-semibold bg-white/15 hover:bg-white/25';
+
+      el.innerHTML = `<div class="max-w-3xl mx-auto p-4 space-y-4">
+        <header class="rounded-3xl p-6 text-white shadow-lg" style="background:linear-gradient(135deg,#0f172a,#1e3a8a 60%,#0e7490)">
+          <div class="flex flex-wrap justify-between items-start gap-3">
+            <div><p class="text-sm text-white/70">Selamat datang</p><h1 class="text-2xl font-bold">${e(me.full_name)}</h1>
+              <p class="text-xs text-white/70">${e(me.customer_code)}</p></div>
+            <div class="flex gap-2"><button class="${top}" onclick="renderPortal()">Muat ulang</button><button class="${top}" onclick="handleLogout()">Keluar</button></div>
+          </div>
+          <p class="mt-6 text-sm text-white/70">${total ? 'Total belum dibayar' : 'Tagihan Anda'}</p>
+          <p class="text-4xl font-bold tracking-tight">${total ? formatRupiah(total) : 'Sudah lunas'}</p>
+          ${due[0] ? `<p class="text-sm text-amber-200">Jatuh tempo ${formatDate(due[0].due_date)}</p>` : ''}
+          <div class="mt-5 grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-white/10 p-3"><p class="text-xs text-white/70">Paket</p><p class="font-semibold">${e(pack?.name || '-')}</p>
+              <p class="text-xs text-white/70">${pack ? `${pack.download_mbps}/${pack.upload_mbps} Mbps` : ''}</p></div>
+            <div class="rounded-2xl bg-white/10 p-3"><p class="text-xs text-white/70 mb-1">Status layanan</p>${chip(me.status)}</div>
+          </div>
+        </header>
+        <div class="grid md:grid-cols-2 gap-4 items-start">
+          ${panel('Tagihan', b.data.slice(0, 6).map(x => row(e(x.invoice_number), `Jatuh tempo ${formatDate(x.due_date)}`, `${formatRupiah(x.total_amount)}<br>${chip(x.status)}`)).join('') || empty('Belum ada tagihan.'))}
+          ${panel('Pembayaran terakhir', p.data.slice(0, 6).map(x => row(formatRupiah(x.amount), `${formatDate(x.paid_at || x.created_at)}, ${e(x.payment_method)}`, chip(x.status))).join('') || empty('Belum ada pembayaran.'))}
+          ${panel('Pesan', extra.slice(0, 3).map(message).join('') + (extra.length > 3 ? `<details class="py-3"><summary class="text-sm font-semibold cursor-pointer">Pesan lainnya (${extra.length - 3})</summary>${extra.slice(3).map(message).join('')}</details>` : '') || empty('Belum ada pesan.'))}
+          ${panel('Lapor gangguan', `<div class="space-y-2 pb-3"><input id="rep-subject" class="${field}" maxlength="120" placeholder="Judul, mis. internet mati">
+            <textarea id="rep-desc" class="${field}" maxlength="1000" placeholder="Jelaskan kendalanya"></textarea>
+            <button class="${btn} w-full bg-blue-900 text-white" onclick="sendReport(this)">Kirim laporan</button></div>` +
+            t.data.slice(0, 5).map(x => row(e(x.subject), formatDate(x.created_at), chip(x.status))).join(''))}
+        </div>
+      </div>`;
     }
 
     async function techUpdate(id, status) {
