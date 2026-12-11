@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistem Manajemen & Bill</title>
+  <title>Mitraberkah Manage</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f2d5c">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -110,7 +114,7 @@
       <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden"></div>
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-          <h3 id="auth-modal-title" class="text-base font-bold text-slate-900">Masuk ke Mitra Billing</h3>
+          <h3 id="auth-modal-title" class="text-base font-bold text-slate-900">Masuk ke Mitraberkah Manage</h3>
           <p class="text-xs text-slate-500">Akun dibuat oleh admin ISP</p>
         </div>
         <button onclick="toggleAuthModal(false)" aria-label="Tutup Login" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl">
@@ -4018,7 +4022,7 @@
       }
       el.hidden = !show;
       [...document.body.children].forEach(c => {
-        if (c !== el && !['toast-container', 'auth-modal', 'confirm-modal'].includes(c.id)) c.inert = show;
+        if (c !== el && !['toast-container', 'auth-modal', 'confirm-modal', 'install-btn'].includes(c.id)) c.inert = show;
       });
       return el;
     }
@@ -4036,7 +4040,7 @@
       const wrap = (html) => { el.innerHTML = `<div class="max-w-2xl mx-auto p-4 space-y-4">${html}</div>`; };
 
       if (!appState.currentUser) {
-        return wrap(box(`<h1 class="text-xl font-bold">Mitra Billing</h1><p>Masuk untuk melihat tagihan atau tugas Anda.</p>
+        return wrap(box(`<img src="icon-192.png" width="96" height="96" alt=""><h1 class="text-xl font-bold">Mitraberkah Manage</h1><p>Masuk untuk melihat tagihan atau tugas Anda.</p>
           <button class="${btn} bg-brand-600 text-white" onclick="toggleAuthModal(true)">Masuk</button>`));
       }
       if (role === 'none') return wrap(head('Akun belum aktif') + box('Hubungi admin ISP untuk mengaktifkan akun ini.'));
@@ -4321,6 +4325,20 @@
         if (!card.classList.contains('hidden') && !modal.contains(document.activeElement)) card.querySelector('input:not([readonly]), select')?.focus();
       }).observe(card, { attributes: true, attributeFilter: ['class'] });
     });
+  
+    // PWA
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.warn);
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      document.getElementById('install-btn')?.remove();
+      const button = document.createElement('button');
+      button.id = 'install-btn';
+      button.textContent = 'Pasang Aplikasi';
+      button.style.cssText = 'position:fixed;left:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:46;min-height:44px;padding:0 18px;border-radius:999px;background:#0f2d5c;color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25)';
+      button.onclick = async () => { await event.prompt(); button.remove(); };
+      document.body.appendChild(button);
+    });
+    window.addEventListener('appinstalled', () => document.getElementById('install-btn')?.remove());
   </script>
 </body>
 </html>
