@@ -1,4 +1,4 @@
-# Mitraberkah Manage: Verifikasi Aplikasi Android
+# Billing Manage: Verifikasi Aplikasi Android
 ## Isi repository
 | File | Fungsi |
 |---|---|
