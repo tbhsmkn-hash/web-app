@@ -63,6 +63,13 @@
       scrollbar-width: none;
     }
   </style>
+<style>
+    .form-modal { display: none; }
+    .form-modal:has(> :not(.hidden)) { display: flex; position: fixed; inset: 0; z-index: 45; overflow-y: auto; padding: 12px; background: rgba(15,23,42,.55); }
+    .form-modal > * { margin: auto !important; width: 100%; max-width: 640px; background: #fff; }
+    .form-modal form { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important; }
+    .form-modal form > * { grid-column: auto !important; }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white overflow-x-hidden">
 
@@ -2693,6 +2700,18 @@
       }
     }
 
+    async function handleCreatePackage(e) {
+      e.preventDefault();
+      if (!isAdminRole()) return showToast('Hanya admin yang dapat menambah paket.', 'error');
+      const data = Object.fromEntries(new FormData(e.target));
+      ['download_mbps', 'upload_mbps', 'price', 'billing_cycle_days'].forEach(k => data[k] = Number(data[k]));
+      const { error } = await db.from('packages').insert(data);
+      if (error) return showToast(error.message, 'error');
+      showToast('Paket ditambahkan', 'success');
+      e.target.reset();
+      await refreshAllData();
+    }
+
     async function handleCreateBill(e) {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -3861,13 +3880,30 @@
 
     // 17. INISIALISASI SAAT HALAMAN DIMUAT
     // MONITORING
+    function monitorState(r) {
+      if (Date.now() - new Date(r.checked_at) > 180000) return ['Data usang', 'bg-amber-500'];
+      return r.online ? ['Online', 'bg-emerald-500'] : ['Offline', 'bg-rose-500'];
+    }
+
     function monitorRows(rows) {
-      return rows.map(r => {
-        const stale = Date.now() - new Date(r.checked_at) > 180000;
-        const state = stale ? 'Data usang' : r.online ? 'Online' : 'Offline';
-        const color = stale ? 'text-amber-600' : r.online ? 'text-emerald-600' : 'text-rose-600';
-        return `<p class="text-sm border-t py-2"><b class="${color}">${state}</b> ${r.kind === 'ont' ? 'ONT' : 'Router'} ${escapeHtml(r.name)}<br>${escapeHtml(r.info)}</p>`;
-      }).join('') || '<p class="text-sm">Belum ada data. Jalankan monitor_agent.py.</p>';
+      if (!rows.length) return '<p class="text-sm text-slate-500">Belum ada data monitoring.</p>';
+      const card = (r, wide) => {
+        const [state, dot] = monitorState(r);
+        const code = appState.customers.find(c => c.id === r.customer_id)?.customer_code;
+        return `<article class="min-w-0 bg-white border border-slate-200 rounded-xl p-3 ${wide ? 'col-span-full' : ''}">
+          <p class="flex items-center gap-1.5 text-xs text-slate-500"><span class="w-2 h-2 rounded-full ${dot}"></span>${state}
+            <span class="ml-auto">${escapeHtml(code || '')}</span></p>
+          <h3 class="mt-1 text-sm font-semibold truncate" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</h3>
+          <p class="text-xs text-slate-500 break-words">${escapeHtml(r.online ? r.info : r.kind === 'ont' ? 'Tidak terhubung' : r.info)}</p>
+        </article>`;
+      };
+      const onts = rows.filter(r => r.kind === 'ont');
+      const count = label => onts.filter(r => monitorState(r)[0] === label).length;
+      return `<div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+        ${rows.filter(r => r.kind === 'mikrotik').map(r => card(r, true)).join('')}
+        <p class="col-span-full text-sm text-slate-600">${count('Online')} online, ${count('Offline')} offline, ${count('Data usang')} data usang</p>
+        ${onts.map(r => card(r)).join('')}
+      </div>`;
     }
 
     async function renderMonitor() {
@@ -4056,6 +4092,52 @@
       setDefaultFormDates();
       navigateTo('dashboard');
       checkSessionAndLoad();
+    });
+  
+    // PAGINATION 20 DATA PER HALAMAN
+    [['packages', 'renderPackages'], ['technicians', 'renderTechnicians'], ['tickets', 'renderTickets'],
+     ['devices', 'renderDevices'], ['users', 'renderUsers'], ['logs', 'renderLogs']].forEach(([key, name]) => {
+      appState.pagination[key] = { page: 1 };
+      const bar = document.createElement('div');
+      bar.id = `pagination-${key}`;
+      bar.className = 'flex flex-col sm:flex-row items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl border border-slate-200 text-xs';
+      document.getElementById(`view-${key}`).appendChild(bar);
+      const original = window[name];
+      window[name] = () => {
+        const all = appState[key];
+        const meta = getPaginatedSlice(all, key);
+        appState[key] = meta.slice;
+        try { original(); } finally { appState[key] = all; }
+        renderPaginationBar(bar.id, key, meta);
+      };
+    });
+    window.changeEntityPage = (key, page) => {
+      appState.pagination[key].page = page;
+      renderCurrentSection();
+    };
+
+    // FORM TAMBAH SEBAGAI POPUP
+    document.querySelectorAll('[id^="form-card-"]').forEach(card => {
+      const modal = document.createElement('div');
+      modal.className = 'form-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      card.classList.remove('md:block', 'lg:block');
+      card.classList.add('hidden');
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = 'Tutup ✕';
+      close.className = 'block ml-auto min-h-[44px] px-3 text-sm font-semibold text-slate-500';
+      const hide = () => card.classList.add('hidden');
+      close.onclick = hide;
+      card.prepend(close);
+      modal.appendChild(card);
+      document.body.appendChild(modal);
+      modal.addEventListener('keydown', ev => { if (ev.key === 'Escape') hide(); });
+      card.querySelector('form')?.addEventListener('reset', hide);
+      new MutationObserver(() => {
+        if (!card.classList.contains('hidden') && !modal.contains(document.activeElement)) card.querySelector('input:not([readonly]), select')?.focus();
+      }).observe(card, { attributes: true, attributeFilter: ['class'] });
     });
   </script>
 </body>
