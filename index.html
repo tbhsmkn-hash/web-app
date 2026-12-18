@@ -1969,6 +1969,7 @@
         showToast('Hanya role ADMIN yang diizinkan menghapus data.', 'error');
         return;
       }
+      if (table === 'users') return deleteStaffAccount(id, label);
       const ok = await askConfirm({
         title: 'Hapus Data Permanen',
         message: `Hapus "${label}" dari tabel ${table} di Supabase? Tindakan ini tidak dapat dibatalkan.`,
@@ -2167,7 +2168,7 @@
           const el = document.getElementById('form-card-device');
           if (el) el.classList.remove('hidden');
         },
-        users: () => toggleAuthModal(true)
+        users: () => toggleFormCard('form-card-staff')
       };
       const fn = map[appState.activeView];
       if (fn) fn();
@@ -3651,8 +3652,55 @@
         ['Email', u.email],
         ['No. HP', u.phone || '-'],
         ['Peran (Role)', String(u.role || '').toUpperCase()],
-        ['Status Aktif', u.is_active ? 'Aktif' : 'Nonaktif']
+        ['Status Aktif', u.is_active ? 'Aktif' : 'Nonaktif'],
+        ['Terdaftar', u.created_at ? formatDate(u.created_at) : '-'],
+        ['Login Terakhir', u.last_login_at ? formatDate(u.last_login_at) : 'Belum pernah'],
+        ['Data Teknisi', appState.technicians.find(t => t.user_id === u.id)?.full_name || '-']
       ]);
+    }
+
+    function editUserModal(id) {
+      const u = appState.users.find(x => x.id === id);
+      if (!u) return;
+      const self = appState.currentUser?.id === id;
+      openEditModal({
+        table: 'users',
+        id: u.id,
+        title: `Edit Pengguna: ${u.full_name}`,
+        subtitle: self ? 'Ini akun Anda: peran dan status tidak dapat diubah.' : u.email,
+        fields: [
+          { name: 'full_name', label: 'Nama Lengkap *', value: u.full_name, required: true },
+          { name: 'phone', label: 'No. HP', value: u.phone || '' },
+          { name: 'role', label: 'Peran', type: 'select', value: u.role, required: true, options: [
+            { value: 'admin', label: 'Admin' }, { value: 'kasir', label: 'Kasir' },
+            { value: 'cs', label: 'CS' }, { value: 'teknisi', label: 'Teknisi' }] },
+          { name: 'is_active', label: 'Akun aktif', type: 'checkbox', value: u.is_active }
+        ],
+        buildPayload: (fd) => ({
+          full_name: fd.get('full_name').trim(),
+          phone: fd.get('phone').trim() || null,
+          role: self ? u.role : fd.get('role'),
+          is_active: self ? u.is_active : fd.get('is_active') === 'on'
+        })
+      });
+    }
+
+    async function deleteStaffAccount(id, label) {
+      if (appState.currentUser?.id === id) return showToast('Tidak dapat menghapus akun sendiri.', 'error');
+      const ok = await askConfirm({
+        title: 'Hapus Akun Staf',
+        message: `Hapus akun "${label}" beserta akses loginnya? Riwayat pembayaran dan tiket tetap tersimpan. Tindakan ini tidak dapat dibatalkan.`,
+        okText: 'Ya, Hapus'
+      });
+      if (!ok) return;
+      const { error } = await db.functions.invoke('kelola-staf', { body: { action: 'delete', id } });
+      if (error) {
+        const detail = await error.context?.json?.().catch(() => null);
+        return showToast(detail?.message || error.message, 'error');
+      }
+      await writeActivityLog('DELETE_USERS', 'users', id, { label });
+      showToast(`Akun "${label}" dihapus.`, 'success');
+      await refreshAllData();
     }
 
     function renderUsers() {
@@ -3678,20 +3726,13 @@
             </div>
           </div>
           <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-            ${isAdminRole()
-              ? `<select onchange="handleUpdateUserRole('${u.id}', this.value)" class="min-h-[38px] px-2.5 py-1 text-xs border border-slate-200 rounded-xl bg-white">
-                  <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
-                  <option value="kasir" ${u.role === 'kasir' ? 'selected' : ''}>Kasir</option>
-                  <option value="cs" ${u.role === 'cs' ? 'selected' : ''}>CS</option>
-                  <option value="teknisi" ${u.role === 'teknisi' ? 'selected' : ''}>Teknisi</option>
-                </select>`
-              : `<span class="text-xs font-semibold text-slate-600 uppercase">${escapeHtml(u.role)}</span>`
-            }
+            <span class="text-xs font-semibold text-slate-600 uppercase">${escapeHtml(u.role)}</span>
             ${renderActionButtons({
               table: 'users',
               id: u.id,
               label: u.full_name,
-              onView: `viewUserDetail('${u.id}')`
+              onView: `viewUserDetail('${u.id}')`,
+              onEdit: `editUserModal('${u.id}')`
             })}
           </div>
         </div>
@@ -3702,15 +3743,7 @@
           <td class="px-4 py-3.5 font-bold text-slate-900">${escapeHtml(u.full_name)}</td>
           <td class="px-4 py-3.5 text-slate-600">${escapeHtml(u.email)}</td>
           <td class="px-4 py-3.5">
-            ${isAdminRole()
-              ? `<select onchange="handleUpdateUserRole('${u.id}', this.value)" class="px-2.5 py-1 text-xs border border-slate-200 rounded-lg bg-white font-semibold">
-                  <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
-                  <option value="kasir" ${u.role === 'kasir' ? 'selected' : ''}>Kasir</option>
-                  <option value="cs" ${u.role === 'cs' ? 'selected' : ''}>CS</option>
-                  <option value="teknisi" ${u.role === 'teknisi' ? 'selected' : ''}>Teknisi</option>
-                </select>`
-              : `<span class="text-xs font-semibold text-slate-700 uppercase">${escapeHtml(u.role)}</span>`
-            }
+            <span class="text-xs font-semibold text-slate-700 uppercase">${escapeHtml(u.role)}</span>
           </td>
           <td class="px-4 py-3.5">${renderStatusBadge(u.is_active ? 'active' : 'terminated')}</td>
           <td class="px-4 py-3.5 text-right">
@@ -3718,7 +3751,8 @@
               table: 'users',
               id: u.id,
               label: u.full_name,
-              onView: `viewUserDetail('${u.id}')`
+              onView: `viewUserDetail('${u.id}')`,
+              onEdit: `editUserModal('${u.id}')`
             })}
           </td>
         </tr>
