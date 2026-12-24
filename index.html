@@ -94,6 +94,7 @@
     .lp-up { opacity: 0; animation: lp-up .7s ease-out forwards; }
     .lp-blob { animation: lp-drift 9s ease-in-out infinite; }
     @media (prefers-reduced-motion: reduce) { .lp-float, .lp-ring, .lp-up, .lp-blob { animation: none; opacity: 1; } .lp-ring { opacity: 0; } }
+    @media (max-width: 767px) { main.pb-safe { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)) !important; } }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white overflow-x-hidden">
@@ -1409,20 +1410,14 @@
     }
 
     function changeEntityPage(entityKey, newPage) {
-      appState.pagination[entityKey].page = newPage;
-      if (entityKey === 'customers') renderCustomers();
-      if (entityKey === 'bills') renderBills();
-      if (entityKey === 'payments') renderPayments();
+      appState.pagination[entityKey].page = Number(newPage);
+      renderCurrentSection();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
-    function setEntityStatusFilter(entityKey, statusVal) {
-      appState.pagination[entityKey].status = statusVal;
-      appState.pagination[entityKey].page = 1;
-      if (entityKey === 'customers') renderCustomers();
-      if (entityKey === 'bills') renderBills();
-      if (entityKey === 'payments') renderPayments();
-    }
-
+    document.addEventListener('click', ev => {
+      const btn = ev.target.closest('button[data-page-key]');
+      if (btn && !btn.disabled) changeEntityPage(btn.dataset.pageKey, btn.dataset.page);
+    });
     function renderPaginationBar(containerId, entityKey, meta) {
       const el = document.getElementById(containerId);
       if (!el) return;
@@ -1435,14 +1430,14 @@
           Menampilkan <strong class="text-slate-900">${meta.startNum}–${meta.endNum}</strong> dari <strong class="text-slate-900">${meta.totalItems}</strong> data (20 / halaman)
         </div>
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="changeEntityPage('${entityKey}', ${meta.page - 1})" ${meta.page <= 1 ? 'disabled' : ''}
+          <button type="button" data-page-key="${entityKey}" data-page="${meta.page - 1}" ${meta.page <= 1 ? 'disabled' : ''}
             class="min-h-[36px] px-3 py-1.5 rounded-xl border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition">
             &larr; Sebelumnya
           </button>
           <span class="px-3 py-1.5 rounded-xl bg-slate-100 font-bold text-slate-800">
             Hal ${meta.page} / ${meta.totalPages}
           </span>
-          <button type="button" onclick="changeEntityPage('${entityKey}', ${meta.page + 1})" ${meta.page >= meta.totalPages ? 'disabled' : ''}
+          <button type="button" data-page-key="${entityKey}" data-page="${meta.page + 1}" ${meta.page >= meta.totalPages ? 'disabled' : ''}
             class="min-h-[36px] px-3 py-1.5 rounded-xl border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition">
             Berikutnya &rarr;
           </button>
@@ -1527,6 +1522,8 @@
     function updateRoleUI() {
       const role = getEffectiveRole();
       document.body.dataset.role = role;
+      const countBadge = document.getElementById('badge-customers');
+      if (countBadge) countBadge.style.display = role === 'admin' ? '' : 'none';
       document.querySelectorAll('[data-nav],[data-bottom-nav]').forEach(el => {
         const v = el.dataset.nav || el.dataset.bottomNav;
         el.style.display = role === 'admin' || ROLE_MENU[role]?.includes(v) ? '' : 'none';
@@ -4363,10 +4360,6 @@
         renderPaginationBar(bar.id, key, meta);
       };
     });
-    window.changeEntityPage = (key, page) => {
-      appState.pagination[key].page = page;
-      renderCurrentSection();
-    };
 
     // FORM TAMBAH SEBAGAI POPUP
     document.querySelectorAll('[id^="form-card-"]').forEach(card => {
