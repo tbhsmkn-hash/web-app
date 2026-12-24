@@ -619,6 +619,14 @@
               <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Pemasangan *</label>
               <input type="text" name="address" required placeholder="Jl. Merdeka No. 12, RT 02/RW 05" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
             </div>
+            <div class="sm:col-span-2 lg:col-span-3">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Lokasi di Peta (opsional)</label>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" name="latitude" readonly placeholder="Latitude" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl flex-1 min-w-[120px]" />
+                <input type="text" name="longitude" readonly placeholder="Longitude" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl flex-1 min-w-[120px]" />
+                <button type="button" onclick="pickCustomerLocation(this.form)" class="min-h-[44px] px-4 rounded-xl bg-slate-800 text-white text-sm font-semibold">Pilih di Peta</button>
+              </div>
+            </div>
             <div class="flex items-end">
               <button type="submit" class="w-full min-h-[46px] py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
                 Simpan Pelanggan
@@ -1890,6 +1898,15 @@
       const container = document.getElementById('edit-modal-fields');
       container.innerHTML = config.fields.map(f => {
         const spanClass = f.fullWidth ? 'sm:col-span-2' : '';
+        if (f.type === 'location') {
+          const box = 'flex-1 min-w-[120px] min-h-[42px] px-3 py-2 border border-slate-200 rounded-xl bg-slate-50';
+          return `<div class="sm:col-span-2"><label class="block font-semibold text-slate-700 mb-1">${escapeHtml(f.label)}</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <input name="latitude" readonly placeholder="Latitude" value="${escapeHtml(f.lat ?? '')}" class="${box}">
+              <input name="longitude" readonly placeholder="Longitude" value="${escapeHtml(f.lng ?? '')}" class="${box}">
+              <button type="button" onclick="pickCustomerLocation(document.getElementById('edit-modal-form'))" class="min-h-[42px] px-4 rounded-xl bg-slate-800 text-white text-sm font-semibold">Pilih di Peta</button>
+            </div></div>`;
+        }
         if (f.type === 'checkbox') {
           return `
             <label class="flex items-center gap-2.5 min-h-[44px] cursor-pointer ${spanClass}">
@@ -2500,6 +2517,7 @@
         ['Nama Lengkap', c.full_name],
         ['No. HP / WA', c.phone],
         ['Alamat', c.address],
+        ['Koordinat', c.latitude && c.longitude ? `${c.latitude}, ${c.longitude}` : 'Belum diatur'],
         ['Zona / Area', c.area_zone || '-'],
         ['Paket Internet', pkg ? `${pkg.name} (${formatRupiah(pkg.price)})` : 'Tanpa Paket'],
         ['PPPoE Username', c.pppoe_username || '-'],
@@ -2526,7 +2544,8 @@
           { name: 'pppoe_username', label: 'Username PPPoE', value: c.pppoe_username || '' },
           { name: 'area_zone', label: 'Zona / Area', value: c.area_zone || '' },
           { name: 'billing_day', label: 'Tanggal Tagih (1-28)', type: 'number', value: c.billing_day || 1 },
-          { name: 'address', label: 'Alamat *', value: c.address, required: true, fullWidth: true }
+          { name: 'address', label: 'Alamat *', value: c.address, required: true, fullWidth: true },
+          { type: 'location', label: 'Lokasi di Peta', lat: c.latitude, lng: c.longitude }
         ],
         buildPayload: (fd) => ({
           full_name: fd.get('full_name').trim(),
@@ -2535,7 +2554,9 @@
           pppoe_username: fd.get('pppoe_username').trim() || null,
           area_zone: fd.get('area_zone').trim() || null,
           billing_day: Number(fd.get('billing_day') || 1),
-          address: fd.get('address').trim()
+          address: fd.get('address').trim(),
+          latitude: fd.get('latitude') ? Number(fd.get('latitude')) : null,
+          longitude: fd.get('longitude') ? Number(fd.get('longitude')) : null
         })
       });
     }
@@ -2667,6 +2688,8 @@
         full_name: fd.get('full_name').trim(),
         phone: fd.get('phone').trim(),
         address: fd.get('address').trim(),
+        latitude: fd.get('latitude') ? Number(fd.get('latitude')) : null,
+        longitude: fd.get('longitude') ? Number(fd.get('longitude')) : null,
         area_zone: fd.get('area_zone').trim() || null,
         package_id: fd.get('package_id') || null,
         pppoe_username: fd.get('pppoe_username').trim() || null,
@@ -4285,6 +4308,128 @@
     function quickAdd(view, form) {
       navigateTo(view);
       document.getElementById(`form-card-${form}`).classList.remove('hidden');
+    }
+
+    // PETA LOKASI PELANGGAN (Leaflet + OpenStreetMap)
+    const LEAFLET_URL = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
+    let leafletLoading = null;
+    function loadLeaflet() {
+      if (window.L) return Promise.resolve();
+      leafletLoading ??= new Promise((resolve, reject) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = LEAFLET_URL + 'leaflet.min.css';
+        document.head.appendChild(css);
+        const script = document.createElement('script');
+        script.src = LEAFLET_URL + 'leaflet.min.js';
+        script.onload = resolve;
+        script.onerror = () => { leafletLoading = null; reject(new Error('Peta gagal dimuat. Periksa koneksi internet.')); };
+        document.head.appendChild(script);
+      });
+      return leafletLoading;
+    }
+
+    function pickCustomerLocation(form) {
+      openMapPicker({
+        lat: form.latitude.value, lng: form.longitude.value,
+        onPick: ({ lat, lng, address }) => {
+          form.latitude.value = lat;
+          form.longitude.value = lng;
+          if (address && !form.address.value.trim()) form.address.value = address.slice(0, 200);
+        }
+      });
+    }
+
+    async function openMapPicker({ lat, lng, onPick }) {
+      try { await loadLeaflet(); } catch (err) { return showToast(err.message, 'error'); }
+      let point = lat && lng ? { lat: Number(lat), lng: Number(lng) } : null;
+      const root = document.createElement('div');
+      root.className = 'fixed inset-0 z-[60] bg-white flex flex-col';
+      root.setAttribute('role', 'dialog');
+      root.setAttribute('aria-modal', 'true');
+      root.innerHTML = `
+        <div class="p-3 space-y-2 border-b border-slate-200">
+          <div class="flex items-center justify-between gap-2"><h2 class="font-bold">Pilih Lokasi Pelanggan</h2>
+            <button type="button" data-act="close" class="min-h-[44px] px-3 text-sm font-semibold text-slate-500">Tutup ✕</button></div>
+          <div class="flex gap-2"><input data-q type="search" placeholder="Cari alamat atau nama tempat" class="flex-1 min-w-0 min-h-[44px] px-3 border border-slate-200 rounded-xl">
+            <button type="button" data-act="search" class="min-h-[44px] px-4 rounded-xl bg-slate-800 text-white text-sm font-semibold">Cari</button></div>
+          <div data-results class="space-y-1"></div>
+          <button type="button" data-act="locate" class="min-h-[44px] w-full rounded-xl border border-slate-200 text-sm font-semibold">Gunakan lokasi saya sekarang</button>
+        </div>
+        <div data-map class="flex-1 min-h-0"></div>
+        <div class="p-3 border-t border-slate-200 space-y-2 pb-[max(12px,env(safe-area-inset-bottom))]">
+          <p data-coords class="text-xs text-slate-500">Ketuk peta atau geser pin untuk menandai rumah pelanggan.</p>
+          <button type="button" data-act="use" disabled class="min-h-[48px] w-full rounded-xl bg-blue-900 text-white font-semibold disabled:opacity-40">Gunakan Lokasi Ini</button>
+        </div>`;
+      document.body.appendChild(root);
+      const $ = sel => root.querySelector(sel);
+      const map = L.map($('[data-map]')).setView(point ? [point.lat, point.lng] : [1.0456, 104.0305], point ? 17 : 13);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+      const icon = L.divIcon({ className: '', iconSize: [30, 42], iconAnchor: [15, 42],
+        html: '<svg width="30" height="42" viewBox="0 0 30 42"><path d="M15 0C6.7 0 0 6.7 0 15c0 11 15 27 15 27s15-16 15-27C30 6.7 23.3 0 15 0z" fill="#dc2626"/><circle cx="15" cy="15" r="6" fill="#fff"/></svg>' });
+      let marker = null;
+      const place = (la, ln) => {
+        point = { lat: Number(la.toFixed(7)), lng: Number(ln.toFixed(7)) };
+        if (marker) marker.setLatLng([la, ln]);
+        else {
+          marker = L.marker([la, ln], { icon, draggable: true }).addTo(map);
+          marker.on('dragend', () => { const p = marker.getLatLng(); place(p.lat, p.lng); });
+        }
+        $('[data-coords]').textContent = `Titik terpilih: ${point.lat}, ${point.lng}`;
+        $('[data-act="use"]').disabled = false;
+      };
+      if (point) place(point.lat, point.lng);
+      map.on('click', ev => place(ev.latlng.lat, ev.latlng.lng));
+      setTimeout(() => map.invalidateSize(), 150);
+
+      const close = () => { document.removeEventListener('keydown', onKey); map.remove(); root.remove(); };
+      const onKey = ev => { if (ev.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+
+      const search = async () => {
+        const q = $('[data-q]').value.trim();
+        if (!q) return;
+        $('[data-results]').innerHTML = '<p class="text-xs text-slate-500">Mencari...</p>';
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=id&accept-language=id&q=${encodeURIComponent(q)}`);
+          const list = await res.json();
+          $('[data-results]').innerHTML = list.length ? list.map((r, i) =>
+            `<button type="button" data-hit="${i}" class="block w-full text-left text-xs px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100">${escapeHtml(r.display_name)}</button>`).join('')
+            : '<p class="text-xs text-slate-500">Tidak ditemukan. Coba kata kunci lain atau ketuk langsung di peta.</p>';
+          root._hits = list;
+        } catch { $('[data-results]').innerHTML = '<p class="text-xs text-rose-600">Pencarian gagal. Ketuk langsung di peta.</p>'; }
+      };
+
+      root.addEventListener('click', async ev => {
+        const hit = ev.target.closest('[data-hit]');
+        if (hit) {
+          const r = root._hits[Number(hit.dataset.hit)];
+          map.setView([Number(r.lat), Number(r.lon)], 18);
+          place(Number(r.lat), Number(r.lon));
+          $('[data-results]').innerHTML = '';
+          return;
+        }
+        const act = ev.target.closest('[data-act]')?.dataset.act;
+        if (act === 'close') close();
+        if (act === 'search') search();
+        if (act === 'locate') {
+          if (!navigator.geolocation) return showToast('Perangkat tidak mendukung lokasi.', 'error');
+          navigator.geolocation.getCurrentPosition(
+            pos => { map.setView([pos.coords.latitude, pos.coords.longitude], 18); place(pos.coords.latitude, pos.coords.longitude); },
+            () => showToast('Lokasi tidak dapat diakses. Izinkan akses lokasi atau ketuk langsung di peta.', 'error'),
+            { enableHighAccuracy: true, timeout: 15000 });
+        }
+        if (act === 'use') {
+          let address = '';
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=id&lat=${point.lat}&lon=${point.lng}`);
+            address = (await res.json()).display_name || '';
+          } catch { /* alamat otomatis hanya bonus */ }
+          onPick({ ...point, address });
+          close();
+        }
+      });
+      $('[data-q]').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); search(); } });
     }
 
     // AKUN STAF
