@@ -2518,6 +2518,8 @@
         ['No. HP / WA', c.phone],
         ['Alamat', c.address],
         ['Koordinat', c.latitude && c.longitude ? `${c.latitude}, ${c.longitude}` : 'Belum diatur'],
+        ['Dicatat oleh', appState.users.find(u => u.id === c.created_by)?.full_name || '-'],
+        ['ONT', appState.devices.filter(d => d.customer_id === c.id).map(d => [d.brand, d.model, d.serial_number && `SN ${d.serial_number}`, d.pon_type, d.rx_power_dbm != null && `${d.rx_power_dbm} dBm`].filter(Boolean).join(' ')).join('; ') || '-'],
         ['Zona / Area', c.area_zone || '-'],
         ['Paket Internet', pkg ? `${pkg.name} (${formatRupiah(pkg.price)})` : 'Tanpa Paket'],
         ['PPPoE Username', c.pppoe_username || '-'],
@@ -3209,6 +3211,8 @@
         ['Pelanggan', cust?.full_name || '-'],
         ['Nominal', formatRupiah(p.amount)],
         ['Metode', p.payment_method],
+        ...(isAdminRole() ? [['Diverifikasi oleh', `${verifierName(p)}${p.received_by ? ` (ID ${p.received_by.slice(0, 8)})` : ''}`],
+          ['Waktu verifikasi', formatDate(p.paid_at || p.created_at)]] : []),
         ['Status', p.status],
         ['Catatan', p.notes || '-']
       ]);
@@ -3286,6 +3290,7 @@
               <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(cust?.full_name || '-')}</h4>
               <p class="text-xs font-bold text-emerald-700 mt-0.5">${formatRupiah(p.amount)} <span class="text-[11px] font-normal text-slate-500 uppercase">(${escapeHtml(p.payment_method)})</span></p>
               <p class="text-[11px] text-slate-400 mt-0.5">Ref: ${escapeHtml(bill?.invoice_number || '-')}</p>
+              ${verifierLine(p)}
             </div>
             ${renderActionButtons({
               table: 'payments',
@@ -3307,6 +3312,7 @@
             <td class="px-4 py-3.5">
               <div class="font-semibold text-slate-900">${escapeHtml(bill?.invoice_number || '-')}</div>
               <div class="text-[11px] text-slate-500">${escapeHtml(cust?.full_name || '-')}</div>
+              ${verifierLine(p)}
             </td>
             <td class="px-4 py-3.5 uppercase font-semibold text-slate-600">${escapeHtml(p.payment_method)}</td>
             <td class="px-4 py-3.5 font-bold text-emerald-700">${formatRupiah(p.amount)}</td>
@@ -4145,11 +4151,12 @@
         .order(role === 'teknisi' ? 'online' : 'created_at', { ascending: role === 'teknisi' }).limit(50)).data || [];
 
       if (role === 'teknisi') {
+        const devs = (await db.from('devices').select('*')).data || [];
         const open = t.data.filter(x => ['open', 'in_progress'].includes(x.status));
         const done = t.data.filter(x => ['resolved', 'closed'].includes(x.status));
         const rank = { critical: 0, high: 1, medium: 2, low: 3 };
         open.sort((x, y) => rank[x.priority] - rank[y.priority]);
-        return wrap(head('Tugas teknisi') + box('<h2 class="font-bold">Status jaringan</h2>' + monitorRows(extra)) + box(`<b>${open.length}</b> tugas aktif, <b>${done.length}</b> selesai`) +
+        return wrap(head('Tugas teknisi') + techRegisterBox(c.data, devs, pk.data) + box('<h2 class="font-bold">Status jaringan</h2>' + monitorRows(extra)) + box(`<b>${open.length}</b> tugas aktif, <b>${done.length}</b> selesai`) +
           (open.map(x => {
             const u = c.data.find(v => v.id === x.customer_id) || {};
             const phone = String(u.phone || '').replace(/\D/g, '').replace(/^0/, '62');
@@ -4272,7 +4279,13 @@
       }
       const special = role === 'kasir' || role === 'cs';
       [...view.children].forEach(c => c.style.display = (c === panel) === special ? '' : 'none');
-      if (!special) return adminDashboard();
+      if (!special) {
+        adminDashboard();
+        let recap = document.getElementById('verif-recap');
+        if (!recap) { recap = document.createElement('div'); recap.id = 'verif-recap'; view.appendChild(recap); }
+        recap.innerHTML = verifRecapHtml(null);
+        return;
+      }
       const stat = (label, value) => `<div class="bg-white border border-slate-200 rounded-xl p-3"><p class="text-xs text-slate-500">${label}</p><p class="text-xl font-bold">${value}</p></div>`;
       const go = (target, label) => `<button onclick="navigateTo('${target}')" class="min-h-[44px] px-4 bg-brand-600 text-white rounded-xl text-sm font-semibold">${label}</button>`;
       const name = id => escapeHtml(appState.customers.find(c => c.id === id)?.full_name || '-');
@@ -4303,6 +4316,7 @@
       panel.innerHTML = `<h2 class="text-lg font-bold">Dashboard ${role === 'cs' ? 'CS' : 'Kasir'}</h2><div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${stats}</div>
         <div class="flex flex-wrap gap-2">${actions}</div><div class="bg-white border border-slate-200 rounded-xl p-3"><h3 class="font-bold">${title}</h3>
         ${rows.map(r => `<div class="flex justify-between items-center gap-2 border-t py-2 text-sm">${r}</div>`).join('') || '<p class="text-sm">Tidak ada.</p>'}</div>`;
+      if (role === 'kasir') panel.insertAdjacentHTML('beforeend', verifRecapHtml(appState.currentUser.id));
     };
 
     function quickAdd(view, form) {
@@ -4430,6 +4444,99 @@
         }
       });
       $('[data-q]').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); search(); } });
+    }
+
+    // VERIFIKASI LUNAS
+    function verifierName(p) {
+      return appState.users.find(u => u.id === p.received_by)?.full_name || p.verifier_name || (p.received_by ? 'Pengguna dihapus' : '-');
+    }
+    function verifierLine(p) {
+      return isAdminRole() ? `<p class="text-[11px] text-indigo-600 mt-0.5">Diverifikasi: ${escapeHtml(verifierName(p))}</p>` : '';
+    }
+    function verifRecapHtml(onlyId) {
+      const now = new Date();
+      const day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const starts = [day0, day0 - ((now.getDay() + 6) % 7) * 864e5, new Date(now.getFullYear(), now.getMonth(), 1).getTime()];
+      const groups = {};
+      const all = starts.map(() => new Set());
+      appState.payments.filter(p => p.status === 'success' && (!onlyId || p.received_by === onlyId)).forEach(p => {
+        const g = groups[p.received_by || 'x'] ??= { name: verifierName(p), id: p.received_by, sets: starts.map(() => new Set()), sums: [0, 0, 0] };
+        const t = new Date(p.paid_at || p.created_at).getTime();
+        starts.forEach((s, i) => { if (t >= s) { g.sets[i].add(p.customer_id); all[i].add(p.customer_id); g.sums[i] += Number(p.amount); } });
+      });
+      const cell = (n, sum) => `<td class="px-3 py-2 text-center"><b>${n}</b><div class="text-[11px] text-slate-500">${formatRupiah(sum)}</div></td>`;
+      const list = Object.values(groups).sort((a, b) => b.sets[2].size - a.sets[2].size);
+      const total = list.reduce((n, g) => g.sums.map((v, i) => n[i] + v), [0, 0, 0]);
+      return `<section class="mt-4 bg-white border border-slate-200 rounded-2xl p-4">
+        <h2 class="font-bold">${onlyId ? 'Verifikasi Lunas Saya' : 'Rekap Verifikasi Lunas per Verifikator'}</h2>
+        <p class="text-xs text-slate-500 mb-2">Jumlah pelanggan unik yang pembayarannya diverifikasi. Minggu dimulai hari Senin.</p>
+        <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs text-slate-500">
+          <th class="px-3 py-2">Verifikator</th><th class="px-3 py-2 text-center">Hari ini</th><th class="px-3 py-2 text-center">Minggu ini</th><th class="px-3 py-2 text-center">Bulan ini</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">${list.map(g => `<tr><td class="px-3 py-2"><div class="font-semibold">${escapeHtml(g.name)}</div>
+            <div class="text-[11px] text-slate-400">${g.id ? `ID ${g.id.slice(0, 8)}` : 'Tanpa verifikator'}</div></td>${[0, 1, 2].map(i => cell(g.sets[i].size, g.sums[i])).join('')}</tr>`).join('')
+            || '<tr><td colspan="4" class="px-3 py-4 text-center text-slate-400">Belum ada verifikasi.</td></tr>'}</tbody>
+          ${!onlyId && list.length > 1 ? `<tfoot><tr class="font-bold border-t-2 border-slate-200"><td class="px-3 py-2">Total</td>${[0, 1, 2].map(i => cell(all[i].size, total[i])).join('')}</tr></tfoot>` : ''}
+        </table></div></section>`;
+    }
+
+    // TEKNISI MENCATAT PELANGGAN BARU
+    function techRegisterBox(customers, devices, packages) {
+      appState.portalPackages = packages;
+      const mine = customers.filter(c => c.created_by === appState.currentUser.id).slice(0, 10);
+      const items = mine.map(c => {
+        const d = devices.find(x => x.customer_id === c.id);
+        return `<div class="py-3 text-sm"><div class="flex justify-between gap-2"><b>${escapeHtml(c.full_name)}</b>
+          <span class="text-xs text-amber-700">${c.status === 'pending_install' ? 'Menunggu aktivasi' : escapeHtml(c.status)}</span></div>
+          <p class="text-xs text-slate-500">${escapeHtml(c.customer_code)}, ${escapeHtml(c.address)}</p>
+          ${d ? `<p class="text-xs">ONT ${escapeHtml(d.brand)} ${escapeHtml(d.model)}, SN ${escapeHtml(d.serial_number)}${d.rx_power_dbm != null ? `, ${d.rx_power_dbm} dBm` : ''}</p>` : ''}</div>`;
+      }).join('');
+      return box(`<div class="flex justify-between items-center gap-2"><h2 class="font-bold">Pelanggan baru</h2>
+        <button class="min-h-[44px] px-4 rounded-xl text-sm font-semibold bg-blue-900 text-white" onclick="openTechRegister()">+ Catat pelanggan</button></div>
+        <div class="divide-y divide-slate-100">${items || '<p class="text-sm text-slate-500">Belum ada pelanggan yang Anda catat.</p>'}</div>`);
+    }
+
+    function openTechRegister() {
+      const f = 'w-full min-h-[44px] px-3 py-2 border border-slate-200 rounded-xl text-base';
+      const lab = t => `<label class="block text-xs font-semibold text-slate-600 mb-1">${t}</label>`;
+      const roBox = `${f} flex-1 min-w-[110px] bg-slate-50`;
+      const root = document.createElement('div');
+      root.className = 'fixed inset-0 z-[55] bg-black/50 overflow-y-auto p-3';
+      root.innerHTML = `<form class="max-w-lg mx-auto bg-white rounded-2xl p-4 space-y-3" autocomplete="off">
+        <div class="flex justify-between items-center"><h2 class="font-bold text-lg">Catat Pelanggan Baru</h2>
+          <button type="button" data-close class="min-h-[44px] px-3 text-sm text-slate-500">Tutup ✕</button></div>
+        <div>${lab('Nama lengkap *')}<input name="full_name" required maxlength="120" class="${f}"></div>
+        <div>${lab('No. HP / WhatsApp *')}<input name="phone" type="tel" required maxlength="30" class="${f}"></div>
+        <div>${lab('Alamat pemasangan *')}<input name="address" required maxlength="300" class="${f}"></div>
+        <div>${lab('Lokasi di peta')}<div class="flex flex-wrap gap-2">
+          <input name="latitude" readonly placeholder="Latitude" class="${roBox}"><input name="longitude" readonly placeholder="Longitude" class="${roBox}">
+          <button type="button" onclick="pickCustomerLocation(this.form)" class="min-h-[44px] px-4 rounded-xl bg-slate-800 text-white text-sm font-semibold">Pilih di Peta</button></div></div>
+        <div>${lab('Zona / Area')}<input name="area_zone" maxlength="80" class="${f}"></div>
+        <div>${lab('Paket internet')}<select name="package_id" class="${f}"><option value="">-- Pilih paket --</option>
+          ${(appState.portalPackages || []).map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.download_mbps}/${p.upload_mbps} Mbps)</option>`).join('')}</select></div>
+        <div>${lab('Username PPPoE')}<input name="pppoe_username" maxlength="80" class="${f}"></div>
+        <h3 class="font-bold pt-2">Spesifikasi ONT</h3>
+        <div>${lab('Merek *')}<input name="brand" required maxlength="60" placeholder="Huawei, ZTE, Fiberhome" class="${f}"></div>
+        <div>${lab('Model / tipe *')}<input name="model" required maxlength="60" placeholder="HG8145V5" class="${f}"></div>
+        <div>${lab('Serial number *')}<input name="serial_number" required maxlength="60" class="${f}"></div>
+        <div>${lab('MAC address')}<input name="mac_address" maxlength="17" placeholder="AA:BB:CC:DD:EE:FF" class="${f}"></div>
+        <div>${lab('Jenis PON')}<select name="pon_type" class="${f}"><option value="">-</option><option>GPON</option><option>EPON</option><option>XGS-PON</option></select></div>
+        <div>${lab('Redaman Rx (dBm)')}<input name="rx_power_dbm" type="number" step="0.01" min="-60" max="10" placeholder="-20.5" class="${f}"></div>
+        <div>${lab('Catatan pemasangan')}<textarea name="location_note" maxlength="300" class="${f}"></textarea></div>
+        <button class="min-h-[48px] w-full rounded-xl bg-blue-900 text-white font-semibold">Simpan</button></form>`;
+      document.body.appendChild(root);
+      const form = root.querySelector('form');
+      root.querySelector('[data-close]').onclick = () => root.remove();
+      form.onsubmit = async ev => {
+        ev.preventDefault();
+        const button = form.querySelector('button:last-of-type');
+        button.disabled = true;
+        const { data, error } = await db.rpc('tech_register_customer', { p: Object.fromEntries(new FormData(form)) });
+        button.disabled = false;
+        if (error) return showToast(error.message, 'error');
+        showToast(`Pelanggan ${data} tercatat. Menunggu aktivasi admin.`, 'success');
+        root.remove();
+        renderPortal();
+      };
     }
 
     // AKUN STAF
