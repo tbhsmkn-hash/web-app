@@ -1426,6 +1426,12 @@
       const btn = ev.target.closest('button[data-page-key]');
       if (btn && !btn.disabled) changeEntityPage(btn.dataset.pageKey, btn.dataset.page);
     });
+    function setEntityStatusFilter(entityKey, statusVal) {
+      appState.pagination[entityKey].status = statusVal;
+      appState.pagination[entityKey].page = 1;
+      renderCurrentSection();
+    }
+
     function renderPaginationBar(containerId, entityKey, meta) {
       const el = document.getElementById(containerId);
       if (!el) return;
