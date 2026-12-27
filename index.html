@@ -560,14 +560,6 @@
               <i data-lucide="plus" class="w-4 h-4"></i>
               <span>Baru</span>
             </button>
-            <button type="button" onclick="exportCustomersToExcel()" class="order-4 sm:order-none min-h-[44px] px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0 transition" title="Export ke Excel (.xlsx)">
-              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-              <span>Excel</span>
-            </button>
-            <button type="button" onclick="printCustomersData()" class="order-3 sm:order-none min-h-[44px] px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0 transition" title="Cetak Data Pelanggan">
-              <i data-lucide="printer" class="w-4 h-4"></i>
-              <span>Cetak</span>
-            </button>
           </div>
         </div>
 
@@ -2629,101 +2621,6 @@
           longitude: fd.get('longitude') ? Number(fd.get('longitude')) : null
         })
       });
-    }
-	function printCustomersData() {
-      const list = getFilteredCustomers();
-      if (!list.length) {
-        showToast('Tidak ada data pelanggan untuk dicetak.', 'info');
-        return;
-      }
-
-      const ispName = escapeHtml(appState.configs.isp_profile?.name || 'Mitraberkah Manage');
-      const statusFilter = appState.pagination.customers.status;
-      const printedAt = new Date().toLocaleString('id-ID');
-
-      const tableRows = list.map((c, idx) => {
-        const pkg = appState.packages.find(p => p.id === c.package_id);
-        return `
-          <tr>
-            <td style="text-align:center">${idx + 1}</td>
-            <td><strong>${escapeHtml(c.customer_code)}</strong></td>
-            <td>${escapeHtml(c.full_name)}</td>
-            <td>${escapeHtml(c.phone)}</td>
-            <td>${escapeHtml(c.address)}${c.area_zone ? `<br><small style="color:#475569">Zona: ${escapeHtml(c.area_zone)}</small>` : ''}</td>
-            <td>${escapeHtml(pkg ? pkg.name : 'Tanpa Paket')}<br><small style="color:#475569">PPPoE: ${escapeHtml(c.pppoe_username || '-')}</small></td>
-            <td style="text-align:center">Tgl ${escapeHtml(c.billing_day || 1)}</td>
-            <td style="text-align:center">${escapeHtml(c.status)}</td>
-          </tr>`;
-      }).join('');
-
-      const htmlDoc = `<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <title>Cetak Data Pelanggan - ${ispName}</title>
-  <style>
-    body { font-family: Arial, sans-serif; color: #0f172a; margin: 20px; font-size: 12px; }
-    h1 { margin: 0 0 4px; font-size: 18px; }
-    .meta { margin: 0 0 14px; color: #475569; font-size: 11px; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
-    th { background: #f1f5f9; font-size: 11px; }
-    @media print {
-      @page { size: landscape; margin: 12mm; }
-      body { margin: 0; }
-    }
-  </style>
-</head>
-<body>
-  <h1>Data Pelanggan - ${ispName}</h1>
-  <p class="meta">Dicetak pada: ${escapeHtml(printedAt)} | Filter status: ${escapeHtml(statusFilter)} | Total: ${list.length} pelanggan</p>
-  <table>
-    <thead>
-      <tr>
-        <th style="width:36px;text-align:center">No</th>
-        <th style="width:95px">Kode</th>
-        <th style="width:150px">Nama Lengkap</th>
-        <th style="width:110px">No. HP / WA</th>
-        <th>Alamat & Zona</th>
-        <th style="width:170px">Paket & PPPoE</th>
-        <th style="width:65px;text-align:center">Tgl Tagih</th>
-        <th style="width:85px;text-align:center">Status</th>
-      </tr>
-    </thead>
-    <tbody>${tableRows}</tbody>
-  </table>
-</body>
-</html>`;
-
-      // Hapus iframe cetak lama jika masih ada
-      const oldFrame = document.getElementById('print-customers-iframe');
-      if (oldFrame) oldFrame.remove();
-
-      const iframe = document.createElement('iframe');
-      iframe.id = 'print-customers-iframe';
-      iframe.style.position = 'fixed';
-      iframe.style.right = '0';
-      iframe.style.bottom = '0';
-      iframe.style.width = '0';
-      iframe.style.height = '0';
-      iframe.style.border = '0';
-      iframe.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(iframe);
-
-      const frameWin = iframe.contentWindow;
-      const frameDoc = frameWin.document;
-      frameDoc.open();
-      frameDoc.write(htmlDoc);
-      frameDoc.close();
-
-      setTimeout(() => {
-        try {
-          frameWin.focus();
-          frameWin.print();
-        } catch (err) {
-          showToast('Browser tidak mengizinkan cetak otomatis. Gunakan menu Cetak browser.', 'error');
-        }
-      }, 250);
     }
 
     function renderCustomers() {
