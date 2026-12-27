@@ -44,9 +44,6 @@
   <!-- Supabase JS Client v2 CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 
-  <!-- SheetJS (XLSX) CDN untuk Export Excel -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
   <style>
     /* Mencegah auto-zoom saat tap input di iOS Safari & Android Chrome */
     @media (max-width: 1023px) {
@@ -559,17 +556,17 @@
           </div>
           <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <input type="text" id="search-customers" oninput="renderCustomers()" placeholder="Cari nama, kode, HP, PPPoE..." class="min-h-[44px] px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl w-full sm:w-64 order-1 sm:order-none focus:outline-none focus:ring-2 focus:ring-brand-500" />
-            <button type="button" onclick="printCustomersData()" class="order-3 sm:order-none min-h-[44px] px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0 transition" title="Cetak Data Pelanggan">
-              <i data-lucide="printer" class="w-4 h-4"></i>
-              <span>Cetak</span>
+            <button onclick="toggleFormCard('form-card-customer')" class="order-3 sm:order-none min-h-[44px] px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Baru</span>
             </button>
             <button type="button" onclick="exportCustomersToExcel()" class="order-4 sm:order-none min-h-[44px] px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0 transition" title="Export ke Excel (.xlsx)">
               <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
               <span>Excel</span>
             </button>
-            <button onclick="toggleFormCard('form-card-customer')" class="order-5 sm:order-none min-h-[44px] px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0 transition">
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              <span>Baru</span>
+            <button type="button" onclick="printCustomersData()" class="order-3 sm:order-none min-h-[44px] px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl flex items-center gap-1.5 shrink-0 transition" title="Cetak Data Pelanggan">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Cetak</span>
             </button>
           </div>
         </div>
@@ -2633,67 +2630,7 @@
         })
       });
     }
-
-    function getFilteredCustomers() {
-      const keyword = (document.getElementById('search-customers')?.value || '').toLowerCase();
-      const statusFilter = appState.pagination.customers.status;
-
-      return appState.customers.filter(c => {
-        const matchStatus = statusFilter === 'all' || c.status === statusFilter;
-        const matchKeyword =
-          (c.customer_code || '').toLowerCase().includes(keyword) ||
-          (c.full_name || '').toLowerCase().includes(keyword) ||
-          (c.phone || '').toLowerCase().includes(keyword) ||
-          (c.address || '').toLowerCase().includes(keyword) ||
-          (c.pppoe_username || '').toLowerCase().includes(keyword);
-        return matchStatus && matchKeyword;
-      });
-    }
-
-    function exportCustomersToExcel() {
-      if (typeof XLSX === 'undefined') {
-        showToast('Library Excel belum termuat. Periksa koneksi internet Anda.', 'error');
-        return;
-      }
-      const list = getFilteredCustomers();
-      if (!list.length) {
-        showToast('Tidak ada data pelanggan untuk diexport.', 'info');
-        return;
-      }
-
-      const rows = list.map((c, idx) => {
-        const pkg = appState.packages.find(p => p.id === c.package_id);
-        return {
-          'No': idx + 1,
-          'Kode Pelanggan': c.customer_code || '-',
-          'Nama Lengkap': c.full_name || '-',
-          'No. HP / WA': c.phone || '-',
-          'Alamat': c.address || '-',
-          'Zona / Area': c.area_zone || '-',
-          'Paket Internet': pkg ? pkg.name : 'Tanpa Paket',
-          'Tarif Paket (Rp)': pkg ? Number(pkg.price || 0) : 0,
-          'PPPoE Username': c.pppoe_username || '-',
-          'Tanggal Tagih': c.billing_day || 1,
-          'Status': c.status || '-',
-          'Latitude': c.latitude ?? '',
-          'Longitude': c.longitude ?? ''
-        };
-      });
-
-      const worksheet = XLSX.utils.json_to_sheet(rows);
-      worksheet['!cols'] = [
-        { wch: 5 }, { wch: 15 }, { wch: 24 }, { wch: 16 }, { wch: 35 },
-        { wch: 16 }, { wch: 22 }, { wch: 16 }, { wch: 20 }, { wch: 14 },
-        { wch: 14 }, { wch: 12 }, { wch: 12 }
-      ];
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Data Pelanggan');
-      const today = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(workbook, `data-pelanggan-${today}.xlsx`);
-      showToast(`${list.length} data pelanggan berhasil diexport ke Excel.`, 'success');
-    }
-
-    function printCustomersData() {
+        function printCustomersData() {
       const list = getFilteredCustomers();
       if (!list.length) {
         showToast('Tidak ada data pelanggan untuk dicetak.', 'info');
@@ -2725,44 +2662,35 @@
         return;
       }
 
-      printWin.document.write(`<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <title>Cetak Data Pelanggan - ${ispName}</title>
-  <style>
-    body { font-family: Arial, sans-serif; color: #0f172a; margin: 20px; font-size: 12px; }
-    h1 { margin: 0 0 4px; font-size: 18px; }
-    .meta { margin: 0 0 14px; color: #475569; font-size: 11px; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
-    th { background: #f1f5f9; font-size: 11px; }
-    @media print {
-      @page { size: landscape; margin: 12mm; }
-      body { margin: 0; }
-    }
-  </style>
-</head>
-<body>
-  <h1>Data Pelanggan - ${ispName}</h1>
-  <p class="meta">Dicetak pada: ${escapeHtml(printedAt)} | Filter status: ${escapeHtml(statusFilter)} | Total: ${list.length} pelanggan</p>
-  <table>
-    <thead>
-      <tr>
-        <th style="width:36px;text-align:center">No</th>
-        <th style="width:95px">Kode</th>
-        <th style="width:150px">Nama Lengkap</th>
-        <th style="width:110px">No. HP / WA</th>
-        <th>Alamat & Zona</th>
-        <th style="width:170px">Paket & PPPoE</th>
-        <th style="width:65px;text-align:center">Tgl Tagih</th>
-        <th style="width:85px;text-align:center">Status</th>
-      </tr>
-    </thead>
-    <tbody>${tableRows}</tbody>
-  </table>
-</body>
-</html>`);
+      printWin.document.write(`<!DOCTYPE html> 
+	  <html lang="id">
+		<head><meta charset="UTF-8" />
+		  <title>Cetak Data Pelanggan - ${ispName}</title>
+			 <style>
+			 body { font-family: Arial, sans-serif; color: #0f172a; margin: 20px; font-size: 12px; }
+			 h1 { margin: 0 0 4px; font-size: 18px; }
+			 .meta { margin: 0 0 14px; color: #475569; font-size: 11px; }
+			 table { width: 100%; border-collapse: collapse; }
+			 th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+			 th { background: #f1f5f9; font-size: 11px; }
+			 @media print {
+			 @page { size: landscape; margin: 12mm; }
+			 body { margin: 0; }
+			 }
+			 </style>
+		</head>
+	  <body>
+	  <h1>Data Pelanggan - ${ispName}</h1>
+	  <p class="meta">Dicetak pada: ${escapeHtml(printedAt)} | Filter status: ${escapeHtml(statusFilter)} | Total: ${list.length} pelanggan</p>
+	  <table>
+	  <thead>
+		  <tr><th style="width:36px;text-align:center">No</th><th style="width:95px">Kode</th><th style="width:150px">Nama Lengkap</th><th style="width:110px">No. HP / WA</th><th>Alamat & Zona</th><th style="width:170px">Paket & PPPoE</th>
+		  <th style="width:65px;text-align:center">Tgl Tagih</th><th style="width:85px;text-align:center">Status</th></tr>
+	  </thead>
+	  <tbody>${tableRows}</tbody>
+	  </table>
+	  </body>
+	  </html>`);
       printWin.document.close();
       printWin.focus();
       setTimeout(() => printWin.print(), 250);
@@ -2770,7 +2698,19 @@
 
     function renderCustomers() {
       ensureFilterBars();
-      const filtered = getFilteredCustomers();
+      const keyword = (document.getElementById('search-customers')?.value || '').toLowerCase();
+      const statusFilter = appState.pagination.customers.status;
+
+      const filtered = appState.customers.filter(c => {
+        const matchStatus = statusFilter === 'all' || c.status === statusFilter;
+        const matchKeyword =
+          (c.customer_code || '').toLowerCase().includes(keyword) ||
+          (c.full_name || '').toLowerCase().includes(keyword) ||
+          (c.phone || '').toLowerCase().includes(keyword) ||
+          (c.address || '').toLowerCase().includes(keyword) ||
+          (c.pppoe_username || '').toLowerCase().includes(keyword);
+        return matchStatus && matchKeyword;
+      });
 
       const pageMeta = getPaginatedSlice(filtered, 'customers');
       renderPaginationBar('pagination-customers', 'customers', pageMeta);
@@ -4091,37 +4031,43 @@
 
     function renderConfigForm() {
       const isp = appState.configs.isp_profile || {};
-      const rule = appState.configs.billing_rules || {};
-      const router = getRouterControlConfig();
+      const rules = appState.configs.billing_rules || {};
+      const rtr = appState.configs.router_control || {};
 
-      const setVal = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.value = val ?? '';
-      };
+      const nameEl = document.getElementById('cfg-isp-name');
+      if (nameEl) nameEl.value = isp.name || 'Mitra Billing ISP';
+      const emailEl = document.getElementById('cfg-isp-email');
+      if (emailEl) emailEl.value = isp.email || 'billing@isp.local';
+      const phoneEl = document.getElementById('cfg-isp-phone');
+      if (phoneEl) phoneEl.value = isp.phone || '081200000000';
+      const addrEl = document.getElementById('cfg-isp-address');
+      if (addrEl) addrEl.value = isp.address || '';
 
-      setVal('cfg-isp-name', isp.name || '');
-      setVal('cfg-isp-email', isp.email || '');
-      setVal('cfg-isp-phone', isp.phone || '');
-      setVal('cfg-isp-address', isp.address || '');
+      const prefEl = document.getElementById('cfg-invoice-prefix');
+      if (prefEl) prefEl.value = rules.invoice_prefix || 'INV';
+      const graceEl = document.getElementById('cfg-grace-days');
+      if (graceEl) graceEl.value = rules.grace_period_days ?? 3;
+      const taxEl = document.getElementById('cfg-tax-percent');
+      if (taxEl) taxEl.value = rules.tax_percent ?? 0;
+      const isoEl = document.getElementById('cfg-auto-isolate');
+      if (isoEl) isoEl.checked = Boolean(rules.auto_isolate_overdue);
 
-      setVal('cfg-invoice-prefix', rule.invoice_prefix || 'INV');
-      setVal('cfg-grace-days', rule.grace_period_days ?? 7);
-      setVal('cfg-tax-percent', rule.tax_percent ?? 11);
-      const isoCheck = document.getElementById('cfg-auto-isolate');
-      if (isoCheck) isoCheck.checked = Boolean(rule.auto_isolate);
-
-      setVal('cfg-router-webhook-url', router.webhookUrl);
-      setVal('cfg-router-api-token', router.apiToken);
-      setVal('cfg-router-isolate-profile', router.isolateProfile);
-      setVal('cfg-router-active-profile', router.activeProfile);
-      const syncCheck = document.getElementById('cfg-router-auto-sync');
-      if (syncCheck) syncCheck.checked = Boolean(router.autoSync);
+      const rUrlEl = document.getElementById('cfg-router-webhook-url');
+      if (rUrlEl) rUrlEl.value = rtr.webhook_url || '';
+      const rTokEl = document.getElementById('cfg-router-api-token');
+      if (rTokEl) rTokEl.value = rtr.api_token || '';
+      const rIsoProfEl = document.getElementById('cfg-router-isolate-profile');
+      if (rIsoProfEl) rIsoProfEl.value = rtr.isolate_profile || 'ISOLIR';
+      const rActProfEl = document.getElementById('cfg-router-active-profile');
+      if (rActProfEl) rActProfEl.value = rtr.active_profile || 'default';
+      const rSyncEl = document.getElementById('cfg-router-auto-sync');
+      if (rSyncEl) rSyncEl.checked = Boolean(rtr.auto_sync);
     }
 
     async function handleSaveIspProfile(e) {
       e.preventDefault();
       if (!isAdminRole()) {
-        showToast('Perubahan profil ISP hanya diizinkan untuk ADMIN.', 'error');
+        showToast('Perubahan konfigurasi sistem hanya diizinkan untuk ADMIN.', 'error');
         return;
       }
       const val = {
@@ -4139,11 +4085,12 @@
       });
 
       if (error) {
-        showToast(`Gagal menyimpan profil ISP: ${error.message}`, 'error');
+        showToast(`Gagal menyimpan konfigurasi: ${error.message}`, 'error');
         return;
       }
+
       await writeActivityLog('UPDATE_CONFIG', 'system_config', 'isp_profile', val);
-      showToast('Profil ISP berhasil disimpan!', 'success');
+      showToast('Profil ISP berhasil disimpan ke system_config!', 'success');
       await refreshAllData();
     }
 
@@ -4154,16 +4101,16 @@
         return;
       }
       const val = {
-        invoice_prefix: document.getElementById('cfg-invoice-prefix').value.trim() || 'INV',
-        grace_period_days: Number(document.getElementById('cfg-grace-days').value || 0),
-        tax_percent: Number(document.getElementById('cfg-tax-percent').value || 0),
-        auto_isolate: document.getElementById('cfg-auto-isolate').checked
+        invoice_prefix: document.getElementById('cfg-invoice-prefix').value.trim(),
+        grace_period_days: Number(document.getElementById('cfg-grace-days').value),
+        tax_percent: Number(document.getElementById('cfg-tax-percent').value),
+        auto_isolate_overdue: document.getElementById('cfg-auto-isolate').checked
       };
 
       const { error } = await db.from('system_config').upsert({
         key: 'billing_rules',
         value: val,
-        description: 'Aturan invoice, pajak, dan isolir otomatis',
+        description: 'Aturan penagihan dan isolir otomatis',
         updated_by: appState.currentUser?.id || null
       });
 
@@ -4171,325 +4118,787 @@
         showToast(`Gagal menyimpan aturan billing: ${error.message}`, 'error');
         return;
       }
+
       await writeActivityLog('UPDATE_CONFIG', 'system_config', 'billing_rules', val);
-      showToast('Aturan billing berhasil disimpan!', 'success');
+      showToast('Aturan billing berhasil diperbarui!', 'success');
       await refreshAllData();
     }
 
-    // 17. INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
-    async function initApp() {
-      lucide.createIcons();
-      setDefaultFormDates();
-
-      const { data: sessionData } = await db.auth.getSession();
-      appState.currentUser = sessionData?.session?.user || null;
-      await resolveCurrentUserRole();
-      updateSessionUI();
-
-      db.auth.onAuthStateChange(async (_event, session) => {
-        appState.currentUser = session?.user || null;
-        await resolveCurrentUserRole();
-        updateSessionUI();
-      });
-
-      document.querySelectorAll('.form-modal').forEach(modal => {
-        modal.onclick = e => { if (e.target === modal) modal.querySelector(':scope > :not(.hidden)')?.classList.add('hidden'); };
-      });
-      await refreshAllData();
-      navigateTo(ROLE_MENU[getEffectiveRole()]?.[0] || 'dashboard');
+    // 17. INISIALISASI SAAT HALAMAN DIMUAT
+    // MONITORING
+    function monitorState(r) {
+      if (Date.now() - new Date(r.checked_at) > 180000) return ['Data usang', 'bg-amber-500'];
+      return r.online ? ['Online', 'bg-emerald-500'] : ['Offline', 'bg-rose-500'];
     }
 
-    const verifierName = p => appState.users.find(u => u.id === p.received_by)?.full_name || 'Sistem / tidak tercatat';
-    const verifierLine = p => isAdminRole() ? `<div class="text-[11px] text-slate-500">Verifikasi: ${escapeHtml(verifierName(p))}</div>` : '';
-
-    const getIncomePeriod = () => document.getElementById('income-period')?.value || 'day';
-    function setIncomePeriod(value) {
-      localStorage.setItem('incomePeriod', value);
-      renderIncomeCard();
-    }
-    function incomeRangeStart(period) {
-      const d = new Date();
-      d.setHours(0, 0, 0, 0);
-      if (period === 'week') d.setDate(d.getDate() - (d.getDay() + 6) % 7);
-      if (period === 'month') d.setDate(1);
-      return d;
-    }
-    function renderIncomeCard() {
-      const sel = document.getElementById('income-period');
-      if (sel && !sel.dataset.ready) { sel.value = localStorage.getItem('incomePeriod') || 'day'; sel.dataset.ready = '1'; }
-      const start = incomeRangeStart(getIncomePeriod());
-      const rows = appState.payments.filter(p => p.status === 'success' && new Date(p.paid_at || p.created_at) >= start);
-      const total = rows.reduce((a, p) => a + Number(p.amount || 0), 0);
-      const amt = document.getElementById('stat-paid-amount');
-      const cnt = document.getElementById('stat-paid-count');
-      if (amt) amt.textContent = formatRupiah(total);
-      if (cnt) cnt.textContent = `${rows.length} transaksi sukses`;
-    }
-
-    let leafletPromise;
-    function loadLeaflet() {
-      if (leafletPromise) return leafletPromise;
-      leafletPromise = new Promise((resolve, reject) => {
-        const css = document.createElement('link');
-        css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-        document.head.appendChild(css);
-        const js = document.createElement('script');
-        js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-        js.onload = resolve; js.onerror = reject;
-        document.head.appendChild(js);
-      });
-      return leafletPromise;
-    }
-
-    async function pickCustomerLocation(form) {
-      try { await loadLeaflet(); } catch { return showToast('Peta gagal dimuat, periksa koneksi.', 'error'); }
-      const box = document.createElement('div');
-      box.className = 'fixed inset-0 z-[70] bg-slate-900/70 p-4 flex items-center justify-center';
-      box.innerHTML = `<div class="bg-white rounded-2xl w-full max-w-2xl p-3 space-y-2">
-        <div class="text-sm font-bold">Klik peta untuk menaruh penanda lokasi pelanggan</div>
-        <div id="pick-map" class="h-80 w-full rounded-xl"></div>
-        <div class="flex flex-wrap gap-2 justify-end">
-          <button type="button" data-a="gps" class="min-h-[44px] px-3 rounded-xl bg-slate-100 text-sm font-semibold">Lokasi Saya</button>
-          <button type="button" data-a="clear" class="min-h-[44px] px-3 rounded-xl bg-rose-50 text-rose-700 text-sm font-semibold">Hapus</button>
-          <button type="button" data-a="cancel" class="min-h-[44px] px-3 rounded-xl bg-slate-200 text-sm font-semibold">Batal</button>
-          <button type="button" data-a="ok" class="min-h-[44px] px-4 rounded-xl bg-brand-600 text-white text-sm font-semibold">Gunakan</button>
-        </div></div>`;
-      document.body.appendChild(box);
-      const lat = Number(form.latitude.value) || -2.5;
-      const lng = Number(form.longitude.value) || 118;
-      const map = L.map('pick-map').setView([lat, lng], form.latitude.value ? 17 : 5);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
-      let marker = form.latitude.value ? L.marker([lat, lng], { draggable: true }).addTo(map) : null;
-      const place = (la, ln) => {
-        if (marker) marker.setLatLng([la, ln]); else marker = L.marker([la, ln], { draggable: true }).addTo(map);
-        map.setView([la, ln], Math.max(map.getZoom(), 16));
+    function monitorRows(rows) {
+      if (!rows.length) return '<p class="text-sm text-slate-500">Belum ada data monitoring.</p>';
+      const card = (r, wide) => {
+        const [state, dot] = monitorState(r);
+        const code = appState.customers.find(c => c.id === r.customer_id)?.customer_code;
+        return `<article class="min-w-0 bg-white border border-slate-200 rounded-xl p-3 ${wide ? 'col-span-full' : ''}">
+          <p class="flex items-center gap-1.5 text-xs text-slate-500"><span class="w-2 h-2 rounded-full ${dot}"></span>${state}
+            <span class="ml-auto">${escapeHtml(code || '')}</span></p>
+          <h3 class="mt-1 text-sm font-semibold truncate" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</h3>
+          <p class="text-xs text-slate-500 break-words">${escapeHtml(r.online ? r.info : r.kind === 'ont' ? 'Tidak terhubung' : r.info)}</p>
+        </article>`;
       };
-      map.on('click', e => place(e.latlng.lat, e.latlng.lng));
-      box.onclick = e => {
-        const a = e.target.dataset.a;
-        if (a === 'cancel') box.remove();
-        if (a === 'clear') { form.latitude.value = ''; form.longitude.value = ''; box.remove(); }
-        if (a === 'ok' && marker) {
-          const p = marker.getLatLng();
-          form.latitude.value = p.lat.toFixed(6); form.longitude.value = p.lng.toFixed(6); box.remove();
-        }
-        if (a === 'gps') navigator.geolocation?.getCurrentPosition(p => place(p.coords.latitude, p.coords.longitude));
-      };
-      setTimeout(() => map.invalidateSize(), 100);
+      const onts = rows.filter(r => r.kind === 'ont');
+      const count = label => onts.filter(r => monitorState(r)[0] === label).length;
+      return `<div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+        ${rows.filter(r => r.kind === 'mikrotik').map(r => card(r, true)).join('')}
+        <p class="col-span-full text-sm text-slate-600">${count('Online')} online, ${count('Offline')} offline, ${count('Data usang')} data usang</p>
+        ${onts.map(r => card(r)).join('')}
+      </div>`;
     }
 
-    const ROLE_MENU = {
-      admin: ['dashboard', 'customers', 'packages', 'bills', 'payments', 'monitor', 'pesan', 'tickets', 'technicians', 'devices', 'users', 'logs', 'backup', 'config'],
-      cs: ['dashboard', 'customers', 'tickets', 'monitor', 'pesan'],
-      kasir: ['bills', 'payments', 'pesan']
+    async function renderMonitor() {
+      const el = document.getElementById('view-monitor');
+      const { data, error } = await db.from('monitor_status').select('*').order('kind').order('online');
+      el.innerHTML = '<button onclick="renderMonitor()" class="min-h-[44px] px-4 bg-slate-200 rounded-xl">Muat ulang</button>' +
+        (error ? escapeHtml(error.message) : monitorRows(data));
+    }
+
+    // PESAN
+    const MSG = {
+      tagihan: 'Yth. {nama}, tagihan internet Anda {tagihan}, jatuh tempo {jatuh_tempo}. Mohon segera dibayar. Terima kasih.',
+      broadcast: 'Yth. {nama}, ',
+      gangguan: 'Yth. {nama}, sedang ada gangguan jaringan di area Anda. Tim kami sedang menanganinya.',
+      promosi: 'Halo {nama}, ada promo untuk Anda: '
     };
-    const PORTAL_CSS = 'fixed inset-0 z-40 overflow-y-auto bg-slate-50 p-4 space-y-4';
+    const MSG_ROLE = { admin: Object.keys(MSG), cs: ['broadcast', 'gangguan'], kasir: ['tagihan'] };
+
+    function unpaidOf(id) {
+      return appState.bills.filter(b => b.customer_id === id && !['paid', 'void'].includes(b.status))
+        .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+    }
+
+    function msgTemplate() {
+      const type = document.getElementById('msg-type').value;
+      document.getElementById('msg-body').value = MSG[type] || '';
+      const list = appState.customers.filter(c => c.status !== 'terminated' && (type !== 'tagihan' || unpaidOf(c.id).length));
+      const areas = [...new Set(list.map(c => c.area_zone).filter(Boolean))];
+      document.getElementById('msg-target').innerHTML = '<option value="all">Semua penerima</option>' +
+        areas.map(a => `<option value="area:${escapeHtml(a)}">Area ${escapeHtml(a)}</option>`).join('') +
+        list.map(c => `<option value="${c.id}">${escapeHtml(c.customer_code)} - ${escapeHtml(c.full_name)}</option>`).join('');
+    }
+
+    async function renderPesan() {
+      const select = document.getElementById('msg-type');
+      const allowed = MSG_ROLE[getEffectiveRole()] || [];
+      select.innerHTML = allowed.map(t => `<option value="${t}">${t === 'gangguan' ? 'info gangguan' : t}</option>`).join('');
+      msgTemplate();
+      const { data } = await db.from('messages').select('*').order('created_at', { ascending: false }).limit(100);
+      document.getElementById('msg-list').innerHTML = (data || []).map(m => {
+        const c = appState.customers.find(x => x.id === m.customer_id) || {};
+        const phone = String(c.phone || '').replace(/\D/g, '').replace(/^0/, '62');
+        return `<p class="text-sm border-t pt-2"><b>${escapeHtml(c.full_name)}</b> (${m.type}) ${escapeHtml(m.body)}
+          ${phone ? `<a class="font-semibold text-brand-600" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent(m.body)}">Kirim WhatsApp</a>` : ''}</p>`;
+      }).join('');
+    }
+
+    async function sendMessages(button) {
+      const type = document.getElementById('msg-type').value;
+      const target = document.getElementById('msg-target').value;
+      const body = document.getElementById('msg-body').value.trim();
+      if (!type || !body) return showToast('Isi pesan terlebih dahulu.', 'error');
+      const rows = appState.customers.filter(c => c.status !== 'terminated'
+          && (target === 'all' || target === c.id || target === `area:${c.area_zone}`)
+          && (type !== 'tagihan' || unpaidOf(c.id).length))
+        .map(c => {
+          const due = unpaidOf(c.id);
+          const total = due.reduce((n, b) => n + Math.max(0, b.total_amount - b.paid_amount), 0);
+          return { customer_id: c.id, type, body: body.replaceAll('{nama}', c.full_name)
+            .replaceAll('{tagihan}', formatRupiah(total)).replaceAll('{jatuh_tempo}', due[0] ? formatDate(due[0].due_date) : '-') };
+        });
+      if (!rows.length) return showToast('Tidak ada penerima.', 'error');
+      if (!await askConfirm({ title: 'Simpan pesan', message: `Buat pesan untuk ${rows.length} pelanggan?`, okText: 'Ya, Simpan' })) return;
+      button.disabled = true;
+      const { error } = await db.from('messages').insert(rows);
+      button.disabled = false;
+      if (error) return showToast(error.message, 'error');
+      showToast('Pesan tampil di portal. Kirim WhatsApp dari daftar di bawah.', 'success');
+      await renderPesan();
+    }
+
+    // PORTAL TEKNISI & PELANGGAN
     function showPortal(show) {
       let el = document.getElementById('portal');
-      if (!el) { el = document.createElement('div'); el.id = 'portal'; document.body.appendChild(el); }
-      el.className = show ? PORTAL_CSS : 'hidden';
-      document.body.classList.toggle('overflow-hidden', show);
+      if (!el) {
+        el = document.createElement('main');
+        el.id = 'portal';
+        el.className = 'fixed inset-0 z-40 overflow-y-auto bg-slate-50';
+        document.body.appendChild(el);
+      }
+      el.hidden = !show;
+      [...document.body.children].forEach(c => {
+        if (c !== el && !['toast-container', 'auth-modal', 'confirm-modal', 'install-btn'].includes(c.id)) c.inert = show;
+      });
       return el;
     }
-    const headerBar = (title) => `<div class="flex items-center justify-between gap-2"><h1 class="text-lg font-bold">${title}</h1><button onclick="handleLogout()" class="min-h-[44px] px-4 rounded-xl bg-slate-900 text-white text-sm font-semibold">Keluar</button></div>`;
-    const card = (body) => `<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">${body}</div>`;
+
+    const box = (html) => `<section class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">${html}</section>`;
+    const btn = 'min-h-[44px] px-4 rounded-xl text-sm font-semibold';
+    const field = 'w-full min-h-[44px] px-3 py-2 border border-slate-200 rounded-xl text-base';
 
     async function renderPortal() {
-      const role = getEffectiveRole();
       const el = showPortal(true);
-      if (role === 'none') {
-        el.className = 'fixed inset-0 z-40 overflow-y-auto text-white';
-        el.style.background = 'linear-gradient(160deg,#0b1f45 0%,#12408a 55%,#0e7490 100%)';
-        el.innerHTML = `<div class="relative min-h-full flex flex-col items-center justify-center px-6 py-10 text-center overflow-hidden">
-          <div class="lp-blob pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-cyan-400/20 blur-3xl"></div>
-          <div class="lp-blob pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-blue-300/20 blur-3xl" style="animation-delay:-4s"></div>
-          <div class="relative w-full max-w-md space-y-6">
-            <div class="relative mx-auto w-36 h-36 flex items-center justify-center">
-              <span class="lp-ring absolute inset-0 rounded-full border-2 border-cyan-300/60"></span>
-              <span class="lp-ring absolute inset-0 rounded-full border-2 border-white/40" style="animation-delay:1.6s"></span>
-              <img src="icon-512.png" alt="Logo Mitra Berkah" width="128" height="128" class="lp-float relative w-32 h-32 rounded-full shadow-2xl ring-4 ring-white/25">
-            </div>
-            <div class="lp-up space-y-2" style="animation-delay:.15s">
-              <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-cyan-200 text-xs font-semibold tracking-wide">Internet Fiber &amp; WiFi</span>
-              <h1 class="text-3xl font-extrabold tracking-tight">Mitraberkah Manage</h1>
-              <p class="text-blue-100 text-sm">Layanan pengelolaan pelanggan, tagihan, dan teknisi dalam satu aplikasi.</p>
-            </div>
-            <div class="lp-up space-y-3" style="animation-delay:.3s">
-              <button onclick="toggleAuthModal(true)" class="w-full min-h-[52px] px-6 rounded-2xl bg-white text-blue-900 font-bold text-base shadow-xl active:scale-[.98] transition">Masuk Sekarang</button>
-              ${appState.currentUser ? `<p class="text-xs text-amber-200">Akun ini belum terdaftar atau dinonaktifkan. Hubungi admin.</p><button onclick="handleLogout()" class="text-sm underline text-white/90">Keluar</button>` : ''}
-            </div>
-            <div class="lp-up grid grid-cols-3 gap-2 pt-2 text-xs text-blue-100" style="animation-delay:.45s">
-              <div class="rounded-xl bg-white/10 p-3 backdrop-blur-sm"><div class="font-bold text-white">Cepat</div><div>Akses tagihan</div></div>
-              <div class="rounded-xl bg-white/10 p-3 backdrop-blur-sm"><div class="font-bold text-white">Jelas</div><div>Info gangguan</div></div>
-              <div class="rounded-xl bg-white/10 p-3 backdrop-blur-sm"><div class="font-bold text-white">Mudah</div><div>Dari ponsel</div></div>
-            </div>
-            <p class="lp-up text-[11px] text-blue-200/70" style="animation-delay:.6s">&copy; ${new Date().getFullYear()} Mitra Berkah</p>
-          </div></div>`;
+      const role = getEffectiveRole();
+      const head = (title) => `<header class="flex justify-between items-center gap-2"><h1 class="text-xl font-bold">${title}</h1>
+        <span><button class="${btn} bg-slate-200" onclick="renderPortal()">Muat ulang</button>
+        <button class="${btn} bg-slate-900 text-white" onclick="handleLogout()">Keluar</button></span></header>`;
+      const wrap = (html) => { el.innerHTML = `<div class="max-w-2xl mx-auto p-4 space-y-4">${html}</div>`; };
+
+      if (!appState.currentUser) {
+        const chips = ['Cek tagihan', 'Lapor gangguan', 'Pantau layanan'].map((t, k) =>
+          `<span class="lp-up px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 ring-1 ring-white/20" style="animation-delay:${0.5 + k * 0.12}s">${t}</span>`).join('');
+        el.innerHTML = `<div class="relative min-h-full overflow-hidden text-white flex flex-col items-center justify-center text-center px-6"
+            style="background:linear-gradient(160deg,#0b1f45 0%,#12408a 55%,#0e7490 100%);padding:max(32px,env(safe-area-inset-top)) 24px max(32px,env(safe-area-inset-bottom))">
+          <div class="lp-blob absolute -top-24 -left-24 w-72 h-72 rounded-full bg-cyan-400/20 blur-3xl"></div>
+          <div class="lp-blob absolute -bottom-28 -right-20 w-80 h-80 rounded-full bg-amber-300/10 blur-3xl" style="animation-delay:-4s"></div>
+          <div class="relative w-44 h-44 sm:w-52 sm:h-52 lp-up">
+            <span class="lp-ring absolute inset-0 rounded-full ring-2 ring-white/40"></span>
+            <img src="data:image/webp;base64,UklGRlRcAABXRUJQVlA4WAoAAAAQAAAAHwEAHwEAQUxQSDENAAABDk/w/ymSG/9fVnaLTNJNCwqNFeExHOTxhZlR49N+0LSMR2ZmntDKyydmMNvSkrTMeBIZtDEOe/ZjyzG7sVZXVR5mBNPTXZmnT7ze9cr3uyJiAjCGC9/vEYuvmTj/ppe8cesXt+/82+wjT4aaJIVoZ3Xn9i/aG19yUzexxi3ue30WiF6qEgtXT171gnd/ceeef/yzCkuKVvfslHe/4Cpb7Rb6njJeqEoAWHvuzR+4a89T4fBVaQbUIkciIoCZgYdv9+QP3HzuWgfAqzI+CioBYNP0u+7ZdygsrAfZKohwiUUAy1m48NC+7l3TmxwArywiQrQPABPTH9r1eFg4KK2qOeQCs8yFj+/qpiccgL4WUSCqAE44+40PPhFIlmZVzWUrMDOSbLs3np0doFo0Pa8A1t2w7c+BpJnVHIFiZiSJbbl1gPoGxz6Ak7Z8Zm8g69KEI1TMhGSL7iQH9H0zUwJ6+cz+QMqg4ghGFpI6c3nPwWvjKhTAaa//bR0oA+HIliykWHcaAC2alFdg5ZavHQzkoOaIl0zy4Ne6FlDflKjAxGv/GMhBxbGITPKPr51wUN+ElMDmmccCq7Lm2BQDqTObHXyv6bAALvz6fOCg4phFJuXrrUPhmwwJXH9vFWg1x7AYiXtbB8+mQgLt9sDahGNaTMjtLeDZRAoFLr4zsCo51g1ke7GDSuNQ4Myv1pSSY9+EAnXoNQst8JyPzIfa2AhNON8+B4U2B69Y+aoDgZmNMZP2qhbqG4ICV/w0MNdskJJJmIM2AU+s31aGXLFhItNkvfMce33gtkdDXbGBQpjVwcabLzD5vcCSDdXIbhLix1gPeNFjoazYWGHUFzn0xpUoTv4+aWy0RkJdT8aSB/4zB6vZcMWY4eDHUB8nfjJwwAacSaizcVMYzvh5qMBGDPDn2ZmMFQ/c/mQYsDFnonPwY6SHFR8PLNmgjezgdGz0seEHLGs2ajHmDeiPCcWFezlg485sL4SOg8Lj9qdDyQZu1A5eRh6BtwZWbOQgxcGPOGLl54LVbOhi/FwLP9J6WHtfMDZ4YyvQEabY+AtmNvpMbdEbWYrJv/BQaPiHghh0RPVx1iPMbPyZLZyNJMNZf2fJCDR2cP0RpJg6wIpRCNqU05GjOPMAS0ai8YCiN2L6mHqUJaPRmKfQHymGqcySEWnMU+iPEMXkwywZlUaZhI4Mj41/DiUj04jW+RFBrP1lGDA6MzuBHwkF9YGQGaGZpl5GgeILoWSUGjvoCOjjbSEzUjPfBlt2iltDyWg13gpdZorz56s6XgTzndNl5bFhX6gYsWA255dRoSt+FEpGrRErVJZPHzNhwMjNnIEtG8UtITN6M1voMvE4/ala4kekPR1+WRR6/K9CxQgGpdViOSi2sWQUGwW6DBTPo9VxJMYMHTpfPHe2rkIkQ2a18MPWw/eDMZqNcDpkihdxwIjOVPSGymPTXFXHlGCuc36ICsWdwRjVxhYqw6O4mcbINsLp0Hiun63q2BLMmuewKD4TSka3EU6HxOMyqyS+BHaZ80NR6KpfBmOEG7tVKsOgeHkoGeXGl0OHQPz6A7XEmYit98XSKT4cSka6UaBL5nHG01UdawLNzi/dV4Mx2o1YMuIcq0LEw1rnl6ZX3Bks5oyt6JIorg4Vox682ulSeO4IFnfGHZ5LoLimrkLkQ9T1luJeWuwZZQk8zvt3FaIfnTp/7L4ZyvgzfvOYsdg8X9XxJ5jfXPhj08PWUDIBGrdCj4mXDU/UVQqAtFb4Y6F4dSiZBI1weiyw+k+s0gBo6o5hT7bUJROhSVfo0Xl8IwxSQabCHxVxysFQpwJhPgX+aHp4QzAmQ6NAj6bo/55VOgDFiqNQXFrVTIiCS50ezUwYpITMmaMocOJDoU4Jwk5RHEkPN7JmUhQqekf2aea0kGlHVOCk/azTglA7FIfr4QbWTIzCDD2SO2SQGrLccQQFjv9rqFID+NfWyWIeZ1d1SI6Cs51frI83hjI9GFv0F/N8ME10nosQG+eCpAfhXAu/QLElVEyQYOd0sQ/XliJMPrxYIbtYpQjQRBzgcfIToU4RwlbhgR6mQ8UkCYrTBe9imSaMssDj/nSR4VFg3d5QpQmwXedEcc4zrNOE8JkW2sctHDBRZrYwxftTRgstcA+rVAF2TrBqd8roVjmcejDUqUKYO+BqkZAsRa4GXhAG6SKzBd6ZNuDwRZbpwijALlbpAjS3Zi/rdCFsu4m5tDE3cf6/0kbupsuaCVNs+iWsUgYob6KlDGOeSR0zX0wdsiMgZYA7fpI6fvK3UKcMoc6mjtlHUkf7f6mj4//7s6OkDGHXpo52NnXMaurQnwSkDPAnO1LHji8GSxlGmUkdMzl15JcQKQOUaatThtj0+f9inS6EuZuYSxtzE2v2po22c7tYpQvQHL7IMl0YBXgnB+kiEw4vSBstcHUt6ULkauDUg0FShTB3wKrdoUoVYLfKFbgnZXROeng/B6kis4X2cUvKaGGKc55hnSaEz7TQAuv2skoTYLvOCTzuD2WaMGZ4QPGudCHQBdOs0gQoCzxOfiLUKULYKjyAQnaFKkWAJuIA9PDhukwRJh+GLraFVYoAu8U8Ns6FOj0I51r4BSAfDJYejJ0nFu3jjWmiRX8xj7MrSQ+Cs51frMDxfw1VagD/2jpZDIo76kFqyHIHFEdwQ5DUIMxHUuCk/azTglA7FIdDD5/mIC1kGhRHdCPrtCDUIytw4kOsU4KwUxRHgh5mQk4JmTNQHMWlVZ0SBJceDYr+71mlA1CscEepeAPLdGAU6NF4nHIw1KlAmE+BPxoQ3wiDVJCp8DjqXrGltlRg0hV6dMDqP7FKA6CpO5Y9vJplGjDC6bHwsuGJukoBkNYKfyyg2BrKFGDcCsUx9bJ5vqrjTzC/ufDHBsQ3Qxl/xm/C45id9+8q/tDpsUMP94Yy9owCxRJcU1exB9GlgOeOYHFn3OGJJVRcHaq4A692uhTQ4s5gMWdsRbGkHudYFXOw1vmlAfHVYPFmhPNYsjOerupYE2heOvTw4WCxZhQolrzw6w/UEmcitt4XSwfFy0MZZ8aXQzGEoqt+GcoYM3arVIYBHpdZVceXwC5zHsOp+Eyw+DLCKYbUc/1sJbElmDXPYYHi5lDGlhFOMbSF4k5aXBlbqAwPPDbNVXVMCeY65zHMiheFQUxlKnoYbsX3afFkhFMMuS+eO1tXsQSZ1cIPG3p4XrA6jsSYoRh+xTZaHBkFimVY6PG/YhVDoLRaLAd4nP5ULfEj0p4Oj+WpuCUM4iezhWK59jETcuxkzsCwbAtd8aNQxo0RK1SWDzw27AtVzIDZnMdyVpw/X9XxIpjvnGJ5K24NZbwYb4ViuffxtjCIlcy3wbD8FV8IZZwYOyhGYOH1gZBjJNPUyygAsfaXIcdHZifwGI3Exj+HMjaMaJ3HqFRMPhzKuDDKJBSjs4+pR1nGhDFPoY9RapjKLOPBmKfQx2hVnHmAZSwYDyh6GLWKqQOs4gC0KacYvX2c9XeWMWDs4PoYxYazHuGg+WW2cIbRrJj8Cw81vUNBDIpRrdj4C+Zml6ktehjdirX3sWxyxlagGOUeKz8XrG5qYvxcC4/RTuCtgVUzAykOHqO+IG5/OlgTM2oHLxiDPVy4N+TmldleCMV47GPDD1jWzUqMeQP6GJeKFR8nyyZlZAenGJ8euP3JMGhOmegcPMZp0ccZPw8VmhHAn2dngjFrOPGTgYMmlEmoM4xfD/zno6Gsm44YMxw8xnHRw8nfD7RmYyTU9QRjWoEXPUarmguM+iKHHsa3F0x+L7BsKkZ2kxCPsd4HbsuhrpoIhFkdDOPeE+u3lWFQNQ1kmqx3nmiAPeCKnwbmuklIJmEOimboFStfdSAwN4dM2qtaqEdj1ALP+ch8qMtmYML59jkoFI1SgTO/Wgex8WdCgTr00DQLBS6+k6zK8WYg24sdVNBAPYHrtwfWpYwrMSG3t4AnGioJtPdWgVaPIzES97YOnmiwLIALvz4fmKtxg0zK11uHwqPhKoHNM48FVlaPDzGQOrPZwffQgKnAxGv/GMhBNR6QSf7xtRMO6tGQqcDKLV87GMhBPeokkzz4ta4F1KNBFwrgtNf/tg6UgYwuyUKKdacB0AJNWz2gl8/sD2Q9qEYRspDUmct7Dl7RyNkHcNKWz+wNpJQmo0TMhGSL7iQH9D2aOxXAuhu2/TmQLM3qUSBmRpLYllsHqEfDL1QBnHD2Gx98IpA0s6pePgIzI8m2e+PZ2QGqBWJQtA8AE9Mf2vV4WDgoraqHTWCWufDxXd30hAPQ1wLxKF4JAJum33XPvkNhYT3IZQWRpRIBLGfhwkP7undNb3IAvLJAdFKVALD23Js/cNeep8LhKzMDapEjERHAzMDDt3vyB24+d60D4FWJaKUqsXD15FUvePcXd+75xz+rsKRodc9OefcLrrLVbqHvKRG9BftKLL5m4vybXvLGrV/cvvNvs488GeoFQrSzunP7F+2NL7mpm1jjFve9PguMYQBWUDgg/E4AANDOAJ0BKiABIAE+PRiKQ6IhoRYqtmggA8SxAdg2maU/4Cl9uqI/F7D/FeifXf8b/ZP8X/zvZF2ndX+WF0D/5v8V+aXzM/yf+4/yPuR/OX/n/wn7//QL+r//R/y37q++L+2/uk/w/+29Q/9f/1n/h/3fvE/8/1pf4f1H/7V/zf//2OHor+bd/5/aC/b/94fcx/yv/zzqf/LelXwf+5/lV+6nrb+OfNf3D+4/tB/df/Z/uvjl/1vG/1n5mfyP7Q/iv7b/jP9t/g/3E+6X8f/nv8T+5f+U9Kfil/geoL+L/yL+8/2n9pf73+4HvA/33eH7r/mv+R/nfYF9rfov+Y/vX+S/5392+Nn5n/afld7qfZP/X/bd9gH6sf5n+8fut/gv//76f/Q8YT8p/yf9z/lvgB/nv9j/4H+B/zn7lfTT/S/+D/Mf6/9ufbd+k/4v/xf5X/W/th9hf8t/q3+w/u/+Z/83+V////n+9P///+H4M/uJ/+/dp/bD//qFBfMFvvkfEujq0R//78FJxFvqzhNAtxxSVFFVn+NC8TDEuUw00Jyw7ucv50ond/vMuOG+4mPlYi0a8J/tjkp7P6qO+czuqaXD+OKereEgpGWwd2OxH+6OfqDpMeELG2POWXvplJqpAivA3jQJwoZEsZmfJgufSS/BzQoyzjPRTFqAO7VwPEfv6ju9/iQ2i9qbvkuBgCxc23FZXR8EcS0Q/Ckl+bf6wWsCTbixj5+S21VG4HgydLHH66m1+1ipfFPzVVeaG3qdmpT4utEaHv2IQTGRVj0cbUy6ORFtgAAyfIE2g/00RFtLHX4T+yDwadNL9DZ9peVto7V/dcB41y2Ayze7wSvVa+LDUsb6qxxRRWWUDzQg/lFCdOm7/28JClD1MEkbUuO7nnbbrxLXeYbxPyzUXJm7Jhe8y79rjcEqOccGdXpO0lC+rrqJpgMRcbhh1e7x6OGxW8/JuWjLBELtsfiXw/RzH7QkjXH8g8hSfrYn0qShsvujhXHMOIO8sZGLtv5eC8r2oye5METQYhePlpeaL3mTWPB8aETCP1P5uRrCSaupGBG3bIIJU8TTKBXdZ1dLVkBhbanuy1yw7RWLZaSpBFTF3mO/fAxLA3wzikN9TXAImDjUSFzoc2PokTCi7s+O7dsDR2shKoVHqNTltPzfjb3SH3apq5ZjIyn9/yWe00hux/ZRI+lF+QQ4uV8Lx5T9rzoOqwmm19lwGpkWweeCHZKgJZc6IS+rE4sSQCW1usCdUB5FHwO+ovRf007Tg2rZrIqFjUGjzlA9zO277/fv+DObuH5bppjRSMR7gfWjjY1eyTS3PhC+9nep9Ugf/TZixt8qhOrH0LaP+sQrv/XjG/Ywerm2KPDc29qdE0qQ0EPoXvsXP+iqAxGIx+8SESOyo0etoPI/2RiX30T/RUsZcdeZQ+HdUH/A/+B+QoVclDOuH1n88g7LlF/n75fPt/WMcP6WhSq+Vbt2BpPwJVQw/rocNQqbk4GLH8veLvxubWma1iA/CUAaFsaw3jFGNFadf1RnRl2Eay2EXKJXhrgMnIglOqhz9eI3LJs7HvQHfTGNS9nG3Y3G4+/Pq3sOjyWqHhqA2tWjR3sqylDiimWDcfxKfiggePKzNRY2UgmmK+km7LgG45aZF10Cm6VRz5SUcV+VhGgWQ71LZjmb/8X2dLajbzBdZ5W7IguZe6uk+83yRjTe5tJN/rQIT++02zrVvOrSNQYnpZGO6GCgIDcaF0FcLDm9DOvftR8ilSOKIh41+0e2ym2LFRFUwoKPZFgZ+tgHm9q1iMM71/MKrHmgX9HxY1P4iFts6R23SNatstir9F8Gq2szzBnpp2IplmZRqFh2BCKTuKfrJmabPV/6mPLacmUkk2TlxN+y9nyumDklsdfY/zu5t/sx6ITcX/iLT3VoA7k2GCZfyN1IFErXt3vtJ0K4jcpfnEiY/FakntuvZC0DSnr6JCO4hcjqmz8Vopxssaul5BwHA3nLPST3ekyIdNETwvRBEn0BNI3UBoQwpKXY9LMRpwRVqPx/JuplT/0pfe+nKId7o9ndkpW/IXaCQWxn82sMZMyr6pR3134NZfDL8HvpjQ1+jtoDaTEPwRD19nu4ejCPOruGSD9pGSE3tO8jwY4n7CIjg7YSkRdt0RIknHNMNJIJQAp6kfjGjE6EBfa2t537uop4XgOkm29nUL2bFt4X9JgA2s0J2lq676AA/v6RLijI5xgDRdgu0nLARPYH8b5rAQPG2ylZMBtK32iTK6fggMcqqajoRXT/NH35fu6tBtY2HQQpyksDgJ9G5KkyIM1yvjMQbsV1j998wUwqxUK99qQSXbPj1R90wgumPd3pQkoQ0NGkAqwCpUFYHT9NjcWmHBDWSr26habS7//0MyYn7ZpOcv62HmyRw8i7EWXM2VMH9C822rrNDUaADZ6kUABgbv/oYk5Kj5j4zWtsQiRtR7gsNl6tRtUza1cca21THTb5RTcw4pB5RUgRw7ImPnei2QMN+7Xk2/y+CF/rM6+YjkUCnE01RzIWg/oUM8gHtnX7GIZVH4StNnnbPclVyW5gVy69Ga0j9B+s7FubFJAM/g03w1RjYxzDQSnukObJagxlMW9vLnYYVhFs0MOqL9SfGk0EhKlSqT9VX4uznGcpqk8wOqqZ5yU8p8xr40DFfEHJ5kIQv85yJjb522VZghxFb0epKz7XJbYwnuEElHEIQG4t3Xgy6Dj37hDPW1XQ4sgddKh7N1IwdTNe8CIW+tDxk+uAQhHGzzNu/2K6G643a+rCqDZSj+bc0bWBiex6O1j7bvdEmyj4HIn+HPMD8E2tUSWWEL9AlaJSU1ZtC2QwQSNBpVKD1guHSnfglZiHqGBX/0yzkJ90bV2seSJTjdBf1KnujkxYRKDjvVziAXbPCXT+LgSFgLmIPszSsDKrcEfr/rODmmipU2l3D/EAjotAABRVHfk3uinH/WNICTCn8Sf8h3XrStGwCtX00iKKYx+a8LzcHxH6t/1n51k6F++En6ZlBuQFl6nN/LZgWd/2LKOBTn6eIy3Dapvedz0sPhrA4VAa5dx4Zifx2WO0ELXF/zY+vMWBqGJAD0eJmU84GpL0fDN/LPWaZyJAFf5ElAvpqkKZ4wnPvITfWvdcqWuwkcAjBvZes3eoepiyn0CFiy2T6mU+clJQyGCY2GynRufOUqWC0xMUXMMyWosNv8xEGbfQp/ZWTZr7bcmqOgPRe8989kglI9AIDkQ0ukZn1J1xK046ITTGCRwP4MRTk3L8EnKeLpT+NOgW3Z/cc+H4mlsV3anJ/hqiMbDwJQNtvzc98FCbOPoVIac/ryYN+i/DWttVwUme74Z7kJYydrm9ws9Euye9LMaYg9aBILqeMUv5gu+dlXqAtckQ+6UhKTqY4r2gYoHCpzmneeN9hL0WpkdkQEimA+1xq7/FqlVKdUt3f5Rc8O1K22ql5iLigr5fwNon7txSO+Tpdz105pKqCfV5ANe9mVYcKK2walVeqn3kYx0askb+V98lZuZ77HZgd95bqskHr8xP9Ar5pysZPfXJbWjdwRnvpoYkuYN6L1B0QXLgeMjXup8fzMGTAXmqKbjiRNzUKG1AkDWJnMm1ri2fqdN6cpJ4mJBD0tIsjtJAWTlt7HqYWGLrBqy/CPA8WuKbxuetonsQtSOWXltOc3vLHSCPv14mLQ2mSAuHX3shPG+HGb2VA1bWvt0yrApLt6lyF5C8N0C5fkwawlfCFSsWehVwIbrVPla6/xPVJwBT0rdMvaTMdsl2NrGBvLymU8QQ2a8Dg/k8nrA5gV0MN8wSFmb80f7GOrVXYvOyKazTwb85QuZe3fbSACsFeWqFPjfVg/3zBhI5mL4r3Z9k6Le1E2GfSOE2zmroVrw8KqRMxqALlAFTuSTCE0eTyJPNhQz8fCZTtlnmWjLmdG2Ccb76TPYY9O/orbFUefTo6ZBP3ZjkUIjevUDs5b4Hqa2Zqb658/11j1cFRV9NrUbI6avRwVs0fmb5uckNOZYqh19VUZU2KJKiwcL9PMmPvZW1ZxlhP8gb/8osi5kMzoBcphO25BzmfHAdidW1UrI5Z3f8+rUx/Lb43xs+Y7eoRkxTphREVn7DeGCZLPStkTsd7Zin8g5FwljJiMeHdbHoQk9ikdli3doWbvx1vT3pG4TWs+XtMecoJrxab4A+YwS7Yxzq8xOaHmMdfOoR3NXrPWogqa9qXwq5FY49HOUtXl7clVks6m9ZC3NTmbWeCj1Ouq7lH01ilcFR8B3QAv3KTeouhTVdzBox0TQyZDPBH/+mEG8jv5a+/n9Pzd2w0bk+pkc1F58W3KstXODlMpVLggzoVP65aykRq6vkjgGbPT0o8NP2NqZaS1PaLhGIsH+IWddRIpfHrSBHidqVGyWS3PzHXBqB1dhBVqENqukRsao3NVLNRnAL6UFFO6zbS+O+REba2vs0aWwmKytZq4uEKe6bVtZXXOys3U8glzpTYj/gZr0MHfm+DYT9T7unMswZwbNoMwu8EvQRH4STqFCixNzvfbf6nG9Md6opcfQQLhjMmyJQ4AjxLjwPd+43sjbAcY19mYJ5vIuE9ALr5JDn1vKv+NDGPINxC+oe93XhJ/tdJrQvRs88C8eCEPpFVv7PIOrN9Fj1EXaLcPHhwk+wKpCYf5wfMitLYd1Ny/lUrQGg+GSv7qt9XVAjma5PTOBpHSuq26w7qkLq//rg0r6bw5g6T+OJirsJ/zVa+QOUSP7AyebtWAXk4Uhu9+4bE4ya+Q66MQTF/JBSW9mbp23j/deoz2N2YHnFkIXFj5EdaZECkoyqKDL1tct06wf22SC/RYNl8mc3p75K7/djS6ffmMgObScwKRmCNzJJbHPqejxkCe560u5mvLUoCl3egg+1BAj4CjIJnD46U5AiVZr3n/bA6rc+l2O9rgZ+4vWW0njYgVcUoUXmHNoODCLtICMf+tfY25SNBE3Wc0pKNi5gczXw99bE3bWtbyqwqGJ2Pyfd3vFKRmH8AYApiGC5K84w8CF455vbcw1c/0j0If6ceDdbf05yFQBgoCD9oIjVfCfhBtEMylORsBDtXb0fSX/jjXA0V+1zb5kv8d6Rf1RtrLLCz/0ADtlY169zv9E+dx7beImk3Z10T2G5KfmA5naBQrXuM9NS8ledTdMFh3COz0ms0u91wEnNmTO3vUbVxMM+YcMUSnUP46Uu8qdIFXt/KWSLT4py8lOznSKKdzd07v6B3LqY4/Ee35jC/eD1EsVKZfPAeABKbxplhL8rIb/r0UIh+QByJqCvG3aOSaPMZA/dvkKe+02FaRdbtUw7Dzy9vihqtNRyL2AfWaYB0Q64GeiI1ssCdSCFt7Se5UElxBBPGdH0yYNthgbPidoaVXcKihM2yPfuLiE0gtmV9+/JdtlRC/f9Rl/FXC8LyU1QrcyIeJrrSBWa+HdCJ0jmByeQ7eU1qziFy/XNgNJaYCAiJ8c0ltaqcYQVw+Fka4vwiOgBLsXFKR7Zum6ov8T1QB5gSXmnZCAkLA8LzUYBWMKPDz98l1PAMXU/DK60EjDfIzH6kKHzRHWOkgKP/EMfmYboMlhy549OGO13f3ki21NSIrLEhExzzqaVn8yw4plH3wZqJpVx3k+CgDrtJskCzSuR0mgOQSNQrIbNhVdjdbpnTgfTfpQNJM+bkAC7gaKlQupmMS/LwFQ6SNkt8St9vh3YVvur1GV+q6tJa7QIq/RJEKHQBn3+n4tLCGi7bRC/0kkY9VLSOWctyoS9vEqLfNUaADI4f4xohFB0dZaENgYEHnTxYu4Y3DTVKL1aGJRUfyTvYJhsPXf+S/901n1tUkf6J8AGVEfpo+HDX/NhfpxNjlK1rbcBRebzdI4tZZnG5MYmGhIbdCZuOpT/u3KGV68zXGNX4ksnWClH6Qygpckknf1Bu8Ja7IC4FSGxetM02jou3JMAceXIQYJFryyidA5supH9fcr0t5zpQUaJu0zBalBYRpDE3RApT2FPQ6IETGZxaWm3Ht2BLUjWY1B9g2eyEveWAR4DSB9LJGpwgCmQhdznz8hzRxQ9gsIEXwLcO+4THBSVzpn8PeL4GZqnxQ1e/M1yKk98k8o4K+gBnx0HGXY43hU6V2o/sOxzKjotN7xelfEtU+BayWS0DPM5Bd9nTcUa72VFJzGvYgqLUWzwaFfPRwDImN+8dzvlj1V7ZEwBDhN9dOcndiMG/Nn4Y+4NxDyiJcd7XKHxxbFvJrvbcRvXtDtNCgEOQcoNeDht1AaDVasK8+VNznJ/RjXG6N4TmLxYPjr2fiPF5zp6V/Sxo4kq2JROtpul8TZDRxRoDNE7gR9UoGAnt8Gjqe92gStez3nzxp450i2C0xanAOBiqexgT19TGETz3ezNWrAPosQLTl8LXEuuf+t06V4G4bgrtdtcP+c79M96z/wz18wK9RusRvyO5oqwUo+GXqQP+6XZ4AnEYAsjTalGBPUU3UqUzHaNRXCmXWMs4vS0NKmYPgQxygb6p6MwP1Lvhe4jCPO9PYM7oVQpDjaKW99xU/xwDJFPxods7+q3sJCzjCDccBepfW+LL3KbzmpHo2yAFOmzCSFE6y2Di4mAApviQ7uOH8smea/b0e0ad6klFV3E7yghSa+52hHCjV0S6mUo+Zsi3+zBltTjIyozEc/EsFnS1JdVR/z4eW9wLoYGyew8/paOPI9tadR0NIx4Zoomi2eYzlN2veKF8EH0xLVFGIf+S9XzkKlMWfOXAwx+D4ZQfDka1NAzUkXyv/1M9Uac0W5PMpqcm+TTwu0kpVjryd6Wjbudr2bY3WFKvDOmy+82Bp2gyH7Kfox9RL3q7Q/TXDA68AWqHeFFMLALY+Z/WOKZaHAGUyIl1IwnQO4qdmWZhFVe2evPYhjLy/vgl2xdnZGsw3C1x+UEK1rREPOODXjsEcsOqcOcYvh9Nc+mfm4t4zQde5Qr6e6jketSV1tpQF3wv1m3zqgq5zMvOJZfYk7IpRIVknzifos4JaHgUKlNr53TfrU0auePbNGSefz3wjin5ceBGYKYZnT2OgxNlGX5X2UzLH8yVi0DLNcZqp/VpKs0spIKPl5sahUnaXDCrF+PrXAFjn6THlV2qzuZKNIM2wxc7oG9Q+QVjNgyhbymojdZi5nXsI3DfMqdbf9+1wHAmXxNIHFj5BMkcnq/2KLj2FsTZN3t5tshaI5byQHhE8eBGrmcbd7Bu9v2+tJAf6w5L7s6qAm9Ai/UxiRlC3Mb7wssSBYLLeazRDob7vFXhFuNk2kgnPlZvR3/HtqbAXChqO7k/BfAKtJ4d18Shfyel+0z8MJczXaVWRlwdw1TUfl9Lghi/uZmdsfgyPAKI10V5yizMVqfzT17vLFd1r2f5xbMZ752lBPsqiNj/vU0JpdDhWXJQLQmcN6gQ0A+tsptkuaAP3FtK09jiW16JLIqscs7dSH3pf6MYNrjFvZy0etKJwtOLqGsv397ErusBHKjLERNx7udmuD6PKhoxm8cAWoMp4mfdiDXUM4Awx7UWx7UNt4XKZorXpICWPfst0KjAq1hPYasN7rJmxjA/dfsa9JlxcwU0CF5oBFRQXag26joyQRwpELmy1d2s0yZetxmQu7td3Kt1J5rbFvbcFvtCcAHaRazAZqi5lcenK6IIOq0HMkOOROtxoOLthqCaj0KVpkokYU2gOAjObG3kKVgT00aU6ZETayBmCXcX7qhJuKgjeQbEk2VFnyp5aL8DziDqQahjZ7mnm4E3Nmp4055MhZhyZdQrnThYdEBz01BrAZFuILjdgIR548jq2Ox/s00pXJM1x7z9MvU/0OU2u6YwCTUcP9qhbYSUXEC+CEUZI5p3RjKcwjsbgod70LJkWNa/mu1wpzDzx6cQYdT1fM2KWGBF0XspQ7GPyJjcrju/zHoiuFYQP2KbL3dn3sTWN+xnY+v3czPnuWGS6BoAch62xGZkxL6zMdYy6JooMQG1erv//FuTr1/0EB8bAED3L+2Q4P/VZwbSwGATbYO4F1DlKP8br5Pj5+3wANEerIM1kCQdS8KTX0IQ2voXCfLK4GeJ4MTawqM9AIO+fkpNblfSeNkWYx/dMPgbxTpg4vWcPweG6bm6GkMn/yvlXQKbZ9Ao27rXkRO3TjpYlo4Wt7mnMoYXSg2cQciW+B/wgIUWxxJUDyzm8+8oAXpSZSAP9BseGduwh5qv9VWnQWDuN1b4p7ndJHznMO6igdW++tOntpL3ObeSKDro6NiMvZ2yyWZ9+gk+4lvLQWUtpl3sBnhElhlNv/dOHMcy9g49q971o+y948HuaV9d8WepggO1xg7dtw+5OEM3tiL2qYwklSCe0NXkivPlZecL41F9hilO9hYYRg/1jZcj0n9n/H6EqZ352HPb8Knpg2FcO5gsiUGuHhsgIXuUjgvh3r75BOmE3IWuqP8/ADK/P8zZF+ek9Dy8cNA1Hts3QqQSEWkLOWpWjGA2IcIDa5AQe6DzGHlWYiQksSaBTwY3PfJzH6Szef/2eOQwUia8ogA8V+KL53I7Fl7J1Vp69rDfz/SNLyZDtDGL9nRa6uO164SsQEfxHt30dd1ZS/LOqv+p4dl0X1uSkMEDvFs7QSAsNviv7C9giix1qJqn2/hC5tB3PW9tqe6n4w8qG+Xf1csqX3aYNXju68xqsosG3Urh9VHLfVnFRL78tO+5HGgykd9Js8AjrcwHqvIcaG0/1Wc786LXOtDAoK7HUm5CCKOtdmtoq9bzdPZ+Q86RyjMV59z7tcLC4VZvp7AL2aJ7MlXHlHoeD4rSPL+I1S/wuz+giOCQvaFDpOW1XXIpowkBPbOZHGg4GuUwjfNN4uEUvE9vPISu/U/RI/QjkxDJ3KVwih19cg9QaJsTQeFis9YSCa0ejcrCQxX5ELbEPmc9teWvwW38P0B1rG5Bsd7enkNYRu0ZaV0eXZpOxXkPfSwBlRg7lvxh7/8qakm8RcZKwlvwyScTKWgTad5qXtPWx0l3a5DeL8idck2viRdFmf7shPi6eyqyrC3zsMGFyd0KG1GXxLSxIbUwdmpOucGKgWV4DUZPsJrigP1dcvg/Sp4PAALlOUqAvTGESNjhttvmNgHMssyHQCs2AvHdVs97CE8FOSMBgtoNh38TwN2SQC+ykhClWeNrNkFiOaM4AgEuFwhQlAadkzoxIOxAB4ARvV5cobn+Pz2RhqhUuFLYO81pd8SyAHjZ1QCzsPT06ACbydeW2Y+TjkTfOhcIOYgyEaHsuVooaC7f83ISxYRg7D2NCQ/lCxy31MVrgzGFB2JcaCXI6jBTVx264FFOcbR2FDr4iCMWzrYR5DK154KOK22Tcs1MBvI2fVBTB2UMWSj+mPLXu+7r+2lCTbGnaLfIWOgMj39nk6EaW9Qd7xb+youk65eV9aMzV42zHdZXDehuSyM1B4bPFFSSeAfit6c+0J9L1MKumsoVmTa+Oj3TKZGagPv+PxpWiYCGPs0fzfgTzdoi3H0+HeQSqkx67TSc4gE+5vxJruU6dwCboAPj3vWmd6cwpWLsdJUP5cUrmK/6AjUQ8HFEPJWclqobjd9TSHDOfxK6V7QixHh/SvlY6JfnEQVXUNG5ZyY5PZPM+gXBg0GsjyLJYzLrtZB2klvPO5GcYJzYI6mSsG3lD2k8Lr2JvO4Y9A76mMsWWgVeHkdS3nsy1HRC0ZFm/gPMmDgPd/8CLv7xls2o8GOlAuW/NXdYqtSuJY7nF1kgiDvnfbFDP8b79m+i/zXwMDExVN3Dxj+ss1gNGAtPTe+Uj3PqU6uqxuL5o78rxKXoraMLcbKy+F13KUeXfohXALlcOfRcggvN8HvlAUo76t5EUNn2z0jSPviHh+JaT0mfXk6PMOJPIOBLCqoD4JDjnhpv6Ny+tEikXWEueTXrNWRLdFm1gpo8tGtEy8ptAvzZZrgDsXIuDmgg+XWUQePm3f7XR+sbdaEEWcjT7RNo4/+1mB8t8HUVE2tSFE+EcNdYC8IFk9MSVX5y4STIaR6tcXs9jLnZsvRH5Yjp5wiooLV7uKs+YunCbFYNm4jeFwgu5DT9BfAm2WBbn0xRWErUscIqPqnjgdB20JEckaK6Wrj67wil+nKOz7MEbArD3LdvOugmD39v3vWYbu1oXHmXdjd/vAjlSuUZCTaV/M8YDGias+XCtpRPb36zpwsCK1GTmxORzkiyaMMZj4bSj6BuERmecYLt83yp8uCeJ/4nOenu2Og8jEjp3d7nRpDmux/xUMNURmcY264AI0TBQH6AgJnLsvL4fnwRUtNI4ZZy1hFcI+ZUpikuBoTVupKQQKS+EumwKH4ziFzjNQg6wAfNoiWBfqrqL8jy8LxQY0iCtDU8fOgw2qwfmOGteLtkKCkJnKLhzVjcrObB93lb3HeBbf+tsvO8C8y4QgNeTHdcyxe3EdRThSdxoE2LYFK95SSK/2NieOlfIvH52KpRdBE+ZWlOtWlOebkVdofYsxN7QiW6pSZQ9aYiAEvNjQxxX7sJXfqGErfEeQdcPlGFsI6fw5U/lmDzx+bh2qoSamoeMkW2PW3lJemfnsyALDj4zPpKlPN+pOX4yPCPOJ/ZBnMey0SIATcKL9jOuAt2/AaerGwpnvtCpnoGfgQ0U9FV0oTsrO28BMuELsUWztG653qWHBKCv2C3Q/fzH+IJ+yWVASBzGN59w715ZI6b3qdSK/oiDAQewQDFW7wWjq0NUWahj6ci2EVo4c8E+d8Ip3l7gnr4pd8se8TeyvfFmfChzguMDySaFL0jgqLpkwbST7LbWH1UB4+y4AlV7g0wtXfoZNaRPu3WoyNOROZGvgMIDgkkEoaz/yj/ImR0SM8c48eGuEc+Adh+aRcHSujIJiuY7a+GXOxHKyo8zaQfT9Sc4hhGyeUCjjGExNKQRsj3kE//zjkeGvqJP5CqCtmoqwD5u5KnnDyXBAmImKeZh+3bWedXw16dWBh5wcGmWCKCrYD5De2vsgnMMiPqIYZTBiXh+koaIIi3l1Mze3OuU4sFRmbqRH1witi9D4Hb7LRsNMAJVpyQRCZQYN+eB+sMP8OcTFJtDruiZ6HJR/fNJaGBlC11Gv0IQgyrD69xe5laLoG//88nwaQDTxMqbGBGk+XauFW5yHanytgxPEADzm+ulGghsl5IKBKS4DyNU13XaRSfqmWpGqWb5388b2npa8dhQRIcwjgUzu9kJgmHr4F/R6ZRusLFTtwSfTsTeJEUj51N5tiNTy+h8r9wR3YglTnTdmZH5BltXuv04jVwjuUpq3vDadI5wndzewMGpG+H8j4DHoQEVpv9lWWBI4qzjckK3RjbEee7Q5LRKO5+O6KiqMhPJr4QcDIibGKg6EJWkiRBKTGYHTi/gaZC8Igrcaof+TtJ4DC202r39HN8Fi3MSZoMSpdh9kYvGeWHSPxZWaSe4sk5xw6OmJTLR1PdQ8J7zeYkZecoKybRubeLfVmkgigMDUT/ef2j8DHoD6gFssAgtjrSH6hbH/hsdsvbIHLv3+wSn/wkWBGHVZpJQ8enFbYItufiQc6jhJVv9XHv6iCb95MHgPjoXhf3aR3DunzsKgEovss6deMGzmZFhb+u4xa1FOvcvJUOxacxF8+AlOqHMeI6JkkPDXkBsTvn7o3iQgOBsAFbydBD8509BNc4IK7OqGxmwpWMOuciCwLd5JY1vrun2qBd/kc1uCyKGFi0oC2f1L2HHkm72Biup1RcixQGPaaLm72Dy1Z9Ofo2zjjrDxFzDVmMca49TSpsQ3UJo8pmC/eKehBL+n/w5MOj17/l5u1NJxpOL5v+6vskf2jrzHy/MvY3Q80BhAtZsj2LTD1vwEdt1HosNdfaLKWZwNmZAr9KexqOYSwN7uJNEu+rKNyyPM0GySAfbSFSkXnUYwX/x2FLn66Lb/ekrgNA6p8yrWT+6MTUkOCytRSzt/9Y69eGRNKxQHIQKpYT9gvkHRzHdq7l9lhZSFtvFWto6jxkOZ7I0hAYJCT4RHX0UJ5CdV7pDMrHklTeO3b5YhGff/UqymGvR2iKxviElEPKmEyZ3NXRZ57+zrtkNOsHdui7Yr85EzwHyiZ/qo1Gu+qwP2ggPz/FwsCn27wYQlREeaAgEsRTSrEwjKGxYDlk5CmId5SbQ+j2M+SmK6FF1Ra8beyZSK/kXKvHaBmFXlVk8IYQQDcYFsubCY0WwFh1P6P7h5Ncv9sMBeRYWDcEGQSI6FefKNHk/sqPyCgMZxt4eBXcGfY1cXo+4ViOxhS1QIUEjfyrEAAZbbCpVa2EMtIebiy4uXgWB9PEhbnyUIkVCvC45dhiwCiHA/+RHs2s395v1v1/TNefvmVckznyiqR4PJZfUpjjVl8xUM382ov/+0JDGJAjwpk6VxMJ9HNa2s7RJHdMeiC0TfTHHYIrJxsEkIgcWSCagQ7OxHrBAf1I9tgwdAnufE1AcJGNhu7Sunu26/O2EuP8aEg7rL5YvWi9z6KTbH4TadvZ6niy01EjsqpNFMGk65FukhxOChPo1HNsfaOB400w70Sh26+WO0QKcLQq6VC1Zn3kyUluPyrhIO6D2+EgwRHr8aeLepdDGlSXxOTbfCnOr3Tf+EKyNAcfMZrxMxYQkHFAA47c4AKte3iYSMiX0NT+jVS1hL9wRk632ngNaaaPUqHQ/rWOHpyyDBMwqLqH6cpUW4yR4mlVvvP/IkWlLl/f41p6WprxIwbKu0rxutqZPQmCOsNVzm2Awlb8SlbYjik0x1bDW/3amsDp7cypUt+OlI+j1QoKWtqo+pkHBOEa6CvZpcL79UAJGsg/Q/T2v8fDhB5uZLFaCtaJWvKXrQApGR6AbRt3RU6T21zpR0L4JQCeAIB8EOuBTbiL9bTGR9Vkbeenke27NOq6GkzJgPEz0y8dAmXQnyWyF9p/CpkPr5AgitTomF4k8jKg4I9vF52Trk+S8XCt+rVWR6eTIYinVExNGuyZxU0cHjaK53XINgXFj/M+PVqsufg0pbeFJEKJlhwKn/ChgYR2GnWbtTr2RhU8usIJyFh4mjmBw5B6owoHw6+ORDJHkRoy/6/A3aAELBXVlAB8Go7KnSLElhgfQabJ+KqM5Mhf45XNnmoj90hh5EDxDVB0p1LRwnYF+KemAR2+iGTao2P4eqIKmAPMC6EI32YRMYCSBWlgcOyIswV2QyFebaXg9ahPcnFL8iN/oU/zLFglF1nsS6XRRzP1DI2Y9F5Y8v31L1haEOd/LQorDgz3fRc4iRAHLGBRguwbUyqIaSFkxuGT34ZLV96PSFuo7vTs4KG6EDO8DlcqATk8NFzETI7NYF+MaONtqUSpAdaPWIC8ESaZhUNCA5mNJpaOma5lO1hoOo/YatX/iRiZ5n+7fhhxHXYl9xfteRLkhLKbibOcRP6I0ZHLIqT7BEEkpY4OD+UEnLvy0yD8Om0ql9GaJWueU5VaxR3jwvEGTH+mBOtWPe9Tyv++1Z75RKPb8vJkcvt+/mX0LTYveUJFnIXDlR4qgV19cLvXYRQX0FMkOg/7WE3ZznY6nezy95GLwG/Axk6nAbFDUpmEUeISL3EFrELV8Etbe7cZfERcRnZ/wpLw9QCbReh0AtJpybmC/yVIHXiU1LASpb19GbSfFElmj/8bkHoAGkdrr0AdWIUwsbVKrNnaeoTr83WjQW2uNp44+fxzjMVKso7LAzHPrdsO9ot/aZ/bRwY+MfRJB0K3HK+8JWYiD/PIFRqT46Xbz8KTE8/thDfvv+Q09BMxvZytQ5WFUBAL3ETaz1R2wagVe4FH4suRxodw605DT4d4RPMisaCNAXpcXR7Qo89r/ri4HalgZD6VbUVqNnOwxv16rvntYi5LyFVP3upJ9d4zR1nJOvqcjvRL0AW3T1pauGcIr1LeKofi16aqCBLZcn8cVsAqRjpWk0+FlplbVUBHUNPGxbMDaCYsck6qVXT6DHQB+Xoe54mS4MRc85n/p3fEcL8UTdS66sJNWFs5j4T2WmmisyXC5/UM8VrQ0k48SaE6pBbA4c5fluv1sxp5yQ7KN7sH3UB+xxd3ORlSgYIgOEFtoR9CWr9Hx6uHFJtupxMgbG1JEYVmSdukfP5HJggqI1LYE2IoHvQF6ykSueB2dkKLDuwl9Pn78ehDRO2Dvp9WaknYlGgA5yRRkkQe+9iUpbKuN5K28dZ3yUh1UykGvrgA7EXEYWnaFFS2JHVSQhIa/VcJ/b/GRbueVUxQhSjeJ/kKDiFX6crOTGPbsQuiv0smTaNJjK9z+C6C/xs/ezkNnCf8jK7Zw2gGLLFc895EbH8b1xZU6sPqab4fxxCu4COYv47X3hlynkt3JIRmfcwmAlmcCjSBPZrG2VNikWOEig+SUKVeGdAMgMtFFwSYKq8RhxrlhDOxgota9538ZQoAdMqh/jFIVx8upbLoP0z13TNxFZqrW0TcOQnSw/NuAkKjfzXf+JXdZfFkstJ90uQJyHNfr133Ccj9stTiWQYVYF4821+jFJn/CQ70YHFAVqVQ4y/aoGdHBAgjWJNl8tAoK61xJpmWmNirjMWSLbsUTW6EuKcG1blSgs5WahTLUBSTvEg5AHpQzyYn9SpSCgxoyyDZuP1o5JhATJpUFwkhgU5iitXp2LK6J+6HpspFvwMmRf5w6hCmWTlgJr8Y1lQyIQ4jV9x/fdFdHyWrqsArfwFS9bnsuqZ5bX3gOzJpET/6ahO4Mb9qZQLgfJ5b2NK4CWMQgtcx/mroK1bNEw68z9mFflHoS0hDkBwxtwkkxpr2iUTqR0VkZMPKA9ixB8DjL+IM7sdQlfOIVSOfCwBWpfJeYcQ4SooQ3C6U2CkL6pJvtK+Y10iggLTGZo67UGpgomybunxZmBzCMCi5fcWRpq21yFeKOhv+Gx1Ydd602UvDLmYbMOyJ87/dIx8aPEOoX0gOE58Ad7mx6UbPu3jOH5lNHr0EKs0YeOpf+31xySn1/DqULguChGbPGxFmcPp7pIYvsbL9+gQw7a4ks0ll5GHMVVB63rzE2DS5+nb1xTStXGVkoQlTaAQEJdDFIFQ9FZSQj9NjnWnRvs19KKKwXvNmG85Gffnqw5UMabOYTydxc0mM5DhFikajK6lMJeI/vvc9A8NDluUi8Tf94gWR7qKN9Z7t50e4R3LD1T5+0feKRLUTOQoR9mSYSbYyiX8xV5/7rog5K3Oa4Z3WveWMYZAgLMtTmTGM0dc7lxolOZL9GfZZ5uupnk7i693S5c4Z3pd9lvJYPp3GgJdmnv/SbZX+J3MKd7G2XUB6WFo6vBF/75AxhKJjK2xT6x1BbRYoDJe9JF6yKc6+SSZ1WC0def6yfIBn2/YboQ/nUt5pO02TqnNUW5av1fTOA2EeFYuL6dWjOcQ/FkG5VpGjbk5K6Pa/W4Y9XEowLARL4vHwrO7lu9mEVKZsX90i6FZEMiTS0yAOy+qEhQFiUU0DQuILW7CgKGEBkC+QGNdqTMQTqi37bVaQeyb75HkKZybBZ88XwEQmeuS1Nc3T8ONaHzNMaNyazVVdI14/oErLdWXElyb/B57To4bi7MqMLHhFXezQ3Xfey1j3wn/7SPahjMFRxR+u46nJ0suAO3QvQv6gz3KzCEjEgIWa/9LQFKtB6xlwGPdoMpMHT9QrsPlVQ1DvHNPAFvsLVq2fLg+/wnLzoOZZS3TMcuFMrMh3Z22ZY0M6EGxnsNXLDIedpFlI9Z+oLB9Uudgy4CM7T/V2emY6DeGo9YzsAfckdcRRbCvfdobkpjDHwu8bQrQnfKkmomrW3uUwG9ILaZ/3Nu2rS3itEA7MzoDwetpY2hzx9zy1zPVkHTJMwP0PdveNxUIiaxNLGucMX14Dz9cUfNKJ1k+JPYNwmxIpytnFuIzgdHoNTaDETja5ftGeS3sxLqdBcEDjH1LsqtCtncIw4h0oDax27P85eDsKeSBIEF+5R/h7VlFINABd8Fpq24ufw1GggZFT72ny7Xvhn6NzWWoynhD8rkGVKJ9CgIb/HZ9vG0bDohZusCDvoYRPS+/NhCR+g6tQB5EWo7cqRfqZAFCIHsBXbbKE0E5+1pscVgrLh0TMVDLOQkEuAmhIUHkAr5y3XUhnphwBjN7YuhPYy8xmMqnNVU2GjbbvR+ckcYKZX90PGOSCaPkYPrs5dwT0dXrgVvqtx3eNtk0kVd5N8s2lnnHdmJIOXL/p8Mygs5u61bJUXCxEFBeaBpeGChlBZy2EWWhKD2T4sYj8Q80yAfYUcC8yZCfjz2QJhHXntJBh/J5xy4usi+mSZU9JFhPjU0xM8GjpA/yhdZ+ubYahx0JRpfr3hMrPVLFpiLzuyCnVPOyfStVCptzt/eSzZa2qCKxx8YrY+dYOXaUnG392C28s86TvYhbUcWxyUJQHkL1PKkzkGeZJ8ICfZciKmaQueIJbRWMXb2cHRb/hAQerSdwH0u4rhD37P3YjW3/FtbmJN5PZw71CT+Ml/iY7uydrBLhqIX5Ys9E/X1o7GGo/QAnPux4ZyNsb6EEX/KIgf9yMgzGC85Gl00gucP5E2KLFrmbOc0Tgz+f8RRRthUiHiSPT1Bu9SNImtG554qqhigd+gIZQ2EU8DKLwp5UwLyGNFo0t/IK/gp/ZDx74ZtN0X+cJc/y4LbUi/v7MaZ33UAh4fdWrLyPW403HHa4c0dT/mf2P4O3Wot3dFMoWABaLhIRCJppLrRR9iGuox5pUx+YPFfpDg7sUVSQURqdWlBbdQAT7ZasW9WMI4MULq5OBvUFKZ1rLkfo8XZy9CV0jgoAE9HNEF6oBbBBrRe7cvi3Bhj/GijT8IxtAMqBPE6xS+MfkeGVgp+2Oy9OlFd1CKZcYqUP7oWcVT/U5tPEDPw5LtwtBH4iHL73GRdTZAnyMnDx6wxTUaPXViv8dvk2MRbBn80rMYGGIgC5yAAsIqBN1s2b712aaDSPLDeSr90nitUk9Ed2KSdEVqsHkGnr3s4faeii9K2LTP6V1KLfTEEjJhtNmhwSlITJMPh6GE6iMWRKFmt3h9robpvhGXi6wpP4TfxrFKMeRCpoV7cc8SG4Rocf4KiV9OkXdT2hexatokPQ4Tjs+N/svLv7LZMFMkY46QkfZrzYWOsIGwGIM7mOdEn6op0hHfdcHu4Nd1SJtyOM7DPbxzZC7s7PEfFzIJ91UXh2R1x4cjdPpNGQU0UhneiWuPuWQGvRveK1U/YVQeiBwRcCY8HCTtHWkH0QLwAEpEVNkM66uK2iRt8cs0y151HaRU1Yh9Bv6P3TWUWEOAnO6B5B3jO9P9at5Vsmjbc13rasaYY/H/xnsKMr4T2Gjj8r4p24xZA4nodSzFBcIXHKMaY6PxPspYzsw6zuz3FvgkEAkdFQCDSNHLnebCn+klQLeGGCVa2G2V/VJVeqMo6+5dCkYmkqmfeVXN3MHMO/m2DIEx/5x/5NTjulhIXT9sAAp+zg+KIUlOuGbUAbbDCwtLDW19NpznnWaYeeJejZDRAVxK2W9ogcO2+JggsLmrKeJz7fnxlA3XMf35iYmn9yaWt6KrLsM29QgI+w8ICcr8nR/zpbNRWYv9LsiTXBVr0+S9KP8WJH2nmhOgQBthhsOP/Ov1rfGJux0NBq8kfREolMyiSCYjRsjbjZNMLwQ/NrRSnnWC32WUKBvEgYmdhElQ0sIicyM7b9V8RHKLTsvBaqjcr5zK8WqSvahypfEd8m2vsVVuza0r+mj7dI1qeV+nG+B4KHMnfXk+9GT5pYInsHqrFcaUjm8c/mZ5hNaR3yX3IgPa8cZrpFg9zG8q2ecAhjU4fUUVhtsUsXuNWQ1Uq9Y1fdvZgLeGIF7m7gf48LIYaiXu0b2sMpdgQkahe8DgLsH0FJZTo8P6yVUzW/kkR0FFqQhOrDKOdJdhZkOzUPF1SlGsS++7xH5p/zWLoiZpVBCSovPGPPqj9fDMyLX0QiczRmU21xXgnsrYyok39LznIAEcK5ZRaxcslqs55nyMfmmaObWscAWwzaMrDkXh8HpZnwYqCK6WJyHeo550Ef2EA3AksxkB1LxIwbYntAm0dlZhRC+nX+JGcyjLUYVWZP/jzQn7AQXa69+GfvInpKIrAJfb7Hd0zPBirC3QwJb0yrPq1XmFXozAnz6LfRfUc48XTjea4tRa5MtUYqV7q6tkPhe5Ze+z7j39GCN7t9BYIG3imTFM4eYH2YKp4YArUBMFX6J7fhcRCKozI7rO7unTq4BJgWEuSCOLvp/uiJVlj2LScjNJ8e4fXjmUEqQ6CGfGGeo1n/zEsJ1r1/jhpioKYuP1coQ3EUOwsR+zAPtkVlAqOv6iQMPwjemhQO+gHDGVE2B3sEvG9NLYVbaWQ7UqXQGivLVCOFoP5cNfMjEgxweMJbBaSFw7eoUZxVq/PpWSyue97kJDnmfxY3vbcugozhhgYdf/hTa1i+l0eXbTwxBXYbArv/HAD8bvTgj9MnwFxrO46vV5F3Wdlc7WDUGIio3b0BQbZHd7UCLzX/cuRBWiGqmgl7PH+ET0rhBEAp0JJNqS+xK1vpStR8ta3CcCVIq6Yoc2d3ApM394Krue8DWn1jpsFF4cvbZHqKJt/Rzb3E7P9XHTgqCvJli+ZyvoTquLDErMMSvTTaJZWXtBZ8BEKJFytDokTtbSKk+ZSmpqpY1rFnewdNYBrlrqymI6Nb1nNx6f4dE2YXS1uq1XBPnprnGAj58gT1UOej4oxdb6QOgh6kqXfPKGJjow8pWgqVqBdrrxQ8ZgmVbbqvMfXNQUpS9d7j+W2ycCsPdNeQWBX941w1tfEnt+t3Vtp2lcdc6gGFn9UhZrXRw8J3B6vZUzdWP7DA55Z6WhtNK9tWhsCDBAU3JPfJzOYH1ty6n1apODKggrW/XN2d9VSMd5a3HPtTEDzq+d0lEyXTollT1Ce2Bwvk83fs3bfyXP9eFeYcVwfzm3aZUuT8WaicuKKA16O2sFkV4mFI9UTEuISDIzsqgOsE7C3WDNzkRq6LcHdoIqlcvB6OHekDkv+5+yb6ff7DxhseQnwD1jIrBBy07IlkqAWVW36i4sMGCCW5LOpViSjzY/etNaaaHwbPOBrHXyOHEy1w8AXy8cA+zR5ghS7vX3CjUQqVN0wKnftfr80/T1YWhxG9ubY9Bydg8rW3kE/+UF93q/WY0EPQ5+N9FUaOH2hTgM+48PH/wJ8ygs2VSM1O+DnmORvIMnRFR5jAG+RigqpzxIJoc1OyTsUYLa6rjMRDCO8d9Omm8AWHr9ORksbdn9Xi1Pi0O1gtoK22RNTR1UQMsR6qvfg3osRygtC0NLp846Fjml13UMVbYylznMWi7p8NciUmEWa9Qw+DmS4ncyZvzMRUik5ntD3LRZWfMwj23LKkUEVL5Di+tm68Dr+8ypcsuPdMFMZkZMk4S+eIxa2qZzJHLlibH7tyWMPIrh0KGT5+RE0/6hLWxAxBon3oFtZEKLu1H3vZ+YRN+6+9ojhH/cPiNheW10+D6ecAPlPGUPk0fLrzL9ONW+Mqtk595WHt2VJzLzd8gFY7TmfrCxbFxFusAg9YYfjLqOtjuVb3FEDIXDzHkuxw0bqYnLaJ5kwvus3vAHeP/2PWC/UflDRpQ0sXncssfCreZdbqzdwnHtFNqw4CsNVafcPX0ij9zcQIMXYURF4ZKxOFajmzvulNAhdFKElvrTUJi3/LAYL761XZD9Hw8sEko5OCNehXhLUYHdJLeEVv6mQKNQT+d6yQqjMZ5u7gCj3Bxo9P6Oc5JGIicsG0v90JCYpC/BP+OMB1SJ+2z6Q+OSlHDvOEArpSLSIOVeyVODa7P9+669P1+JVAdvGatRQzwN7fzvPmSYyWrgPRGfZ9HmWwbYgMVE9y3O6EWeow6OmGl6CaoqN7roN+YYYYEqqO5k/8dV9lYoztO53fui4zp7TIgMvbK6gfxjFxejrwcQtwZB4tjuW2zHQ2mCCvI9eGznUeIHxEDEUdZ1IUwIMhnSWYynVQTizsT/1E/lRIuhhoQZryHGiOjlo+Gzf9nuwk5meZfsBh10AcLTYAHUbAlh4N4O7lenK6/nyLs21AbOKzAddA1iQ3Ba8OXrJ2xMyLLJZQbTVtSE0i7Oy4qrjcJtezjnM/Ot0caXH+e7qzfOx8mm/9ULfc2XN6pDR7xsCyMvNyCsGlrgA9D2waV9zDQmoRnFu7DiB8CUSu06msIQZ6JHhFFv9ttblHUNVhTPhe2G2KEVZGA5q0L1lvur1M2wKZ3iFJFuR/jnmzTCf99Qxs0bVBIlsat23vpSaa8RsYAHihfKMyvhir5zgLq7xfW2VCV6EUy+zC4OSdIPwQ128DNgjtGQLxWMfeiQIZHUNFUKR7DP0wMnoCST7EMjF3mdkR0k2rmMoFFveD24Oy9QgiZfCPJBDVWqiWm/qrvS5ELk+HafARfMMYBjMS67aCv8QylUX7KY4U4aDWNJTWmw0xcTZUCMvq/C3NsWxjEXGr5qsOmtPzxdlFFK7f6c7DYobWzcQldL150qNO7BJ9ZlCBtWm0ktqHTEa5ewmSz5A/fpgsaN+4pNAzY1ZgZanLLbmqnZ5pAB0GbftJr8wGBfwOOtGX96GZG9tXPrmGjo8PuudgRKaX3nGsqsfl/L5nXaxiygMUG3WibvgCq8YMPsqWWiUXSuBiP1H01hiRrCvdtm7zPL31CwnAwdgvnO+1IZQTvpnIlYwM8tTNZp1HhynTvPupVfxZrkpjFTUFtxS7DIc1ExHvSGGwvhmWuYBmtR0BFZC3mulWNWd6vhq/mqygjAhxDDhwSjAaEcE62HBsEdmu22oI+Jt6kaSemcaXUWtcJDjWeuwCgVSmVcM1Y+TpsrbbdilY4DhLzimgtw4Dt8dj7cFgE/tmuZXNRONWI+UN+xnXruCr2Eo0NDYYj4ywni7evPgVOHuB7TgXYFakysD+5sOtlWbfssoPiv8iz59VNiFGMplAOjKfEXmTbEurRXGy+QvlyCvNPyllPpeU2QBW1s7Y8ISQl0ef7c0f7beejz/AC3LHd3ias0E+kBoU5y2XsYFRZ+io1yJgC7QrWwsXm0zHKUaPwrFxYJK9pHsYM501/0f6Sh+HJHTIb02SfJsV6fjlXf4MJ5hBavYGVDB28OfgME4qFjbeUL+0LK8JuSYcKsZgEafTAXFs8dS7cjRzi9fPdWe0mYfD/S3U32wFxytJnHflRkXfvRw0LRdZzWih7An7D+53Y8NCZY98KZkajipZzZowZHIBzZGsUn/Ae7gaNFlNst+o74Gml6RzTZ8wFXFyVVjoGWSm3WIFb+L2oIuttgBA4jvNuWksfW/vSfiX3tjTBeYtbisuYI+URK+npamFZuiaqHMMd0ct2eoXxELjENPNVxHAeIE9S5W8VkMLZKlme6h1qnzf8EedNvjXC1+upmFo2m6Kp7+cacGFlF8zwM/dmU1eGmT1zB1Vuwm3fXgWzGbYuD4Rfu2DqsF9l0HlyBszbZ+RCqx2jnKmV5U9EyNGMVDHRnp/rDQI/so4KLmVW3aSY529DAa5/j3SEZ6C2OdiaozsMjrCWhoi9KVlb7K/lFDUNI+8cTmDi/z6r6ipdbhUmpTdZ7R6qCI2Zrm3s+QX3GtMPVFvT9p8hMi+3ca9JzU6FrqUMR6fyLyFIDSCFb8KP7QjcoKi8v7LfUVyIT1X3H8F438U/1zXoROP6AX+79Dn54LalpUra4Lp+Zs1AzKrsuHJzdP4LB6/3Jzkn7p3WIuRioFdEvg+v9++HsRmAELtX6kP/b9ajEh5iQ3QzqSYl5VJ7VMW1qJV/zkoDZXm3QUuxFogzgKH/+JviM6D6S2O3+FWrp2A3Qp6rPV2aou1DqcG1eSYJCXfsZxnLzG71hKvgDRX+2JpAkgU+SCS3+KYo5+bHouqJUJivru3I1xzfojgpbbkL7jzhNVIXqVww/lGux81S8wOcYCHzbqgtzt7Gdwcf49D8b4JCdaP+B9u8Q/VnSHdkCzbAJrQ5hRsw/S8zpo5GEbz0noM+YYcsflNvJbROSquUXdFgYFYAcn5fgYEa7oYre24LVIzbIi4MIkxcu7l7iI3GTCb5N/+7l+eB019xqNsBlQTsBKyFvv4qhQaEliLNVEHPQq6XHV1ZdMJ2aSrDtz0JZhqkjyu6BuJB0/lwCFGT4uXsYVKNHROfxzRTXkPL48uPA0OoLkpiYLENkCd7kmrsEZ7hgRr/5DNL+AHq07n9Pfp5gqPGvspuNxEBL9yM/biEYdzhaltPpN+cXLrFi5OnVLDOto/3wzelqt5t+Veqj3lkpeLrpLLiJYAwOR1a/AkhFCNFgm4KWtnaREOiRkkFD4YQIDfd/7JjYKt2039gZSMreHK9XD8+TMyGOKpBi2EGOg4KrmUwLMOkV3HBYkZFU5lXqhlJIHao5sGsM6qhIgvrTr8T8a/XgNh7XFK7f7nhmtbX+MmtA9Qv8Q6rts5mXOf8Iz5O6WjCOJgTt98CjrejwWO2jeipJF0Xi/GFQGvU+ywadL+1Pwees8Kt7zmgxsPqp5QZYC2i6ujM+KVQGm0HHxGo4zxRx+oVihRaPIwwpGTQw/+FEj+IE/1y/1aAjQ1RWeWnhiC5QWWYdei9EVoeNRzPClfLtwHAQ95XR/2/0qbYZmu0BF4IpnOai9+Gwf0FEkgZpEeWwazfDeCoeKMNV9cWa13s4mYtQFrXFOd/PWPYgqTdKSDZZXZdlSTyWqt504Nq685phhAayn7BU7Bm+SiZiVVhMsGgTjRaJkwZAGeMEnE2+rDeTMtqnKk+dhWPZTPpj9RoLto+WJTPMnEMRzJycRCso1H8ZOpW1Vycn+3qEaK5m53jTSVDKQNBS1d35vocZk2LjRaYVJg32Hi+3Zi4TOuRsW3DlqUx5wYBDv7J58Op7/Stt4Ngi72wVa/9AOqwDh5ljzUDANzONZ17uVYK52ld51Spx1Eo6/55vIOvqxGqbE+IK+IKHfmOy34u8AF/HbLmZ8oo2uz4bR0jYuhaOijPYQ0lFMNgDfuuRoNy3pVjpn+gt88Ri8v+OGK2fi8GwNJAIcj7+coPJgvauKKg7jXKBFNRNnDVXY1ny7+fSiV/+rIddjhAEmFiBtRLb3v29exy1wocT4l6Gj0MFl7WJbfFDgXgToWAVbP2CCrvL2cEGGi8B3Zd1wsvU8PJZM0q2LzPwZWdCCOBIIZOAKWwiYLaL6It1GFtZIpY6kHjzHNk5uFP99lIib1mwGFHfBM8/iRzYwIXWcqFkBG6SFEzVJAnrkpVP0GgwCHdEhBY9ylvhseusVd+i6dEro5oHueAC7w29gzL76Sc0gXkzE+RMPt4ZQVltn+9GZS+pV2grAQq7Yb4Ix3MUTYXd6sVbBk5IPG65OPMQ0J9RJ76sd/cK6FXwAAkUfzSZMue0HJvs4pvF7GnP9n/2NqAZIZJv0oNzvtPlrT+BXD5HGJwhCDjxvQ01XBd5dzhQmb/Q8IMhgH35+BRUOnhd1xees5wfFrUE4L31KJt0lSs/aV05fvdL1QkC0F6GDHUesvyYDOX9hfP0xeGHY3FNM83/2r6RCyxdQ9dLNmcnq1iVMGho5Rp5uuWN7KS6n1260Je+fWsz9QvWTNtcbmW6qi424KN5It5K8BJImQQ9VrIfVcpu05muySatNngGcTEG5M9awQoH/Q878BRa6SWpyL5iSjRke3/Wn919esjzUlSqzUV3OlEWgpg4iQlDmT20iOQ7xADpeySmDxq7A+ODt7X1Tq1Z7tCx7EIknY3A+ejPBZ/9kAhV2YYfq8UhnXaZqPkjgf45qBiIsucbw6S7XcKL229LDxoKsJSvO6f7/tAE6fYum3i+rCPUcnKjPfm9e6bThXytrbz0Goz7AzMdGRBSw4zpn14yWEyQ0BDWd1Pwo8EnExO+SV6Knh9uvNRNjuB9x9Z45nM3Qho7Od4aApG51Foxopa07TyWl9QEnY8WPukzDaDFZvZHone5/AJpHjfQ/HUGMRlQzibMHt50K8glUlCQXMv1sDNo3abSVyj8r1g6juODdqQf7TY7tl4EkI5LtGePAkhRE/lXR1x2tSgGFbUdhxI9cul4jTOKlCvz/zs+ew8eH2hHzkge7yPF9jqmRoLLkt+s35iryX7gilIBEd02JKiD9fv/+ioVm2VWL8e2djowaPKMMsZxaTniXVmJPiyvpdypm1vnb97jToj4eboexDvQx3Xx4UfXOlZIZDQjDAUW+le/B3zBwILKSdsNXL7zOD0IaS1Ou8Mpa1K+8bGYC9+bJLWtLUSeYlHyEYRvlAaAafvgQwlaps1+jNN9OU0C2g7tS9t3+cw/8dEQjWYJ4ugD+W68pZDphPKz92ZixkZfSkb++we44a8RUExZQf8kI9XLwCk79FoOCx1PiXBHp6irBlBjnOm6wKNi7PK8+TVNIZ48ysZgf6FbOLbmXQzIa55DOmxiK5i60adOcHYWf1ZNTJwAF/LZwu8pc72/VI/C+AWbV/09pMymI241a3cCknyfJCU/Yu2PHrG3J6qfJapRDQvMivzxcBk3WsAdoR/f1camKHJTzEzZmuK0SrCzMGBY5958JMF84HuJWwzXFE701/4Wb6v4idOdgYnNSPT2MWleyxcgX8iYVYazZQ5FKX0HthaG1ph5PHaDMD4SVgFY93vtd8z4LPmr6dVH64+W3a9xDXch7/N9pu1ovNedS28ckSVTrkROWE34fq9gc8Tu3USnEtTKflJOo626Bwa23B58Ot0eShs+2U48Slk8QgmD9EZoWO34FPtVseFjV3JQS5Qg0PU/X8NPQAABe4t4/2TXCbhOcJ08WKMTB3FCIIx9AmLgqOHwBxMXPu491Jn3z15XQdcDGZbOrkOGdBMwfiPhxBVq+umhklQHO74/yu6uWBMBSvrUqNtg2fnFMusuL755J7GnHHwyCVAMCdK72ZvXSlB+Jj+OeuAeU8MfoTmg7KTScoaiU9yE6HfjRVIB6+45/V14RF7HYdiIvgNvi/Zu0GUzz2uVVX1tVrksD2T6RoziNb1lyXuevwbvpq2IxO9elWeDn4LPYAZwpqZz3/5qv23dpd2Fehm2OxPd8j0/QWfEcNYTmjRXjnefhe5FZs52J5cJNIquMifBxEb/z/tjf/8vh5ZMvgEFNvCCQMm3gwKn+LU4uhTehp18rS7o+72cFhVbmNc/vxQp+5r6tOXCjUuFL3CzYwtClPVHrM5/Intr0MfQyX4gs2K57yIo6ZPBamdHcrowxnbzJqwNgPen0AKgPnmjB7/tWoEgtj04Nq2NoOXYmYnOUqb+65Zxw8G3IOLD7vCG1ewUTlDaJcffj6Xyy3RpmfZqOJWuoPjbdkOD8sJxNdQBfFi9nzSgXuNEcyZqHUHMczw56F6b0SFnaDGl5I9F8aV3MZVTTZdannqudwsark0/59cKSveGhv0EYdGOwJ9dnlssdl7yzCtCBeVy64tfglfjNT6n3pdKycsTJYrB0mPtxpqbYm7T+yMvDPs5sXkJyb777kgp+6wLdktr5sL4BbDaXiiDP74B/oQQBRZ8kn/wv3CxB5P2JUOi7UejErT+slDilOLCNkPAFpIPD6kK9sRm/u2qvPno9UHVzG197zq3NpwDdTYA+9/WvdLYBisA6zLDnWT4zOP1N5M/Cq5GwmKbmLpp5Qy2XUv2hiXP6jdQRmiR4ofstd8BpkYi+5C7DxZfH4FVo0hh/mjW8muog0nv0gbYIG7NqmYigJEk/enPbUPIF0dZd2FbL4E7t9e/J0J1A5FCCD7oE2CUnN+S2eL8sGhUqiusOrtDQo5J+JwuZaJ2EB21XaNMaTWXrnfB1smexBneDXMU30ZvQcUiUgjTiiCaUsceLvDLPWVeLFmeDs4NwLcYfikG9TwY7fwrTopvn7kL5YNTwfirKAI+sXLRbJcmgqRFGV3Ezpi/xFfGS3oZvUlLH0ppTgy+JbpVIudD/z/zHya6kgmkk3bmrb5B7JTm+o5gM/JIYWtBBQnkakR/NkkwWg4aBvfcDqo36aO+WD+AmaZfna+dqRplZMD0vTf4u9mdhschfk4clP20z8SIgnU+ZC6Sdecg1lxBOpO/MyHptiqBiui1bcSO5/NNL1ZxauIzRUCsxuVA6WGEUnvrf+LF0YWJJ8gUEkRA4crn0dsDBQ8pEf5Q+CoH+UEgOmZAKeSRittnZU4zj6jH0KBUrIu/QRhUb7HMoxJDg+umVlMClyMeAyYsmA4y2cdIIFHHs7a8tCV5xDMyXoqwXIOmOAme8xbmJXGjoXZtR+6ISOakpo1IegRvAhgevCGAr6jzq/EF2iiyI9+z7847bCV1niCTBYXWY7VMVGAIjwIjTWeplwuogvWtxwfK/5xC2SL+PbydBl6XSFOkbbvqw9vlpo09ZJhyjZ1XtsLrTooOQ6pe7ADWYg3HTozj6v2fMpjD9mJ2empU0XE/KBQiBoURruT/zZ38auVv1UrygFuYESQPCMFjMqKAz2KT9qN8fvhOYeLdA5dDSE70XfCx7kHw+QIaffa/aNXGct5Di6ehfK2II3myXOlBiTNnGssDlLeJd0V2LCQI3GSOa5jGGYjqNkQgwigps4bYqedAOnfdTRoiti/Gk5qp6ysdlDi2NQVr5G0Ju8nxHHHjlbz+3ucWiRSlx6tIwCmo3nFtY7pdx5RurEzJq5z6W1SX0JPzoUg3HMxQle+3eJVrrXqb76tbxJN6BwrzHUdEWXNdknk/eQm4vjNHa3gHY146flmOiNpBQ3iT3yy61LwA5wfJPfpL/2jpOh4duCIqfZOf3rzbNiPjRwLcG2eit0xyOgNS7hn83v4DhZ0QsMm3TBHmtBlAPYVpJTd7xQoyal7cf/wDon4jYEaoXWQaGAuGrr6/lduW8BetI6WPonXT8rOcUbF1oGxjV4DrvQ5dK3BA71zvlRaGJ3TGciHakhiyBCP7WesXgb8PEBdLGmPFszX4u/2Gml7qJona/ShVdu1K7BQKFruYTKGWqlwYKK0omAq3WCqeeauzRQMkDPttn86ZxIsZrRPba03H8Dw//AdeuxSq+WswsbCf7cE6JJz/ITi18gn8AAAAAAAA==" alt="Logo Mitra Berkah" width="208" height="208" class="lp-float relative w-full h-full rounded-full shadow-2xl ring-4 ring-white/30">
+          </div>
+          <h1 class="lp-up mt-8 text-3xl sm:text-4xl font-extrabold tracking-tight" style="animation-delay:.15s">Mitraberkah Manage</h1>
+          <p class="lp-up mt-2 text-sm sm:text-base text-white/75" style="animation-delay:.3s">Teknisi Profesional | Koneksi Terpercaya</p>
+          <div class="mt-6 flex flex-wrap justify-center gap-2">${chips}</div>
+          <button onclick="toggleAuthModal(true)" class="lp-up mt-10 min-h-[52px] px-12 rounded-full bg-white text-blue-900 font-bold text-base shadow-xl active:scale-95 hover:scale-105 transition-transform" style="animation-delay:.9s">Masuk</button>
+          <p class="lp-up mt-10 text-xs text-white/50" style="animation-delay:1.1s">© ${new Date().getFullYear()} Mitra Berkah</p>
+        </div>`;
         return;
       }
-      el.style.background = '';
+      if (role === 'none') return wrap(head('Akun belum aktif') + box('Hubungi admin ISP untuk mengaktifkan akun ini.'));
+
+      const [t, c, b, p, pk] = await Promise.all([
+        db.from('tickets').select('*').order('created_at', { ascending: false }),
+        db.from('customers').select('*'),
+        db.from('bills').select('*').order('due_date', { ascending: false }),
+        db.from('payments').select('*').order('created_at', { ascending: false }).limit(10),
+        db.from('packages').select('*')
+      ]);
+      const err = [t, c, b, p, pk].find(r => r.error)?.error;
+      if (err) return wrap(head('Gagal memuat') + box(escapeHtml(err.message)));
+      const e = escapeHtml;
+      const extra = (await db.from(role === 'teknisi' ? 'monitor_status' : 'messages').select('*')
+        .order(role === 'teknisi' ? 'online' : 'created_at', { ascending: role === 'teknisi' }).limit(50)).data || [];
+
       if (role === 'teknisi') {
-        const { data: tech } = await db.from('technicians').select('id,full_name').eq('user_id', appState.currentUser.id).maybeSingle();
-        const { data: tickets = [] } = await db.from('tickets').select('*').order('created_at', { ascending: false });
-        const { data: custs = [] } = await db.from('customers').select('id,full_name,address,phone,latitude,longitude');
-        el.innerHTML = headerBar(`Tugas Teknisi${tech ? ' · ' + escapeHtml(tech.full_name) : ''}`) + (tickets.length ? tickets.map(t => {
-          const c = custs.find(x => x.id === t.customer_id);
-          const maps = c?.latitude && c?.longitude ? `<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${c.latitude},${c.longitude}" class="inline-block px-3 py-2 rounded-xl bg-blue-50 text-blue-700 text-xs font-semibold">Buka Peta</a>` : '';
-          return card(`<div class="flex justify-between gap-2"><b>${escapeHtml(t.ticket_number)} · ${escapeHtml(t.subject)}</b>${renderStatusBadge(t.status)}</div>
-            <div class="text-sm text-slate-600">${escapeHtml(c?.full_name || '-')} · ${escapeHtml(c?.phone || '-')}<div>${escapeHtml(c?.address || '')}</div></div>${maps}
-            <div class="flex flex-wrap gap-2"><button onclick="techSetStatus('${t.id}','in_progress')" class="min-h-[44px] px-3 rounded-xl bg-blue-600 text-white text-xs font-semibold">Kerjakan</button>
-            <button onclick="techSetStatus('${t.id}','resolved')" class="min-h-[44px] px-3 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Selesai</button></div>`);
-        }).join('') : card('Belum ada tugas untuk Anda.'));
+        const devs = (await db.from('devices').select('*')).data || [];
+        const meRow = (await db.from('users').select('full_name').eq('id', appState.currentUser.id).maybeSingle()).data;
+        const open = t.data.filter(x => ['open', 'in_progress'].includes(x.status));
+        const done = t.data.filter(x => ['resolved', 'closed'].includes(x.status));
+        const urgent = open.filter(x => ['critical', 'high'].includes(x.priority)).length;
+        const rank = { critical: 0, high: 1, medium: 2, low: 3 };
+        open.sort((x, y) => rank[x.priority] - rank[y.priority]);
+        const net = extra.filter(r => r.kind === 'ont');
+        const online = net.filter(r => monitorState(r)[0] === 'Online').length;
+        const pill = 'inline-flex items-center justify-center min-h-[44px] px-4 rounded-full text-sm font-semibold';
+        const taskCard = x => {
+          const u = c.data.find(v => v.id === x.customer_id) || {};
+          const phone = String(u.phone || '').replace(/\D/g, '').replace(/^0/, '62');
+          const map = u.latitude && u.longitude ? `${u.latitude},${u.longitude}` : u.address;
+          const [pLabel, pTone, pBorder] = PRIORITY[x.priority] || PRIORITY.low;
+          return `<article class="min-w-0 bg-white rounded-3xl shadow-sm ring-1 ring-slate-200/70 border-l-4 ${pBorder} p-4 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2"><h3 class="font-bold text-slate-900 break-words">${e(x.subject)}</h3>
+              <span class="flex gap-1.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${pTone}">${pLabel}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${x.status === 'open' ? 'bg-sky-100 text-sky-800' : 'bg-violet-100 text-violet-800'}">${x.status === 'open' ? 'Baru' : 'Dikerjakan'}</span></span></div>
+            <p class="text-xs text-slate-500">${e(x.ticket_number)}</p>
+            ${x.description ? `<p class="text-sm text-slate-700">${e(x.description)}</p>` : ''}
+            <div class="rounded-2xl bg-slate-50 p-3 text-sm"><p class="font-semibold text-slate-800">${e(u.full_name)}</p><p class="text-slate-600">${e(u.address)}</p>
+              <p class="text-xs text-slate-500 mt-1">PPPoE: ${e(u.pppoe_username || '-')}</p></div>
+            <div class="flex flex-wrap gap-2">
+              ${phone ? `<a target="_blank" rel="noopener" class="${pill} bg-emerald-600 text-white" href="https://wa.me/${phone}">WhatsApp</a>` : ''}
+              ${map ? `<a target="_blank" rel="noopener" class="${pill} bg-blue-900 text-white" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(map)}">Buka peta</a>` : ''}
+            </div>
+            <textarea id="note-${x.id}" class="${field}" placeholder="Catatan pekerjaan">${e(x.resolution_notes)}</textarea>
+            <div class="flex flex-wrap gap-2">${x.status === 'open' ? `<button class="${pill} border border-slate-300 text-slate-700" onclick="techUpdate('${x.id}','in_progress')">Mulai kerjakan</button>` : ''}
+              <button class="${pill} flex-1 bg-emerald-600 text-white" onclick="techUpdate('${x.id}','resolved')">Tandai selesai</button></div></article>`;
+        };
+        const top = 'min-h-[44px] px-4 rounded-full text-sm font-semibold bg-white/15 hover:bg-white/25';
+        el.innerHTML = `<div class="max-w-2xl mx-auto p-4 space-y-4">
+          <header class="rounded-3xl p-6 text-white shadow-lg" style="background:${HERO_BG}">
+            <div class="flex flex-wrap justify-between items-start gap-3">
+              <div><p class="text-sm text-white/70">${TODAY_ID()}</p><h1 class="text-2xl font-bold">${e(meRow?.full_name || 'Teknisi')}</h1><p class="text-xs text-white/70">Teknisi lapangan</p></div>
+              <div class="flex gap-2"><button class="${top}" onclick="renderPortal()">Muat ulang</button><button class="${top}" onclick="handleLogout()">Keluar</button></div>
+            </div>
+            <div class="mt-5 grid grid-cols-3 gap-2">
+              ${tile('Tugas aktif', open.length, 'perlu dikerjakan')}
+              ${tile('Mendesak', urgent, 'kritis dan tinggi', urgent ? 'text-rose-300' : '')}
+              ${tile('Selesai', done.length, 'total tiket')}
+            </div>
+          </header>
+          ${techRegisterBox(c.data, devs, pk.data)}
+          <section class="min-w-0 space-y-3"><h2 class="font-bold text-slate-900 px-1">Tugas saya</h2>
+            ${open.map(taskCard).join('') || card('<p class="text-sm text-slate-500">Tidak ada tugas aktif. Selamat beristirahat!</p>')}</section>
+          <details class="bg-white rounded-3xl shadow-sm ring-1 ring-slate-200/70 p-5"><summary class="font-bold text-slate-900 cursor-pointer">Status jaringan
+            <span class="ml-1 text-xs font-medium text-slate-500">${net.length ? `${online} dari ${net.length} pelanggan online` : 'belum ada data'}</span></summary>
+            <div class="mt-3">${monitorRows(extra)}</div></details>
+        </div>`;
         return;
       }
-      if (role === 'pelanggan') {
-        const c = appState.me;
-        const { data: bills = [] } = await db.from('bills').select('*').order('due_date', { ascending: false });
-        const { data: msgs = [] } = await db.from('messages').select('*').order('created_at', { ascending: false }).limit(20);
-        const { data: tickets = [] } = await db.from('tickets').select('*').order('created_at', { ascending: false });
-        el.innerHTML = headerBar(`Halo, ${escapeHtml(c.full_name)}`) +
-          card(`<div class="text-sm">Kode: <b>${escapeHtml(c.customer_code)}</b> · Status: ${renderStatusBadge(c.status)}</div>`) +
-          `<h2 class="font-bold">Tagihan Saya</h2>` + (bills.map(b => card(`<div class="flex justify-between"><b>${escapeHtml(b.invoice_number)}</b>${renderStatusBadge(b.status)}</div><div class="text-sm">${formatRupiah(b.total_amount)} · Jatuh tempo ${escapeHtml(b.due_date)}</div>`)).join('') || card('Belum ada tagihan.')) +
-          `<h2 class="font-bold">Pesan & Pemberitahuan</h2>` + (msgs.map(m => card(`<div class="text-xs text-slate-500">${formatDate(m.created_at)}</div><div class="text-sm whitespace-pre-wrap">${escapeHtml(m.body)}</div>`)).join('') || card('Belum ada pesan.')) +
-          `<h2 class="font-bold">Lapor Gangguan</h2>` + card(`<form onsubmit="submitMyTicket(event)" class="space-y-2"><input name="subject" required placeholder="Contoh: Lampu merah berkedip" class="w-full min-h-[44px] px-3 border rounded-xl text-sm"><textarea name="description" rows="2" placeholder="Keterangan tambahan" class="w-full p-3 border rounded-xl text-sm"></textarea><button class="min-h-[44px] px-4 rounded-xl bg-brand-600 text-white text-sm font-semibold">Kirim Laporan</button></form>`) +
-          (tickets.map(t => card(`<div class="flex justify-between"><b>${escapeHtml(t.subject)}</b>${renderStatusBadge(t.status)}</div>`)).join(''));
-      }
-    }
-    async function techSetStatus(id, status) {
-      const notes = status === 'resolved' ? prompt('Catatan penyelesaian (opsional):') || null : null;
-      const { error } = await db.from('tickets').update({ status, ...(notes !== null && { resolution_notes: notes }), ...(status === 'resolved' && { resolved_at: new Date().toISOString() }) }).eq('id', id);
-      if (error) return showToast(error.message, 'error');
-      showToast('Status tugas diperbarui', 'success');
-      renderPortal();
-    }
-    async function submitMyTicket(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const { error } = await db.from('tickets').insert({ ticket_number: `TKT-${Date.now().toString().slice(-6)}`, customer_id: appState.me.id, created_by: appState.currentUser.id, category: 'gangguan', priority: 'medium', status: 'open', subject: fd.get('subject').trim(), description: fd.get('description').trim() || null });
-      if (error) return showToast(error.message, 'error');
-      showToast('Laporan terkirim', 'success');
-      renderPortal();
+
+      const me = c.data[0] || {};
+      const pack = pk.data.find(x => x.id === me.package_id);
+      const due = b.data.filter(x => !['paid', 'void'].includes(x.status)).sort((x, y) => String(x.due_date).localeCompare(String(y.due_date)));
+      const total = due.reduce((n, x) => n + Math.max(0, x.total_amount - x.paid_amount), 0);
+      const LABEL = { paid: 'Lunas', unpaid: 'Belum dibayar', partial: 'Dibayar sebagian', overdue: 'Terlambat', void: 'Batal',
+        success: 'Berhasil', pending: 'Menunggu', failed: 'Gagal', refunded: 'Dikembalikan',
+        active: 'Aktif', suspended: 'Diisolir', pending_install: 'Menunggu pasang', terminated: 'Berhenti',
+        open: 'Diterima', in_progress: 'Dikerjakan', resolved: 'Selesai', closed: 'Ditutup' };
+      const chip = v => {
+        const tone = ['paid', 'success', 'active', 'resolved', 'closed'].includes(v) ? 'bg-emerald-100 text-emerald-800'
+          : ['unpaid', 'overdue', 'failed', 'suspended'].includes(v) ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800';
+        return `<span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold ${tone}">${e(LABEL[v] || v)}</span>`;
+      };
+      const panel = (title, html) => `<section class="min-w-0 bg-white rounded-3xl shadow-sm ring-1 ring-slate-200/70 p-5">
+        <h2 class="font-bold text-slate-900 mb-2">${title}</h2><div class="divide-y divide-slate-100">${html}</div></section>`;
+      const row = (title, sub, right) => `<div class="flex justify-between items-center gap-3 py-3">
+        <div class="min-w-0"><p class="text-sm font-semibold text-slate-800 break-words">${title}</p><p class="text-xs text-slate-500">${sub}</p></div>
+        <div class="text-right text-sm font-semibold">${right}</div></div>`;
+      const empty = text => `<p class="py-3 text-sm text-slate-500">${text}</p>`;
+      const message = m => `<div class="py-3"><p class="text-xs text-slate-500">${formatDate(m.created_at)}</p><p class="text-sm text-slate-700">${e(m.body)}</p></div>`;
+      const top = 'min-h-[44px] px-4 rounded-full text-sm font-semibold bg-white/15 hover:bg-white/25';
+
+      el.innerHTML = `<div class="max-w-3xl mx-auto p-4 space-y-4">
+        <header class="rounded-3xl p-6 text-white shadow-lg" style="background:linear-gradient(135deg,#0f172a,#1e3a8a 60%,#0e7490)">
+          <div class="flex flex-wrap justify-between items-start gap-3">
+            <div><p class="text-sm text-white/70">Selamat datang</p><h1 class="text-2xl font-bold">${e(me.full_name)}</h1>
+              <p class="text-xs text-white/70">${e(me.customer_code)}</p></div>
+            <div class="flex gap-2"><button class="${top}" onclick="renderPortal()">Muat ulang</button><button class="${top}" onclick="handleLogout()">Keluar</button></div>
+          </div>
+          <p class="mt-6 text-sm text-white/70">${total ? 'Total belum dibayar' : 'Tagihan Anda'}</p>
+          <p class="text-4xl font-bold tracking-tight">${total ? formatRupiah(total) : 'Sudah lunas'}</p>
+          ${due[0] ? `<p class="text-sm text-amber-200">Jatuh tempo ${formatDate(due[0].due_date)}</p>` : ''}
+          <div class="mt-5 grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-white/10 p-3"><p class="text-xs text-white/70">Paket</p><p class="font-semibold">${e(pack?.name || '-')}</p>
+              <p class="text-xs text-white/70">${pack ? `${pack.download_mbps}/${pack.upload_mbps} Mbps` : ''}</p></div>
+            <div class="rounded-2xl bg-white/10 p-3"><p class="text-xs text-white/70 mb-1">Status layanan</p>${chip(me.status)}</div>
+          </div>
+        </header>
+        <div class="grid md:grid-cols-2 gap-4 items-start">
+          ${panel('Tagihan', b.data.slice(0, 6).map(x => row(e(x.invoice_number), `Jatuh tempo ${formatDate(x.due_date)}`, `${formatRupiah(x.total_amount)}<br>${chip(x.status)}`)).join('') || empty('Belum ada tagihan.'))}
+          ${panel('Pembayaran terakhir', p.data.slice(0, 6).map(x => row(formatRupiah(x.amount), `${formatDate(x.paid_at || x.created_at)}, ${e(x.payment_method)}`, chip(x.status))).join('') || empty('Belum ada pembayaran.'))}
+          ${panel('Pesan', extra.slice(0, 3).map(message).join('') + (extra.length > 3 ? `<details class="py-3"><summary class="text-sm font-semibold cursor-pointer">Pesan lainnya (${extra.length - 3})</summary>${extra.slice(3).map(message).join('')}</details>` : '') || empty('Belum ada pesan.'))}
+          ${panel('Lapor gangguan', `<div class="space-y-2 pb-3"><input id="rep-subject" class="${field}" maxlength="120" placeholder="Judul, mis. internet mati">
+            <textarea id="rep-desc" class="${field}" maxlength="1000" placeholder="Jelaskan kendalanya"></textarea>
+            <button class="${btn} w-full bg-blue-900 text-white" onclick="sendReport(this)">Kirim laporan</button></div>` +
+            t.data.slice(0, 5).map(x => row(e(x.subject), formatDate(x.created_at), chip(x.status))).join(''))}
+        </div>
+      </div>`;
     }
 
-    async function fillStaffLink(role) {
-      const sel = document.getElementById('staff-link');
-      sel.hidden = !['teknisi', 'pelanggan'].includes(role);
-      if (sel.hidden) return;
-      const rows = role === 'teknisi' ? appState.technicians : appState.customers;
-      sel.innerHTML = `<option value="">-- Kaitkan dengan data ${role} --</option>` + rows.filter(r => !r.user_id).map(r => `<option value="${r.id}">${escapeHtml(r.full_name)}</option>`).join('');
+    async function techUpdate(id, status) {
+      const { error } = await db.rpc('tech_update_ticket', { p_id: id, p_status: status, p_notes: document.getElementById(`note-${id}`).value.trim() });
+      if (error) return showToast(error.message, 'error');
+      showToast('Tiket diperbarui', 'success');
+      await renderPortal();
     }
-    async function handleCreateStaff(e) {
-      e.preventDefault();
-      const body = Object.fromEntries(new FormData(e.target));
-      if (!body.link_id) delete body.link_id;
-      const { error } = await db.functions.invoke('kelola-staf', { body });
+
+    async function sendReport(button) {
+      const subject = document.getElementById('rep-subject').value.trim();
+      if (!subject) return showToast('Isi judul laporan.', 'error');
+      button.disabled = true;
+      const { error } = await db.rpc('customer_create_ticket', { p_subject: subject, p_description: document.getElementById('rep-desc').value.trim() });
+      button.disabled = false;
+      if (error) return showToast(error.message, 'error');
+      showToast('Laporan terkirim', 'success');
+      await renderPortal();
+    }
+
+    async function checkSessionAndLoad() {
+      const { data } = await db.auth.getSession();
+      appState.currentUser = data?.session?.user || null;
+      await resolveCurrentUserRole();
+      updateSessionUI();
+      await refreshAllData();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      setDefaultFormDates();
+      navigateTo('dashboard');
+      checkSessionAndLoad();
+    });
+  
+    // HAK MENU & DASHBOARD PER PERAN
+    var ROLE_MENU = {
+      kasir: ['dashboard', 'customers', 'bills', 'payments', 'monitor', 'pesan'],
+      cs: ['dashboard', 'customers', 'packages', 'bills', 'tickets', 'technicians', 'devices', 'monitor', 'pesan']
+    };
+    const baseNavigate = window.navigateTo;
+    window.navigateTo = (view) => {
+      const menu = ROLE_MENU[getEffectiveRole()];
+      baseNavigate(menu && !menu.includes(view) ? 'dashboard' : view);
+      syncAccessUI();
+    };
+    const adminDashboard = window.renderDashboard;
+    window.renderDashboard = () => {
+      const role = getEffectiveRole();
+      const view = document.getElementById('view-dashboard');
+      let panel = document.getElementById('role-dash');
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'role-dash';
+        panel.className = 'space-y-3';
+        view.appendChild(panel);
+      }
+      const special = role === 'kasir' || role === 'cs';
+      [...view.children].forEach(c => c.style.display = (c === panel) === special ? '' : 'none');
+      if (!special) {
+        adminDashboard();
+        let recap = document.getElementById('verif-recap');
+        if (!recap) { recap = document.createElement('div'); recap.id = 'verif-recap'; view.appendChild(recap); }
+        recap.innerHTML = verifRecapHtml(null);
+        return;
+      }
+      if (role === 'kasir') { panel.innerHTML = kasirDashboardHtml(); return; }
+      const stat = (label, value) => `<div class="bg-white border border-slate-200 rounded-xl p-3"><p class="text-xs text-slate-500">${label}</p><p class="text-xl font-bold">${value}</p></div>`;
+      const go = (target, label) => `<button onclick="navigateTo('${target}')" class="min-h-[44px] px-4 bg-brand-600 text-white rounded-xl text-sm font-semibold">${label}</button>`;
+      const name = id => escapeHtml(appState.customers.find(c => c.id === id)?.full_name || '-');
+      let stats, actions, title, rows;
+      {
+        const open = appState.tickets.filter(t => ['open', 'in_progress'].includes(t.status));
+        stats = stat('Tiket baru', open.filter(t => t.status === 'open').length) + stat('Dikerjakan', open.filter(t => t.status === 'in_progress').length) +
+          stat('Pelanggan aktif', appState.customers.filter(c => c.status === 'active').length) +
+          stat('Menunggu pasang', appState.customers.filter(c => c.status === 'pending_install').length);
+        actions = go('customers', 'Pelanggan') + go('tickets', 'Tiket') + go('monitor', 'Monitoring') + go('pesan', 'Pesan');
+        title = 'Tiket belum selesai';
+        rows = open.slice(0, 10).map(t => `<span>${escapeHtml(t.subject)}<br>${name(t.customer_id)}</span><span>${renderStatusBadge(t.status)}</span>`);
+      }
+      panel.innerHTML = `<h2 class="text-lg font-bold">Dashboard ${role === 'cs' ? 'CS' : 'Kasir'}</h2><div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${stats}</div>
+        <div class="flex flex-wrap gap-2">${actions}</div><div class="bg-white border border-slate-200 rounded-xl p-3"><h3 class="font-bold">${title}</h3>
+        ${rows.map(r => `<div class="flex justify-between items-center gap-2 border-t py-2 text-sm">${r}</div>`).join('') || '<p class="text-sm">Tidak ada.</p>'}</div>`;
+    };
+
+    // PETA LOKASI PELANGGAN (Leaflet + OpenStreetMap)
+    const LEAFLET_URL = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
+    let leafletLoading = null;
+    function loadLeaflet() {
+      if (window.L) return Promise.resolve();
+      leafletLoading ??= new Promise((resolve, reject) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = LEAFLET_URL + 'leaflet.min.css';
+        document.head.appendChild(css);
+        const script = document.createElement('script');
+        script.src = LEAFLET_URL + 'leaflet.min.js';
+        script.onload = resolve;
+        script.onerror = () => { leafletLoading = null; reject(new Error('Peta gagal dimuat. Periksa koneksi internet.')); };
+        document.head.appendChild(script);
+      });
+      return leafletLoading;
+    }
+
+    function pickCustomerLocation(form) {
+      openMapPicker({
+        lat: form.latitude.value, lng: form.longitude.value,
+        onPick: ({ lat, lng, address }) => {
+          form.latitude.value = lat;
+          form.longitude.value = lng;
+          if (address && !form.address.value.trim()) form.address.value = address.slice(0, 200);
+        }
+      });
+    }
+
+    async function openMapPicker({ lat, lng, onPick }) {
+      try { await loadLeaflet(); } catch (err) { return showToast(err.message, 'error'); }
+      let point = lat && lng ? { lat: Number(lat), lng: Number(lng) } : null;
+      const root = document.createElement('div');
+      root.className = 'fixed inset-0 z-[60] bg-white flex flex-col';
+      root.setAttribute('role', 'dialog');
+      root.setAttribute('aria-modal', 'true');
+      root.innerHTML = `
+        <div class="p-3 space-y-2 border-b border-slate-200">
+          <div class="flex items-center justify-between gap-2"><h2 class="font-bold">Pilih Lokasi Pelanggan</h2>
+            <button type="button" data-act="close" class="min-h-[44px] px-3 text-sm font-semibold text-slate-500">Tutup ✕</button></div>
+          <div class="flex gap-2"><input data-q type="search" placeholder="Cari alamat atau nama tempat" class="flex-1 min-w-0 min-h-[44px] px-3 border border-slate-200 rounded-xl">
+            <button type="button" data-act="search" class="min-h-[44px] px-4 rounded-xl bg-slate-800 text-white text-sm font-semibold">Cari</button></div>
+          <div data-results class="space-y-1"></div>
+          <button type="button" data-act="locate" class="min-h-[44px] w-full rounded-xl border border-slate-200 text-sm font-semibold">Gunakan lokasi saya sekarang</button>
+        </div>
+        <div data-map class="flex-1 min-h-0"></div>
+        <div class="p-3 border-t border-slate-200 space-y-2 pb-[max(12px,env(safe-area-inset-bottom))]">
+          <p data-coords class="text-xs text-slate-500">Ketuk peta atau geser pin untuk menandai rumah pelanggan.</p>
+          <button type="button" data-act="use" disabled class="min-h-[48px] w-full rounded-xl bg-blue-900 text-white font-semibold disabled:opacity-40">Gunakan Lokasi Ini</button>
+        </div>`;
+      document.body.appendChild(root);
+      const $ = sel => root.querySelector(sel);
+      const map = L.map($('[data-map]')).setView(point ? [point.lat, point.lng] : [1.0456, 104.0305], point ? 17 : 13);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+      const icon = L.divIcon({ className: '', iconSize: [30, 42], iconAnchor: [15, 42],
+        html: '<svg width="30" height="42" viewBox="0 0 30 42"><path d="M15 0C6.7 0 0 6.7 0 15c0 11 15 27 15 27s15-16 15-27C30 6.7 23.3 0 15 0z" fill="#dc2626"/><circle cx="15" cy="15" r="6" fill="#fff"/></svg>' });
+      let marker = null;
+      const place = (la, ln) => {
+        point = { lat: Number(la.toFixed(7)), lng: Number(ln.toFixed(7)) };
+        if (marker) marker.setLatLng([la, ln]);
+        else {
+          marker = L.marker([la, ln], { icon, draggable: true }).addTo(map);
+          marker.on('dragend', () => { const p = marker.getLatLng(); place(p.lat, p.lng); });
+        }
+        $('[data-coords]').textContent = `Titik terpilih: ${point.lat}, ${point.lng}`;
+        $('[data-act="use"]').disabled = false;
+      };
+      if (point) place(point.lat, point.lng);
+      map.on('click', ev => place(ev.latlng.lat, ev.latlng.lng));
+      setTimeout(() => map.invalidateSize(), 150);
+
+      const close = () => { document.removeEventListener('keydown', onKey); map.remove(); root.remove(); };
+      const onKey = ev => { if (ev.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+
+      const search = async () => {
+        const q = $('[data-q]').value.trim();
+        if (!q) return;
+        $('[data-results]').innerHTML = '<p class="text-xs text-slate-500">Mencari...</p>';
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=id&accept-language=id&q=${encodeURIComponent(q)}`);
+          const list = await res.json();
+          $('[data-results]').innerHTML = list.length ? list.map((r, i) =>
+            `<button type="button" data-hit="${i}" class="block w-full text-left text-xs px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100">${escapeHtml(r.display_name)}</button>`).join('')
+            : '<p class="text-xs text-slate-500">Tidak ditemukan. Coba kata kunci lain atau ketuk langsung di peta.</p>';
+          root._hits = list;
+        } catch { $('[data-results]').innerHTML = '<p class="text-xs text-rose-600">Pencarian gagal. Ketuk langsung di peta.</p>'; }
+      };
+
+      root.addEventListener('click', async ev => {
+        const hit = ev.target.closest('[data-hit]');
+        if (hit) {
+          const r = root._hits[Number(hit.dataset.hit)];
+          map.setView([Number(r.lat), Number(r.lon)], 18);
+          place(Number(r.lat), Number(r.lon));
+          $('[data-results]').innerHTML = '';
+          return;
+        }
+        const act = ev.target.closest('[data-act]')?.dataset.act;
+        if (act === 'close') close();
+        if (act === 'search') search();
+        if (act === 'locate') {
+          if (!navigator.geolocation) return showToast('Perangkat tidak mendukung lokasi.', 'error');
+          navigator.geolocation.getCurrentPosition(
+            pos => { map.setView([pos.coords.latitude, pos.coords.longitude], 18); place(pos.coords.latitude, pos.coords.longitude); },
+            () => showToast('Lokasi tidak dapat diakses. Izinkan akses lokasi atau ketuk langsung di peta.', 'error'),
+            { enableHighAccuracy: true, timeout: 15000 });
+        }
+        if (act === 'use') {
+          let address = '';
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=id&lat=${point.lat}&lon=${point.lng}`);
+            address = (await res.json()).display_name || '';
+          } catch { /* alamat otomatis hanya bonus */ }
+          onPick({ ...point, address });
+          close();
+        }
+      });
+      $('[data-q]').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); search(); } });
+    }
+
+    // PEMASUKAN SUKSES (harian, mingguan, bulanan)
+    function renderIncomeCard() {
+      let period = 'day';
+      try { period = localStorage.getItem('incomePeriod') || 'day'; } catch { /* penyimpanan tidak tersedia */ }
+      if (!['day', 'week', 'month'].includes(period)) period = 'day';
+      const select = document.getElementById('income-period');
+      if (select) select.value = period;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const start = period === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1).getTime()
+        : period === 'week' ? today - ((now.getDay() + 6) % 7) * 864e5 : today;
+      const list = appState.payments.filter(p => p.status === 'success' && new Date(p.paid_at || p.created_at).getTime() >= start);
+      const amount = document.getElementById('stat-paid-amount');
+      const count = document.getElementById('stat-paid-count');
+      if (amount) amount.textContent = formatRupiah(list.reduce((n, p) => n + Number(p.amount || 0), 0));
+      if (count) count.textContent = `${list.length} transaksi sukses ${{ day: 'hari ini', week: 'minggu ini', month: 'bulan ini' }[period]}`;
+    }
+
+    function setIncomePeriod(value) {
+      try { localStorage.setItem('incomePeriod', value); } catch { /* abaikan */ }
+      renderIncomeCard();
+    }
+
+    // MENU, BADGE, DAN TOMBOL TAMBAH SESUAI HAK AKSES
+    var ADD_VIEWS = {
+      admin: ['dashboard', 'customers', 'packages', 'bills', 'payments', 'tickets', 'technicians', 'devices', 'users'],
+      kasir: ['dashboard', 'bills', 'payments'],
+      cs: ['dashboard', 'customers', 'tickets']
+    };
+    function syncAccessUI() {
+      const role = getEffectiveRole();
+      const visible = el => el.style.display !== 'none';
+      document.querySelectorAll('aside p.uppercase').forEach(heading => {
+        if (!heading.nextElementSibling?.matches('[data-nav]')) return;
+        let node = heading.nextElementSibling, any = false;
+        while (node && !node.matches('p.uppercase')) { if (node.matches('[data-nav]') && visible(node)) any = true; node = node.nextElementSibling; }
+        heading.style.display = any ? '' : 'none';
+      });
+      const bottom = document.querySelector('.bottom-nav-safe > div');
+      if (bottom) bottom.style.gridTemplateColumns = `repeat(${[...bottom.children].filter(visible).length}, minmax(0, 1fr))`;
+      const quickAdd = document.getElementById('mobile-quick-add-btn');
+      if (quickAdd) quickAdd.style.display = ADD_VIEWS[role]?.includes(appState.activeView) ? '' : 'none';
+    }
+
+    // TAMPILAN DASHBOARD KASIR & TEKNISI
+    const HERO_BG = 'linear-gradient(135deg,#0f172a,#1e3a8a 60%,#0e7490)';
+    const TODAY_ID = () => new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const PRIORITY = {
+      critical: ['Kritis', 'bg-rose-100 text-rose-800', 'border-rose-500'],
+      high: ['Tinggi', 'bg-orange-100 text-orange-800', 'border-orange-500'],
+      medium: ['Sedang', 'bg-amber-100 text-amber-800', 'border-amber-400'],
+      low: ['Rendah', 'bg-slate-100 text-slate-700', 'border-slate-300']
+    };
+    const tile = (label, value, sub, tone = '') => `<div class="rounded-2xl bg-white/10 p-3 min-w-0">
+      <p class="text-[11px] text-white/70">${label}</p><p class="text-xl font-bold truncate ${tone}">${value}</p>${sub ? `<p class="text-[11px] text-white/60 truncate">${sub}</p>` : ''}</div>`;
+    const card = html => `<section class="min-w-0 bg-white rounded-3xl shadow-sm ring-1 ring-slate-200/70 p-5">${html}</section>`;
+
+    function kasirDashboardHtml() {
+      const uid = appState.currentUser?.id;
+      const name = appState.users.find(u => u.id === uid)?.full_name || appState.currentUser?.email || 'Kasir';
+      const day = d => new Date(d).toLocaleDateString('sv-SE');
+      const today = day(Date.now());
+      const paidToday = appState.payments.filter(p => p.status === 'success' && day(p.paid_at || p.created_at) === today);
+      const sum = list => list.reduce((n, p) => n + Number(p.amount || 0), 0);
+      const mine = paidToday.filter(p => p.received_by === uid);
+      const due = appState.bills.filter(b => !['paid', 'void'].includes(b.status)).sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+      const overdue = due.filter(b => b.due_date < today);
+      const outstanding = due.reduce((n, b) => n + Math.max(0, b.total_amount - b.paid_amount), 0);
+      const customerName = id => escapeHtml(appState.customers.find(c => c.id === id)?.full_name || '-');
+      const when = b => {
+        const diff = Math.round((new Date(b.due_date) - new Date(today)) / 864e5);
+        return diff < 0 ? ['Terlambat ' + Math.abs(diff) + ' hari', 'bg-rose-100 text-rose-800'] : diff === 0 ? ['Jatuh tempo hari ini', 'bg-amber-100 text-amber-800'] : [diff + ' hari lagi', 'bg-slate-100 text-slate-700'];
+      };
+      const rows = due.slice(0, 8).map(b => {
+        const [label, tone] = when(b);
+        return `<div class="flex items-center justify-between gap-3 py-3"><div class="min-w-0">
+          <p class="font-semibold text-slate-800 truncate">${customerName(b.customer_id)}</p>
+          <p class="text-xs text-slate-500 truncate">${escapeHtml(b.invoice_number)}</p>
+          <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${tone}">${label}</span></div>
+          <button onclick="quickPayBill('${b.id}')" class="shrink-0 min-h-[44px] px-4 rounded-xl bg-emerald-600 text-white text-sm font-semibold active:scale-95">Bayar<br><span class="text-[11px] font-medium">${formatRupiah(b.total_amount - b.paid_amount)}</span></button></div>`;
+      }).join('');
+      return `<header class="rounded-3xl p-6 text-white shadow-lg" style="background:${HERO_BG}">
+          <p class="text-sm text-white/70">${TODAY_ID()}</p>
+          <h2 class="text-xl font-bold">Halo, ${escapeHtml(name)}</h2>
+          <p class="mt-5 text-sm text-white/70">Diterima hari ini</p>
+          <p class="text-4xl font-bold tracking-tight">${formatRupiah(sum(paidToday))}</p>
+          <p class="text-sm text-emerald-200">${paidToday.length} transaksi sukses</p>
+          <div class="mt-5 grid grid-cols-3 gap-2">
+            ${tile('Belum lunas', due.length, formatRupiah(outstanding))}
+            ${tile('Lewat tempo', overdue.length, 'perlu ditagih', overdue.length ? 'text-rose-300' : '')}
+            ${tile('Verifikasi saya', new Set(mine.map(p => p.customer_id)).size, 'pelanggan hari ini')}
+          </div>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <button onclick="navigateTo('bills')" class="min-h-[44px] px-4 rounded-full bg-white text-blue-900 text-sm font-semibold">Semua tagihan</button>
+            <button onclick="navigateTo('pesan')" class="min-h-[44px] px-4 rounded-full bg-white/15 text-sm font-semibold">Kirim tagihan</button>
+          </div>
+        </header>
+        ${card(`<h3 class="font-bold text-slate-900">Perlu ditagih</h3><div class="divide-y divide-slate-100">${rows || '<p class="py-3 text-sm text-slate-500">Semua tagihan sudah lunas.</p>'}</div>`)}
+        ${verifRecapHtml(uid)}`;
+    }
+
+    // VERIFIKASI LUNAS
+    function verifierName(p) {
+      return appState.users.find(u => u.id === p.received_by)?.full_name || p.verifier_name || (p.received_by ? 'Pengguna dihapus' : '-');
+    }
+    function verifierLine(p) {
+      return isAdminRole() ? `<p class="text-[11px] text-indigo-600 mt-0.5">Diverifikasi: ${escapeHtml(verifierName(p))}</p>` : '';
+    }
+    function verifRecapHtml(onlyId) {
+      const now = new Date();
+      const day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const starts = [day0, day0 - ((now.getDay() + 6) % 7) * 864e5, new Date(now.getFullYear(), now.getMonth(), 1).getTime()];
+      const groups = {};
+      const all = starts.map(() => new Set());
+      appState.payments.filter(p => p.status === 'success' && (!onlyId || p.received_by === onlyId)).forEach(p => {
+        const g = groups[p.received_by || 'x'] ??= { name: verifierName(p), id: p.received_by, sets: starts.map(() => new Set()), sums: [0, 0, 0] };
+        const t = new Date(p.paid_at || p.created_at).getTime();
+        starts.forEach((s, i) => { if (t >= s) { g.sets[i].add(p.customer_id); all[i].add(p.customer_id); g.sums[i] += Number(p.amount); } });
+      });
+      const cell = (n, sum) => `<td class="px-3 py-2 text-center"><b>${n}</b><div class="text-[11px] text-slate-500">${formatRupiah(sum)}</div></td>`;
+      const list = Object.values(groups).sort((a, b) => b.sets[2].size - a.sets[2].size);
+      const total = list.reduce((n, g) => g.sums.map((v, i) => n[i] + v), [0, 0, 0]);
+      return `<section class="mt-4 bg-white border border-slate-200 rounded-2xl p-4">
+        <h2 class="font-bold">${onlyId ? 'Verifikasi Lunas Saya' : 'Rekap Verifikasi Lunas per Verifikator'}</h2>
+        <p class="text-xs text-slate-500 mb-2">Jumlah pelanggan unik yang pembayarannya diverifikasi. Minggu dimulai hari Senin.</p>
+        <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs text-slate-500">
+          <th class="px-3 py-2">Verifikator</th><th class="px-3 py-2 text-center">Hari ini</th><th class="px-3 py-2 text-center">Minggu ini</th><th class="px-3 py-2 text-center">Bulan ini</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">${list.map(g => `<tr><td class="px-3 py-2"><div class="font-semibold">${escapeHtml(g.name)}</div>
+            <div class="text-[11px] text-slate-400">${g.id ? `ID ${g.id.slice(0, 8)}` : 'Tanpa verifikator'}</div></td>${[0, 1, 2].map(i => cell(g.sets[i].size, g.sums[i])).join('')}</tr>`).join('')
+            || '<tr><td colspan="4" class="px-3 py-4 text-center text-slate-400">Belum ada verifikasi.</td></tr>'}</tbody>
+          ${!onlyId && list.length > 1 ? `<tfoot><tr class="font-bold border-t-2 border-slate-200"><td class="px-3 py-2">Total</td>${[0, 1, 2].map(i => cell(all[i].size, total[i])).join('')}</tr></tfoot>` : ''}
+        </table></div></section>`;
+    }
+
+    // TEKNISI MENCATAT PELANGGAN BARU
+    function techRegisterBox(customers, devices, packages) {
+      appState.portalPackages = packages;
+      const mine = customers.filter(c => c.created_by === appState.currentUser.id).slice(0, 10);
+      const items = mine.map(c => {
+        const d = devices.find(x => x.customer_id === c.id);
+        return `<div class="py-3 text-sm"><div class="flex justify-between gap-2"><b>${escapeHtml(c.full_name)}</b>
+          <span class="text-xs text-amber-700">${c.status === 'pending_install' ? 'Menunggu aktivasi' : escapeHtml(c.status)}</span></div>
+          <p class="text-xs text-slate-500">${escapeHtml(c.customer_code)}, ${escapeHtml(c.address)}</p>
+          ${d ? `<p class="text-xs">ONT ${escapeHtml(d.brand)} ${escapeHtml(d.model)}, SN ${escapeHtml(d.serial_number)}${d.rx_power_dbm != null ? `, ${d.rx_power_dbm} dBm` : ''}</p>` : ''}</div>`;
+      }).join('');
+      return `<section class="min-w-0 bg-white rounded-3xl shadow-sm ring-1 ring-slate-200/70 p-5"><div class="flex justify-between items-center gap-3">
+        <div><h2 class="font-bold text-slate-900">Pelanggan baru</h2><p class="text-xs text-slate-500">Catat pemasangan beserta lokasi dan ONT</p></div>
+        <button class="shrink-0 min-h-[44px] px-5 rounded-full text-sm font-semibold bg-blue-900 text-white active:scale-95" onclick="openTechRegister()">+ Catat</button></div>
+        <div class="divide-y divide-slate-100 mt-2">${items || '<p class="py-3 text-sm text-slate-500">Belum ada pelanggan yang Anda catat.</p>'}</div></section>`;
+    }
+
+    function openTechRegister() {
+      const f = 'w-full min-h-[44px] px-3 py-2 border border-slate-200 rounded-xl text-base';
+      const lab = t => `<label class="block text-xs font-semibold text-slate-600 mb-1">${t}</label>`;
+      const roBox = `${f} flex-1 min-w-[110px] bg-slate-50`;
+      const root = document.createElement('div');
+      root.className = 'fixed inset-0 z-[55] bg-black/50 overflow-y-auto p-3';
+      root.innerHTML = `<form class="max-w-lg mx-auto bg-white rounded-2xl p-4 space-y-3" autocomplete="off">
+        <div class="flex justify-between items-center"><h2 class="font-bold text-lg">Catat Pelanggan Baru</h2>
+          <button type="button" data-close class="min-h-[44px] px-3 text-sm text-slate-500">Tutup ✕</button></div>
+        <div>${lab('Nama lengkap *')}<input name="full_name" required maxlength="120" class="${f}"></div>
+        <div>${lab('No. HP / WhatsApp *')}<input name="phone" type="tel" required maxlength="30" class="${f}"></div>
+        <div>${lab('Alamat pemasangan *')}<input name="address" required maxlength="300" class="${f}"></div>
+        <div>${lab('Lokasi di peta')}<div class="flex flex-wrap gap-2">
+          <input name="latitude" readonly placeholder="Latitude" class="${roBox}"><input name="longitude" readonly placeholder="Longitude" class="${roBox}">
+          <button type="button" onclick="pickCustomerLocation(this.form)" class="min-h-[44px] px-4 rounded-xl bg-slate-800 text-white text-sm font-semibold">Pilih di Peta</button></div></div>
+        <div>${lab('Zona / Area')}<input name="area_zone" maxlength="80" class="${f}"></div>
+        <div>${lab('Paket internet')}<select name="package_id" class="${f}"><option value="">-- Pilih paket --</option>
+          ${(appState.portalPackages || []).map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.download_mbps}/${p.upload_mbps} Mbps)</option>`).join('')}</select></div>
+        <div>${lab('Username PPPoE')}<input name="pppoe_username" maxlength="80" class="${f}"></div>
+        <h3 class="font-bold pt-2">Spesifikasi ONT</h3>
+        <div>${lab('Merek *')}<input name="brand" required maxlength="60" placeholder="Huawei, ZTE, Fiberhome" class="${f}"></div>
+        <div>${lab('Model / tipe *')}<input name="model" required maxlength="60" placeholder="HG8145V5" class="${f}"></div>
+        <div>${lab('Serial number *')}<input name="serial_number" required maxlength="60" class="${f}"></div>
+        <div>${lab('MAC address')}<input name="mac_address" maxlength="17" placeholder="AA:BB:CC:DD:EE:FF" class="${f}"></div>
+        <div>${lab('Jenis PON')}<select name="pon_type" class="${f}"><option value="">-</option><option>GPON</option><option>EPON</option><option>XGS-PON</option></select></div>
+        <div>${lab('Redaman Rx (dBm)')}<input name="rx_power_dbm" type="number" step="0.01" min="-60" max="10" placeholder="-20.5" class="${f}"></div>
+        <div>${lab('Catatan pemasangan')}<textarea name="location_note" maxlength="300" class="${f}"></textarea></div>
+        <button class="min-h-[48px] w-full rounded-xl bg-blue-900 text-white font-semibold">Simpan</button></form>`;
+      document.body.appendChild(root);
+      const form = root.querySelector('form');
+      root.querySelector('[data-close]').onclick = () => root.remove();
+      form.onsubmit = async ev => {
+        ev.preventDefault();
+        const button = form.querySelector('button:last-of-type');
+        button.disabled = true;
+        const { data, error } = await db.rpc('tech_register_customer', { p: Object.fromEntries(new FormData(form)) });
+        button.disabled = false;
+        if (error) return showToast(error.message, 'error');
+        showToast(`Pelanggan ${data} tercatat. Menunggu aktivasi admin.`, 'success');
+        root.remove();
+        renderPortal();
+      };
+    }
+
+    // AKUN STAF
+    function fillStaffLink(role) {
+      const select = document.getElementById('staff-link');
+      const list = role === 'teknisi' ? appState.technicians : role === 'pelanggan' ? appState.customers : [];
+      select.hidden = select.disabled = !['teknisi', 'pelanggan'].includes(role);
+      select.required = !select.hidden;
+      select.innerHTML = '<option value="">Hubungkan ke data...</option>' + list.filter(x => !x.user_id)
+        .map(x => `<option value="${x.id}">${escapeHtml(x.employee_code || x.customer_code)} - ${escapeHtml(x.full_name || x.name)}</option>`).join('');
+    }
+
+    async function handleCreateStaff(event) {
+      event.preventDefault();
+      const form = event.target;
+      const button = form.querySelector('button');
+      button.disabled = true;
+      const { error } = await db.functions.invoke('kelola-staf', { body: Object.fromEntries(new FormData(form)) });
+      button.disabled = false;
       if (error) {
         const detail = await error.context?.json?.().catch(() => null);
         return showToast(detail?.message || error.message, 'error');
       }
       showToast('Akun berhasil dibuat', 'success');
-      e.target.reset();
-      toggleFormCard('form-card-staff');
+      form.reset();
+      fillStaffLink('cs');
       await refreshAllData();
     }
 
-    async function renderMonitor() {
-      const el = document.getElementById('view-monitor');
-      const { data: logs = [] } = await db.from('device_status_logs').select('*').order('checked_at', { ascending: false }).limit(50);
-      const devices = appState.devices;
-      const stat = (d) => d.last_seen_at ? ((Date.now() - new Date(d.last_seen_at)) < 6e5 ? 'online' : 'offline') : 'belum dicek';
-      const num = (v, unit) => v == null ? '-' : `${escapeHtml(v)}${unit}`;
-      const rows = devices.map(d => {
-        const c = appState.customers.find(x => x.id === d.customer_id);
-        return card(`<div class="flex flex-wrap justify-between gap-2"><div><b>${escapeHtml(d.device_code)}</b> · ${escapeHtml(c?.full_name || d.ip_address || '-')}</div>${renderStatusBadge(stat(d))}</div>
-          <div class="text-xs text-slate-600 grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div>SN: <b>${escapeHtml(d.serial_number || '-')}</b></div><div>PON: <b>${escapeHtml(d.pon_type || '-')}</b></div>
-            <div>Redaman: <b>${num(d.rx_power_dbm, ' dBm')}</b></div><div>Ping: <b>${num(d.last_latency_ms, ' ms')}</b></div>
-            <div>Port: <b>${escapeHtml(d.olt_port || '-')}</b></div><div>Model: <b>${escapeHtml([d.brand, d.model].filter(Boolean).join(' ') || '-')}</b></div>
-            <div class="col-span-2">Terakhir: <b>${d.last_seen_at ? new Date(d.last_seen_at).toLocaleString('id-ID') : '-'}</b></div>
-          </div>${d.last_seen_at ? '' : '<div class="text-xs text-slate-400">Menunggu data dari GenieACS / OLT / router.</div>'}`);
-      }).join('');
-      const hist = logs.map(l => `<div class="text-xs flex justify-between border-b py-1"><span>${escapeHtml(devices.find(d => d.id === l.device_id)?.device_code || l.device_id)} · ${escapeHtml(l.status)}</span><span>${num(l.latency_ms, ' ms')} · ${num(l.rx_power_dbm, ' dBm')} · ${new Date(l.checked_at).toLocaleString('id-ID')}</span></div>`).join('');
-      el.innerHTML = `<div class="flex flex-wrap gap-2 justify-between items-center"><h2 class="text-xl font-bold">Monitoring Perangkat</h2><button onclick="renderMonitor()" class="min-h-[44px] px-4 rounded-xl bg-slate-900 text-white text-sm font-semibold">Muat ulang</button></div>
-        <div class="text-xs text-slate-500">${devices.filter(d => stat(d) === 'online').length} online · ${devices.filter(d => stat(d) === 'offline').length} offline · ${devices.filter(d => !d.last_seen_at).length} belum dicek</div>` +
-        (rows || card('Belum ada perangkat.')) + `<h3 class="font-bold pt-2">Riwayat Status</h3>` + card(hist || '<span class="text-xs text-slate-400">Belum ada riwayat.</span>');
-    }
-
-    const MSG_TPL = {
-      tagihan: 'Halo {nama}, tagihan internet Anda sebesar {tagihan} jatuh tempo pada {jatuh_tempo}. Terima kasih.',
-      terlambat: 'Halo {nama}, tagihan {tagihan} telah melewati jatuh tempo {jatuh_tempo}. Mohon segera melakukan pembayaran.',
-      gangguan: 'Halo {nama}, saat ini terjadi gangguan jaringan di area Anda. Tim kami sedang melakukan perbaikan.',
-      maintenance: 'Halo {nama}, akan ada pemeliharaan jaringan. Mohon maaf atas ketidaknyamanannya.',
-      pengumuman: ''
-    };
-    async function renderPesan() {
-      const t = document.getElementById('msg-type');
-      const g = document.getElementById('msg-target');
-      if (!t.options.length) {
-        t.innerHTML = Object.keys(MSG_TPL).map(k => `<option value="${k}">${k}</option>`).join('');
-        g.innerHTML = `<option value="all">Semua pelanggan aktif</option>` + appState.customers.map(c => `<option value="${c.id}">${escapeHtml(c.full_name)}</option>`).join('');
-        msgTemplate();
+    // BACKUP
+    async function downloadBackup(button) {
+      if (!isAdminRole()) return showToast('Hanya admin.', 'error');
+      button.disabled = true;
+      const backup = { dibuat: new Date().toISOString(), data: {} };
+      try {
+        for (const table of ['users', 'technicians', 'packages', 'customers', 'devices', 'bills', 'payments', 'tickets', 'messages', 'logs', 'system_config']) {
+          const rows = [];
+          for (let from = 0; ; from += 500) {
+            const { data, error } = await db.from(table).select('*').order(table === 'system_config' ? 'key' : 'id').range(from, from + 499);
+            if (error) throw new Error(`${table}: ${error.message}`);
+            rows.push(...data);
+            if (data.length < 500) break;
+          }
+          backup.data[table] = rows;
+        }
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+        link.download = `backup-billing-${backup.dibuat.slice(0, 10)}.json`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        showToast('Backup diunduh', 'success');
+      } catch (err) {
+        showToast(`Backup gagal, ${err.message}`, 'error');
+      } finally {
+        button.disabled = false;
       }
-      const { data = [] } = await db.from('messages').select('*').order('created_at', { ascending: false }).limit(50);
-      document.getElementById('msg-list').innerHTML = data.map(m => card(`<div class="text-xs text-slate-500">${escapeHtml(m.type)} · ${escapeHtml(m.channel)} · ${escapeHtml(m.status)} · ${formatDate(m.created_at)}</div><div class="text-sm whitespace-pre-wrap">${escapeHtml(m.body)}</div>`)).join('') || card('Belum ada pesan.');
-    }
-    function msgTemplate() { document.getElementById('msg-body').value = MSG_TPL[document.getElementById('msg-type').value] || ''; }
-    async function sendMessages(btn) {
-      const type = document.getElementById('msg-type').value;
-      const target = document.getElementById('msg-target').value;
-      const tpl = document.getElementById('msg-body').value.trim();
-      if (!tpl) return showToast('Isi pesan masih kosong', 'error');
-      const list = target === 'all' ? appState.customers.filter(c => c.status === 'active') : appState.customers.filter(c => c.id === target);
-      if (!list.length) return showToast('Tidak ada penerima', 'error');
-      const rows = list.map(c => {
-        const b = appState.bills.find(x => x.customer_id === c.id && x.status !== 'paid');
-        const body = tpl.replaceAll('{nama}', c.full_name).replaceAll('{tagihan}', b ? formatRupiah(b.total_amount) : '-').replaceAll('{jatuh_tempo}', b?.due_date || '-');
-        return { customer_id: c.id, type, channel: 'in_app', status: 'queued', body, created_by: appState.currentUser.id };
-      });
-      btn.disabled = true;
-      const { error } = await db.from('messages').insert(rows);
-      btn.disabled = false;
-      if (error) return showToast(error.message, 'error');
-      showToast(`${rows.length} pesan tersimpan`, 'success');
-      renderPesan();
     }
 
-    async function downloadBackup(btn) {
-      btn.disabled = true;
-      const tables = ['packages', 'customers', 'technicians', 'devices', 'bills', 'payments', 'tickets', 'users', 'system_config', 'logs', 'messages', 'device_status_logs'];
-      const data = {};
-      for (const t of tables) {
-        const { data: rows, error } = await db.from(t).select('*');
-        if (error) { btn.disabled = false; return showToast(`${t}: ${error.message}`, 'error'); }
-        data[t] = rows;
-      }
-      const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
-      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `mitraberkah-backup-${new Date().toISOString().slice(0, 10)}.json` });
-      a.click(); URL.revokeObjectURL(a.href);
-      btn.disabled = false;
-      showToast('Backup diunduh', 'success');
-    }
+    // PAGINATION 20 DATA PER HALAMAN
+    [['packages', 'renderPackages'], ['technicians', 'renderTechnicians'], ['tickets', 'renderTickets'],
+     ['devices', 'renderDevices'], ['users', 'renderUsers'], ['logs', 'renderLogs']].forEach(([key, name]) => {
+      appState.pagination[key] = { page: 1 };
+      const bar = document.createElement('div');
+      bar.id = `pagination-${key}`;
+      bar.className = 'flex flex-col sm:flex-row items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl border border-slate-200 text-xs';
+      document.getElementById(`view-${key}`).appendChild(bar);
+      const original = window[name];
+      window[name] = () => {
+        const all = appState[key];
+        const meta = getPaginatedSlice(all, key);
+        appState[key] = meta.slice;
+        try { original(); } finally { appState[key] = all; }
+        renderPaginationBar(bar.id, key, meta);
+      };
+    });
 
-    function syncAccessUI() {
-      const role = getEffectiveRole();
-      const hide = (sel, off) => document.querySelectorAll(sel).forEach(el => { el.style.display = off ? 'none' : ''; });
-      hide('[onclick*="form-card-customer"]', role === 'kasir');
-      hide('[onclick*="form-card-package"]', role !== 'admin');
-      hide('[onclick*="form-card-bill"]', !['admin', 'kasir'].includes(role));
-      hide('[onclick*="form-card-payment"]', !['admin', 'kasir'].includes(role));
-      hide('[onclick*="form-card-ticket"]', !['admin', 'cs'].includes(role));
-      hide('[onclick*="form-card-technician"]', role !== 'admin');
-      hide('[onclick*="form-card-device"]', role !== 'admin');
-      const mobileAdd = document.getElementById('mobile-quick-add-btn');
-      if (mobileAdd) mobileAdd.style.display = role === 'admin' || (role === 'cs' && ['dashboard', 'customers', 'tickets'].includes(appState.activeView)) || (role === 'kasir' && ['dashboard', 'bills', 'payments'].includes(appState.activeView)) ? '' : 'none';
-    }
-
-    window.addEventListener('DOMContentLoaded', initApp);
-  </script>
-  <script>
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
+    // FORM TAMBAH SEBAGAI POPUP
+    document.querySelectorAll('[id^="form-card-"]').forEach(card => {
+      const modal = document.createElement('div');
+      modal.className = 'form-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      card.classList.remove('md:block', 'lg:block');
+      card.classList.add('hidden');
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = 'Tutup ✕';
+      close.className = 'block ml-auto min-h-[44px] px-3 text-sm font-semibold text-slate-500';
+      const hide = () => card.classList.add('hidden');
+      close.onclick = hide;
+      card.prepend(close);
+      modal.appendChild(card);
+      document.body.appendChild(modal);
+      modal.addEventListener('keydown', ev => { if (ev.key === 'Escape') hide(); });
+      card.querySelector('form')?.addEventListener('reset', hide);
+      new MutationObserver(() => {
+        if (!card.classList.contains('hidden') && !modal.contains(document.activeElement)) card.querySelector('input:not([readonly]), select')?.focus();
+      }).observe(card, { attributes: true, attributeFilter: ['class'] });
+    });
+  
+    // PWA
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.warn);
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      document.getElementById('install-btn')?.remove();
+      const button = document.createElement('button');
+      button.id = 'install-btn';
+      button.textContent = 'Pasang Aplikasi';
+      button.style.cssText = 'position:fixed;left:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:46;min-height:44px;padding:0 18px;border-radius:999px;background:#0f2d5c;color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25)';
+      button.onclick = async () => { await event.prompt(); button.remove(); };
+      document.body.appendChild(button);
+    });
+    window.addEventListener('appinstalled', () => document.getElementById('install-btn')?.remove());
   </script>
 </body>
 </html>
