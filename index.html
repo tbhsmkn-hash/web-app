@@ -2630,7 +2630,7 @@
         })
       });
     }
-        function printCustomersData() {
+	function printCustomersData() {
       const list = getFilteredCustomers();
       if (!list.length) {
         showToast('Tidak ada data pelanggan untuk dicetak.', 'info');
@@ -2656,44 +2656,74 @@
           </tr>`;
       }).join('');
 
-      const printWin = window.open('', '_blank', 'width=1024,height=720');
-      if (!printWin) {
-        showToast('Izinkan popup browser untuk mencetak data pelanggan.', 'error');
-        return;
-      }
+      const htmlDoc = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cetak Data Pelanggan - ${ispName}</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 20px; font-size: 12px; }
+    h1 { margin: 0 0 4px; font-size: 18px; }
+    .meta { margin: 0 0 14px; color: #475569; font-size: 11px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; font-size: 11px; }
+    @media print {
+      @page { size: landscape; margin: 12mm; }
+      body { margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Data Pelanggan - ${ispName}</h1>
+  <p class="meta">Dicetak pada: ${escapeHtml(printedAt)} | Filter status: ${escapeHtml(statusFilter)} | Total: ${list.length} pelanggan</p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:36px;text-align:center">No</th>
+        <th style="width:95px">Kode</th>
+        <th style="width:150px">Nama Lengkap</th>
+        <th style="width:110px">No. HP / WA</th>
+        <th>Alamat & Zona</th>
+        <th style="width:170px">Paket & PPPoE</th>
+        <th style="width:65px;text-align:center">Tgl Tagih</th>
+        <th style="width:85px;text-align:center">Status</th>
+      </tr>
+    </thead>
+    <tbody>${tableRows}</tbody>
+  </table>
+</body>
+</html>`;
 
-      printWin.document.write(`<!DOCTYPE html> 
-	  <html lang="id">
-		<head><meta charset="UTF-8" />
-		  <title>Cetak Data Pelanggan - ${ispName}</title>
-			 <style>
-			 body { font-family: Arial, sans-serif; color: #0f172a; margin: 20px; font-size: 12px; }
-			 h1 { margin: 0 0 4px; font-size: 18px; }
-			 .meta { margin: 0 0 14px; color: #475569; font-size: 11px; }
-			 table { width: 100%; border-collapse: collapse; }
-			 th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
-			 th { background: #f1f5f9; font-size: 11px; }
-			 @media print {
-			 @page { size: landscape; margin: 12mm; }
-			 body { margin: 0; }
-			 }
-			 </style>
-		</head>
-	  <body>
-	  <h1>Data Pelanggan - ${ispName}</h1>
-	  <p class="meta">Dicetak pada: ${escapeHtml(printedAt)} | Filter status: ${escapeHtml(statusFilter)} | Total: ${list.length} pelanggan</p>
-	  <table>
-	  <thead>
-		  <tr><th style="width:36px;text-align:center">No</th><th style="width:95px">Kode</th><th style="width:150px">Nama Lengkap</th><th style="width:110px">No. HP / WA</th><th>Alamat & Zona</th><th style="width:170px">Paket & PPPoE</th>
-		  <th style="width:65px;text-align:center">Tgl Tagih</th><th style="width:85px;text-align:center">Status</th></tr>
-	  </thead>
-	  <tbody>${tableRows}</tbody>
-	  </table>
-	  </body>
-	  </html>`);
-      printWin.document.close();
-      printWin.focus();
-      setTimeout(() => printWin.print(), 250);
+      // Hapus iframe cetak lama jika masih ada
+      const oldFrame = document.getElementById('print-customers-iframe');
+      if (oldFrame) oldFrame.remove();
+
+      const iframe = document.createElement('iframe');
+      iframe.id = 'print-customers-iframe';
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      iframe.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(iframe);
+
+      const frameWin = iframe.contentWindow;
+      const frameDoc = frameWin.document;
+      frameDoc.open();
+      frameDoc.write(htmlDoc);
+      frameDoc.close();
+
+      setTimeout(() => {
+        try {
+          frameWin.focus();
+          frameWin.print();
+        } catch (err) {
+          showToast('Browser tidak mengizinkan cetak otomatis. Gunakan menu Cetak browser.', 'error');
+        }
+      }, 250);
     }
 
     function renderCustomers() {
