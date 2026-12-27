@@ -385,24 +385,10 @@
       <!-- VIEW 1: DASHBOARD                                         -->
       <!-- ========================================================= -->
       <section id="view-dashboard" class="view-section space-y-6">
-        <div class="flex flex-wrap gap-2">
-          <button onclick="quickAdd('bills','bill')" class="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-white bg-brand-600">+ Tambah Tagihan</button>
-          <button onclick="quickAdd('payments','payment')" class="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-white bg-emerald-600">+ Catat Pembayaran</button>
-        </div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Dashboard Mitra Billing</h2>
             <p class="text-xs sm:text-sm text-slate-500">Ringkasan operasional jaringan, pelanggan, dan tagihan real-time dari Supabase.</p>
-          </div>
-          <div class="grid grid-cols-2 sm:flex items-center gap-2">
-            <button onclick="navigateTo('customers')" class="min-h-[44px] px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl flex items-center justify-center gap-2 shadow-sm transition">
-              <i data-lucide="user-plus" class="w-4 h-4 text-brand-600"></i>
-              <span>+ Pelanggan</span>
-            </button>
-            <button onclick="navigateTo('bills')" class="min-h-[44px] px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 shadow-sm transition">
-              <i data-lucide="plus-circle" class="w-4 h-4"></i>
-              <span>Buat Tagihan</span>
-            </button>
           </div>
         </div>
 
@@ -431,6 +417,12 @@
               <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pemasukan Sukses</span>
               <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl"><i data-lucide="trending-up" class="w-5 h-5"></i></div>
             </div>
+            <select id="income-period" aria-label="Periode pemasukan sukses" onchange="setIncomePeriod(this.value)"
+              class="mb-2 w-full min-h-[40px] px-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg text-slate-700">
+              <option value="day">Harian (hari ini)</option>
+              <option value="week">Mingguan (mulai Senin)</option>
+              <option value="month">Bulanan (bulan ini)</option>
+            </select>
             <div class="text-2xl font-bold text-slate-900 truncate" id="stat-paid-amount">Rp 0</div>
             <p class="text-xs text-slate-500 mt-1" id="stat-paid-count">0 transaksi sukses</p>
           </div>
@@ -1536,12 +1528,17 @@
     function updateRoleUI() {
       const role = getEffectiveRole();
       document.body.dataset.role = role;
-      const countBadge = document.getElementById('badge-customers');
-      if (countBadge) countBadge.style.display = role === 'admin' ? '' : 'none';
+      ['badge-customers', 'badge-packages', 'badge-payments'].forEach(id => {
+        const badge = document.getElementById(id);
+        if (badge) badge.style.display = role === 'admin' ? '' : 'none';
+      });
+      const billsBadge = document.getElementById('badge-bills');
+      if (billsBadge) billsBadge.style.display = '';
       document.querySelectorAll('[data-nav],[data-bottom-nav]').forEach(el => {
         const v = el.dataset.nav || el.dataset.bottomNav;
         el.style.display = role === 'admin' || ROLE_MENU[role]?.includes(v) ? '' : 'none';
       });
+      syncAccessUI();
       const isAdmin = role === 'admin';
       const label = isAdmin ? 'ADMIN' : String(role || 'STAFF').toUpperCase();
 
@@ -2159,7 +2156,7 @@
 
     function handleMobileQuickAdd() {
       const map = {
-        dashboard: () => navigateTo('customers'),
+        dashboard: () => navigateTo(getEffectiveRole() === 'kasir' ? 'bills' : 'customers'),
         customers: () => {
           const el = document.getElementById('form-card-customer');
           if (el) el.classList.remove('hidden');
@@ -2435,10 +2432,7 @@
       const elUnpaidCnt = document.getElementById('stat-unpaid-count');
       if (elUnpaidCnt) elUnpaidCnt.textContent = `${unpaidBills.length} tagihan belum lunas`;
 
-      const elPaidAmt = document.getElementById('stat-paid-amount');
-      if (elPaidAmt) elPaidAmt.textContent = formatRupiah(pemasukanTotal);
-      const elPaidCnt = document.getElementById('stat-paid-count');
-      if (elPaidCnt) elPaidCnt.textContent = `${successPayments.length} transaksi sukses`;
+      renderIncomeCard();
 
       const elOpenTkt = document.getElementById('stat-open-tickets');
       if (elOpenTkt) elOpenTkt.textContent = String(openTickets);
@@ -4264,13 +4258,14 @@
   
     // HAK MENU & DASHBOARD PER PERAN
     var ROLE_MENU = {
-      kasir: ['dashboard', 'customers', 'packages', 'bills', 'payments', 'monitor', 'pesan'],
+      kasir: ['dashboard', 'customers', 'bills', 'payments', 'monitor', 'pesan'],
       cs: ['dashboard', 'customers', 'packages', 'bills', 'tickets', 'technicians', 'devices', 'monitor', 'pesan']
     };
     const baseNavigate = window.navigateTo;
     window.navigateTo = (view) => {
       const menu = ROLE_MENU[getEffectiveRole()];
       baseNavigate(menu && !menu.includes(view) ? 'dashboard' : view);
+      syncAccessUI();
     };
     const adminDashboard = window.renderDashboard;
     window.renderDashboard = () => {
@@ -4305,8 +4300,7 @@
         stats = stat('Diterima hari ini', sum(paid.filter(p => day(p.paid_at || p.created_at) === today))) +
           stat('Diterima bulan ini', sum(paid.filter(p => day(p.paid_at || p.created_at).slice(0, 7) === today.slice(0, 7)))) +
           stat('Tagihan belum lunas', due.length) + stat('Lewat jatuh tempo', due.filter(b => b.due_date < today).length);
-        actions = `<button onclick="quickAdd('bills','bill')" class="min-h-[44px] px-4 bg-brand-600 text-white rounded-xl text-sm font-semibold">+ Tambah Tagihan</button>
-          <button onclick="quickAdd('payments','payment')" class="min-h-[44px] px-4 bg-emerald-600 text-white rounded-xl text-sm font-semibold">+ Catat Pembayaran</button>` + go('pesan', 'Kirim tagihan');
+        actions = go('pesan', 'Kirim tagihan');
         title = 'Jatuh tempo terdekat';
         rows = due.slice(0, 10).map(b => `<span>${name(b.customer_id)}<br>${formatDate(b.due_date)}</span>
           <button onclick="quickPayBill('${b.id}')" class="min-h-[44px] px-3 border rounded-xl font-semibold">Bayar ${formatRupiah(b.total_amount - b.paid_amount)}</button>`);
@@ -4324,11 +4318,6 @@
         ${rows.map(r => `<div class="flex justify-between items-center gap-2 border-t py-2 text-sm">${r}</div>`).join('') || '<p class="text-sm">Tidak ada.</p>'}</div>`;
       if (role === 'kasir') panel.insertAdjacentHTML('beforeend', verifRecapHtml(appState.currentUser.id));
     };
-
-    function quickAdd(view, form) {
-      navigateTo(view);
-      document.getElementById(`form-card-${form}`).classList.remove('hidden');
-    }
 
     // PETA LOKASI PELANGGAN (Leaflet + OpenStreetMap)
     const LEAFLET_URL = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
@@ -4450,6 +4439,50 @@
         }
       });
       $('[data-q]').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); search(); } });
+    }
+
+    // PEMASUKAN SUKSES (harian, mingguan, bulanan)
+    function renderIncomeCard() {
+      let period = 'day';
+      try { period = localStorage.getItem('incomePeriod') || 'day'; } catch { /* penyimpanan tidak tersedia */ }
+      if (!['day', 'week', 'month'].includes(period)) period = 'day';
+      const select = document.getElementById('income-period');
+      if (select) select.value = period;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const start = period === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1).getTime()
+        : period === 'week' ? today - ((now.getDay() + 6) % 7) * 864e5 : today;
+      const list = appState.payments.filter(p => p.status === 'success' && new Date(p.paid_at || p.created_at).getTime() >= start);
+      const amount = document.getElementById('stat-paid-amount');
+      const count = document.getElementById('stat-paid-count');
+      if (amount) amount.textContent = formatRupiah(list.reduce((n, p) => n + Number(p.amount || 0), 0));
+      if (count) count.textContent = `${list.length} transaksi sukses ${{ day: 'hari ini', week: 'minggu ini', month: 'bulan ini' }[period]}`;
+    }
+
+    function setIncomePeriod(value) {
+      try { localStorage.setItem('incomePeriod', value); } catch { /* abaikan */ }
+      renderIncomeCard();
+    }
+
+    // MENU, BADGE, DAN TOMBOL TAMBAH SESUAI HAK AKSES
+    var ADD_VIEWS = {
+      admin: ['dashboard', 'customers', 'packages', 'bills', 'payments', 'tickets', 'technicians', 'devices', 'users'],
+      kasir: ['dashboard', 'bills', 'payments'],
+      cs: ['dashboard', 'customers', 'tickets']
+    };
+    function syncAccessUI() {
+      const role = getEffectiveRole();
+      const visible = el => el.style.display !== 'none';
+      document.querySelectorAll('aside p.uppercase').forEach(heading => {
+        if (!heading.nextElementSibling?.matches('[data-nav]')) return;
+        let node = heading.nextElementSibling, any = false;
+        while (node && !node.matches('p.uppercase')) { if (node.matches('[data-nav]') && visible(node)) any = true; node = node.nextElementSibling; }
+        heading.style.display = any ? '' : 'none';
+      });
+      const bottom = document.querySelector('.bottom-nav-safe > div');
+      if (bottom) bottom.style.gridTemplateColumns = `repeat(${[...bottom.children].filter(visible).length}, minmax(0, 1fr))`;
+      const quickAdd = document.getElementById('mobile-quick-add-btn');
+      if (quickAdd) quickAdd.style.display = ADD_VIEWS[role]?.includes(appState.activeView) ? '' : 'none';
     }
 
     // VERIFIKASI LUNAS
