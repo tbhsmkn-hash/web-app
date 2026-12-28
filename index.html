@@ -240,10 +240,6 @@
         <button onclick="refreshAllData()" aria-label="Sinkronkan Data" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 rounded-xl transition" title="Sinkronkan Supabase">
           <i data-lucide="refresh-cw" class="w-5 h-5"></i>
         </button>
-        <button id="mobile-quick-add-btn" onclick="handleMobileQuickAdd()" class="min-h-[44px] px-3.5 py-2 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white text-xs font-semibold rounded-xl shadow-sm flex items-center gap-1.5 transition">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span id="mobile-quick-add-label">Tambah</span>
-        </button>
       </div>
     </header>
 
@@ -2218,43 +2214,6 @@
       const card = document.getElementById(cardId);
       if (!card) return;
       card.classList.toggle('hidden');
-    }
-
-    function handleMobileQuickAdd() {
-      const map = {
-        dashboard: () => navigateTo(getEffectiveRole() === 'kasir' ? 'bills' : 'customers'),
-        customers: () => {
-          const el = document.getElementById('form-card-customer');
-          if (el) el.classList.remove('hidden');
-        },
-        packages: () => {
-          const el = document.getElementById('form-card-package');
-          if (el) el.classList.remove('hidden');
-        },
-        bills: () => {
-          const el = document.getElementById('form-card-bill');
-          if (el) el.classList.remove('hidden');
-        },
-        payments: () => {
-          const el = document.getElementById('form-card-payment');
-          if (el) el.classList.remove('hidden');
-        },
-        tickets: () => {
-          const el = document.getElementById('form-card-ticket');
-          if (el) el.classList.remove('hidden');
-        },
-        technicians: () => {
-          const el = document.getElementById('form-card-technician');
-          if (el) el.classList.remove('hidden');
-        },
-        devices: () => {
-          const el = document.getElementById('form-card-device');
-          if (el) el.classList.remove('hidden');
-        },
-        users: () => toggleFormCard('form-card-staff')
-      };
-      const fn = map[appState.activeView];
-      if (fn) fn();
     }
 
     function navigateTo(viewName) {
