@@ -1,19 +1,17 @@
 <!DOCTYPE html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mitraberkah Manage</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0f2d5c">
-  <link rel="icon" href="icon-192.png">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mitra</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f2d5c">
+    <link rel="icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -37,13 +35,10 @@
       }
     }
   </script>
-
   <!-- Lucide Icons CDN -->
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
-
   <!-- Supabase JS Client v2 CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-
   <style>
     /* Mencegah auto-zoom saat tap input di iOS Safari & Android Chrome */
     @media (max-width: 1023px) {
@@ -101,7 +96,6 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white overflow-x-hidden">
-
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-16 lg:top-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
@@ -388,7 +382,7 @@
       <section id="view-dashboard" class="view-section space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Dashboard Mitra Billing</h2>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Dashboard Billing</h2>
             <p class="text-xs sm:text-sm text-slate-500">Ringkasan operasional jaringan, pelanggan, dan tagihan real-time dari Supabase.</p>
           </div>
         </div>
@@ -1418,8 +1412,6 @@
     document.addEventListener('click', ev => {
       const btn = ev.target.closest('button[data-page-key]');
       if (btn && !btn.disabled) changeEntityPage(btn.dataset.pageKey, btn.dataset.page);
-      const delBtn = ev.target.closest('button[data-delete-table]');
-      if (delBtn) confirmDeleteRecord(delBtn.dataset.deleteTable, delBtn.dataset.deleteId, delBtn.dataset.deleteLabel);
     });
     function setEntityStatusFilter(entityKey, statusVal) {
       appState.pagination[entityKey].status = statusVal;
@@ -1626,7 +1618,7 @@
         ? `<button type="button" onclick="${onEdit}" title="Edit Data (Khusus Admin)" aria-label="Edit Data" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-600 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>`
         : '';
       const deleteBtn = canManage
-        ? `<button type="button" data-delete-table="${escapeHtml(table)}" data-delete-id="${escapeHtml(id)}" data-delete-label="${escapeHtml(label)}" title="Hapus Data (Khusus Admin)" aria-label="Hapus Data" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
+        ? `<button type="button" onclick="confirmDeleteRecord('${table}', '${id}', '${escapeHtml(label)}')" title="Hapus Data (Khusus Admin)" aria-label="Hapus Data" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
         : '';
       return `<div class="inline-flex items-center gap-1">${viewBtn}${editBtn}${deleteBtn}</div>`;
     }
@@ -1972,9 +1964,7 @@
 
       await writeActivityLog(`UPDATE_${ctx.table.toUpperCase()}`, ctx.table, ctx.id, payload);
 
-      const statusChanged = ctx.previousStatus !== undefined && updatedRow?.status !== ctx.previousStatus;
-      const pppoeChanged = ctx.previousPppoe !== undefined && (updatedRow?.pppoe_username || null) !== (ctx.previousPppoe || null);
-      if (ctx.table === 'customers' && updatedRow && (statusChanged || pppoeChanged) && (updatedRow.status === 'suspended' || updatedRow.status === 'active')) {
+      if (ctx.table === 'customers' && updatedRow && (updatedRow.status === 'suspended' || updatedRow.status === 'active')) {
         const routerCfg = getRouterControlConfig();
         if (routerCfg.autoSync && routerCfg.webhookUrl) {
           await syncCustomerRouterIsolation(updatedRow, updatedRow.status, { silentIfUnconfigured: true });
@@ -2037,7 +2027,7 @@
           ? 'w-2 h-2 rounded-full bg-emerald-500 shrink-0'
           : 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
       }
-      if (txt) txt.textContent = labelText || (connected ? 'Terhubung Supabase' : 'Koneksi Bermasalah');
+      if (txt) txt.textContent = labelText || (connected ? 'Terhubung' : 'Koneksi Bermasalah');
     }
 
     function toggleRlsBanner(show, detailMsg) {
@@ -2184,14 +2174,12 @@
       toggleAuthModal(false);
       showToast('Berhasil masuk ke Mitraberkah Manage!', 'success');
       await refreshAllData();
-      startAutoNotifWatchers();
     }
 
     async function handleLogout() {
-      if (typeof stopAutoNotifWatchers === 'function') stopAutoNotifWatchers();
       await db.auth.signOut();
       appState.currentUser = null;
-      appState.currentRole = 'none';
+      appState.currentRole = 'cs';
       updateSessionUI();
       location.reload();
     }
@@ -2289,25 +2277,15 @@
       if (['none', 'teknisi', 'pelanggan'].includes(getEffectiveRole())) return renderPortal();
       showPortal(false);
       try {
-        const fetchAllRows = async (table, orderCol = 'created_at', ascending = false) => {
-          const all = [];
-          const chunk = 500;
-          for (let from = 0; ; from += chunk) {
-            const { data, error } = await db.from(table).select('*').order(orderCol, { ascending }).range(from, from + chunk - 1);
-            if (error) return { data: all, error };
-            all.push(...(data || []));
-            if (!data || data.length < chunk) return { data: all, error: null };
-          }
-        };
         const results = await Promise.all([
-          fetchAllRows('customers'),
-          fetchAllRows('packages'),
-          fetchAllRows('bills'),
-          fetchAllRows('payments'),
-          fetchAllRows('tickets'),
-          fetchAllRows('technicians'),
-          fetchAllRows('devices'),
-          fetchAllRows('users'),
+          db.from('customers').select('*').order('created_at', { ascending: false }),
+          db.from('packages').select('*').order('created_at', { ascending: false }),
+          db.from('bills').select('*').order('created_at', { ascending: false }),
+          db.from('payments').select('*').order('created_at', { ascending: false }),
+          db.from('tickets').select('*').order('created_at', { ascending: false }),
+          db.from('technicians').select('*').order('created_at', { ascending: false }),
+          db.from('devices').select('*').order('created_at', { ascending: false }),
+          db.from('users').select('*').order('created_at', { ascending: false }),
           db.from('logs').select('*').order('created_at', { ascending: false }).limit(50),
           db.from('system_config').select('*')
         ]);
@@ -2355,7 +2333,7 @@
         setBadge('badge-devices', appState.devices.length);
 
         populateDropdowns();
-        if (appState.activeView !== 'dashboard') renderDashboard();
+        renderDashboard();
         renderCurrentSection();
         lucide.createIcons();
       } catch (err) {
@@ -2552,7 +2530,7 @@
         ['Nama Lengkap', c.full_name],
         ['No. HP / WA', c.phone],
         ['Alamat', c.address],
-        ['Koordinat', c.latitude != null && c.longitude != null && c.latitude !== '' && c.longitude !== '' ? `${c.latitude}, ${c.longitude}` : 'Belum diatur'],
+        ['Koordinat', c.latitude && c.longitude ? `${c.latitude}, ${c.longitude}` : 'Belum diatur'],
         ['Dicatat oleh', appState.users.find(u => u.id === c.created_by)?.full_name || '-'],
         ['ONT', appState.devices.filter(d => d.customer_id === c.id).map(d => [d.brand, d.model, d.serial_number && `SN ${d.serial_number}`, d.pon_type, d.rx_power_dbm != null && `${d.rx_power_dbm} dBm`].filter(Boolean).join(' ')).join('; ') || '-'],
         ['Zona / Area', c.area_zone || '-'],
@@ -2569,8 +2547,6 @@
       openEditModal({
         table: 'customers',
         id: c.id,
-        previousStatus: c.status,
-        previousPppoe: c.pppoe_username || null,
         title: `Edit Pelanggan: ${c.full_name}`,
         subtitle: `Kode ${c.customer_code}`,
         fields: [
@@ -2723,7 +2699,7 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       const payload = {
-        customer_code: (fd.get('customer_code') || '').trim(),
+        customer_code: '',
         full_name: fd.get('full_name').trim(),
         phone: fd.get('phone').trim(),
         address: fd.get('address').trim(),
@@ -2784,18 +2760,14 @@
       const d = String(now.getDate()).padStart(2, '0');
       const lastDay = new Date(y, now.getMonth() + 1, 0).getDate();
 
-      const rules = appState.configs.billing_rules || {};
-      const invPrefix = String(rules.invoice_prefix || 'INV').trim() || 'INV';
       const invInput = document.getElementById('bill-invoice-input');
-      if (invInput) invInput.value = `${invPrefix}-${y}${m}-${Math.floor(1000 + Math.random() * 9000)}`;
+      if (invInput) invInput.value = `INV-${y}${m}-${Math.floor(1000 + Math.random() * 9000)}`;
       const pStart = document.getElementById('bill-period-start');
       if (pStart) pStart.value = `${y}-${m}-01`;
       const pEnd = document.getElementById('bill-period-end');
       if (pEnd) pEnd.value = `${y}-${m}-${String(lastDay).padStart(2, '0')}`;
-      const graceDays = Number(rules.grace_period_days ?? 10);
-      const dueDay = Math.min(lastDay, Math.max(1, Number.isFinite(graceDays) ? graceDays : 10));
       const due = document.getElementById('bill-due-date');
-      if (due) due.value = `${y}-${m}-${String(dueDay).padStart(2, '0')}`;
+      if (due) due.value = `${y}-${m}-10`;
 
       const payCode = document.getElementById('payment-code-input');
       if (payCode) payCode.value = `PAY-${y}${m}${d}-${Math.floor(100 + Math.random() * 900)}`;
@@ -2831,10 +2803,7 @@
       const cust = appState.customers.find(c => c.id === customerId);
       const subtotal = Number(fd.get('subtotal') || 0);
       const discount = Number(fd.get('discount') || 0);
-      const taxable = Math.max(0, subtotal - discount);
-      const taxPercent = Number(appState.configs.billing_rules?.tax_percent || 0);
-      const taxAmount = taxPercent > 0 ? Math.round((taxable * taxPercent) / 100) : 0;
-      const total = taxable + taxAmount;
+      const total = Math.max(0, subtotal - discount);
 
       const payload = {
         invoice_number: fd.get('invoice_number').trim(),
@@ -2845,7 +2814,7 @@
         due_date: fd.get('due_date'),
         subtotal,
         discount,
-        tax_amount: taxAmount,
+        tax_amount: 0,
         total_amount: total,
         paid_amount: 0,
         status: 'unpaid'
@@ -2864,77 +2833,80 @@
       await refreshAllData();
     }
 
-    async function quickPayBill(billId) {
-      const bill = appState.bills.find(b => b.id === billId);
-      if (!bill) return;
-      if (['paid', 'void'].includes(bill.status)) {
-        return showToast(`Tagihan ${bill.invoice_number} berstatus ${bill.status} dan tidak dapat dibayar.`, 'error');
-      }
-      const sisa = Math.max(0, Number(bill.total_amount) - Number(bill.paid_amount || 0));
-      if (sisa <= 0) return;
-      if (!['admin', 'kasir'].includes(getEffectiveRole())) return showToast('Hanya admin atau kasir.', 'error');
-      if (!await askConfirm({ title: 'Terima pembayaran tunai', message: `Lunasi ${bill.invoice_number} sebesar ${formatRupiah(sisa)}?`, okText: 'Ya, Lunasi' })) return;
+    const payingBills = new Set();
 
-      const payCode = `PAY-${Date.now().toString().slice(-8)}-${Math.floor(100 + Math.random() * 900)}`;
-      const { error } = await db.from('payments').insert({
-        payment_code: payCode,
-        bill_id: bill.id,
-        customer_id: bill.customer_id,
-        received_by: appState.currentUser?.id || null,
-        amount: sisa,
-        payment_method: 'cash',
-        status: 'success',
-        paid_at: new Date().toISOString(),
-        notes: 'Pelunasan cepat dari daftar tagihan'
-      });
-
-      if (error) {
-        showToast(`Gagal memproses pembayaran cepat: ${error.message}`, 'error');
-        return;
-      }
-      await writeActivityLog('QUICK_PAY_BILL', 'bills', bill.id, { amount: sisa });
-      showToast(`Tagihan ${bill.invoice_number} berhasil dilunasi!`, 'success');
-      await refreshAllData();
+    async function fetchFreshBill(billId) {
+      const { data, error } = await db.from('bills').select('id,invoice_number,customer_id,total_amount,paid_amount,status').eq('id', billId).single();
+      if (error || !data) return null;
+      const local = appState.bills.find(b => b.id === billId);
+      if (local) Object.assign(local, data);
+      return data;
     }
 
-    // 12. CRUD PEMBAYARAN (PAYMENTS)
-    function autoFillPaymentAmount(billId) {
-      const bill = appState.bills.find(b => b.id === billId);
-      if (!bill) return;
-      const sisa = Math.max(0, Number(bill.total_amount || 0) - Number(bill.paid_amount || 0));
-      const amtInput = document.getElementById('payment-amount-input');
-      if (amtInput) amtInput.value = sisa;
+    async function quickPayBill(billId) {
+      if (payingBills.has(billId)) return;
+      if (!['admin', 'kasir'].includes(getEffectiveRole())) return showToast('Hanya admin atau kasir.', 'error');
+      payingBills.add(billId);
+      try {
+        const bill = await fetchFreshBill(billId);
+        if (!bill) return showToast('Tagihan tidak ditemukan. Muat ulang data.', 'error');
+        const sisa = Math.max(0, Number(bill.total_amount) - Number(bill.paid_amount || 0));
+        if (['paid', 'void'].includes(bill.status) || sisa <= 0) {
+          showToast(`Tagihan ${bill.invoice_number} sudah ${bill.status === 'void' ? 'dibatalkan' : 'lunas'}. Data diperbarui.`, 'info');
+          return await refreshAllData();
+        }
+        if (!await askConfirm({ title: 'Terima pembayaran tunai', message: `Lunasi ${bill.invoice_number} sebesar ${formatRupiah(sisa)}?`, okText: 'Ya, Lunasi' })) return;
+
+        const payCode = `PAY-${Date.now().toString().slice(-6)}`;
+        const { error } = await db.from('payments').insert({
+          payment_code: payCode,
+          bill_id: bill.id,
+          customer_id: bill.customer_id,
+          received_by: appState.currentUser?.id || null,
+          amount: sisa,
+          payment_method: 'cash',
+          status: 'success',
+          paid_at: new Date().toISOString(),
+          notes: 'Pelunasan cepat dari daftar tagihan'
+        });
+        if (error) {
+          showToast(`Pembayaran ditolak: ${error.message}`, 'error');
+          return await refreshAllData();
+        }
+        await writeActivityLog('QUICK_PAY_BILL', 'bills', bill.id, { amount: sisa });
+        showToast(`Tagihan ${bill.invoice_number} berhasil dilunasi!`, 'success');
+        await refreshAllData();
+      } finally {
+        payingBills.delete(billId);
+      }
     }
 
     async function handleCreatePayment(e) {
       e.preventDefault();
       const fd = new FormData(e.target);
       const billId = fd.get('bill_id');
-      const bill = appState.bills.find(b => b.id === billId);
-      if (!bill) {
+      if (!appState.bills.find(b => b.id === billId)) {
         showToast('Silakan pilih tagihan terlebih dahulu.', 'error');
         return;
       }
-
-      if (['paid', 'void'].includes(bill.status)) {
-        return showToast(`Tagihan ${bill.invoice_number} berstatus ${bill.status} dan tidak dapat menerima pembayaran.`, 'error');
-      }
-      const amount = Number(fd.get('amount'));
-      const sisa = Math.max(0, Number(bill.total_amount || 0) - Number(bill.paid_amount || 0));
-      if (!Number.isFinite(amount) || amount <= 0) {
-        return showToast('Nominal pembayaran harus lebih dari 0.', 'error');
-      }
-      if (sisa > 0 && amount > sisa) {
-        return showToast(`Nominal melebihi sisa tagihan (${formatRupiah(sisa)}).`, 'error');
-      }
+      const bill = await fetchFreshBill(billId);
+      if (!bill) return showToast('Tagihan tidak ditemukan. Muat ulang data.', 'error');
 
       const status = fd.get('status') || 'success';
+      if (status === 'success') {
+        const sisa = Math.max(0, Number(bill.total_amount) - Number(bill.paid_amount || 0));
+        if (['paid', 'void'].includes(bill.status) || sisa <= 0) {
+          showToast(`Tagihan ${bill.invoice_number} sudah ${bill.status === 'void' ? 'dibatalkan' : 'lunas'}. Data diperbarui.`, 'info');
+          return await refreshAllData();
+        }
+        if (Number(fd.get('amount')) > sisa) return showToast(`Nominal melebihi sisa tagihan (sisa ${formatRupiah(sisa)}).`, 'error');
+      }
       const payload = {
         payment_code: fd.get('payment_code').trim(),
         bill_id: billId,
         customer_id: bill.customer_id,
         received_by: appState.currentUser?.id || null,
-        amount,
+        amount: Number(fd.get('amount')),
         payment_method: fd.get('payment_method'),
         status,
         paid_at: status === 'success' ? new Date().toISOString() : null,
@@ -2944,6 +2916,7 @@
       const { data, error } = await db.from('payments').insert(payload).select().single();
       if (error) {
         showToast(`Gagal mencatat pembayaran: ${error.message}`, 'error');
+        await refreshAllData();
         return;
       }
 
@@ -3204,11 +3177,9 @@
               <p class="text-[11px] text-rose-600 font-medium mt-1">Jatuh tempo: ${formatDate(b.due_date)}</p>
             </div>
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-              ${!['paid', 'void'].includes(b.status)
+              ${b.status !== 'paid'
                 ? `<button onclick="quickPayBill('${b.id}')" class="flex-1 min-h-[40px] px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition">Bayar Lunas</button>`
-                : b.status === 'paid'
-                  ? `<span class="text-xs font-semibold text-emerald-600">Lunas</span>`
-                  : `<span class="text-xs font-semibold text-slate-400">Dibatalkan</span>`
+                : `<span class="text-xs font-semibold text-emerald-600">Lunas</span>`
               }
               ${renderActionButtons({
                 table: 'bills',
@@ -3242,7 +3213,7 @@
             <td class="px-4 py-3.5">${renderStatusBadge(b.status)}</td>
             <td class="px-4 py-3.5 text-right">
               <div class="inline-flex items-center gap-1.5">
-                ${!['paid', 'void'].includes(b.status)
+                ${b.status !== 'paid'
                   ? `<button onclick="quickPayBill('${b.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold transition">Bayar</button>`
                   : ''
                 }
@@ -3299,15 +3270,11 @@
           },
           { name: 'notes', label: 'Catatan', value: p.notes || '', fullWidth: true }
         ],
-        buildPayload: (fd) => {
-          const nextStatus = fd.get('status');
-          return {
-            amount: Number(fd.get('amount')),
-            status: nextStatus,
-            paid_at: nextStatus === 'success' ? (p.paid_at || new Date().toISOString()) : null,
-            notes: fd.get('notes').trim() || null
-          };
-        }
+        buildPayload: (fd) => ({
+          amount: Number(fd.get('amount')),
+          status: fd.get('status'),
+          notes: fd.get('notes').trim() || null
+        })
       });
     }
 
@@ -3642,25 +3609,8 @@
         id: d.id,
         title: `Edit Perangkat: ${d.device_code}`,
         fields: [
-          {
-            name: 'device_type', label: 'Jenis Perangkat *', type: 'select', value: d.device_type, required: true,
-            options: [
-              { value: 'Router', label: 'Router MikroTik' },
-              { value: 'ONT', label: 'ONT / ONU' },
-              { value: 'OLT', label: 'OLT' },
-              { value: 'Switch', label: 'Switch' },
-              { value: 'Access Point', label: 'Access Point' }
-            ]
-          },
-          {
-            name: 'status', label: 'Status', type: 'select', value: d.status,
-            options: [
-              { value: 'active', label: 'Active' },
-              { value: 'suspended', label: 'Suspended' },
-              { value: 'pending', label: 'Pending' },
-              { value: 'closed', label: 'Closed / Rusak' }
-            ]
-          },
+          { name: 'device_type', label: 'Jenis Perangkat *', value: d.device_type, required: true },
+          { name: 'status', label: 'Status', value: d.status },
           { name: 'brand', label: 'Merek', value: d.brand || '' },
           { name: 'model', label: 'Model', value: d.model || '' },
           { name: 'ip_address', label: 'IP / Host Router', value: d.ip_address || '' },
@@ -4229,9 +4179,8 @@
       const err = [t, c, b, p, pk].find(r => r.error)?.error;
       if (err) return wrap(head('Gagal memuat') + box(escapeHtml(err.message)));
       const e = escapeHtml;
-      const extraQuery = db.from(role === 'teknisi' ? 'monitor_status' : 'messages').select('*')
-        .order(role === 'teknisi' ? 'online' : 'created_at', { ascending: role === 'teknisi' });
-      const extra = (await (role === 'teknisi' ? extraQuery : extraQuery.limit(50))).data || [];
+      const extra = (await db.from(role === 'teknisi' ? 'monitor_status' : 'messages').select('*')
+        .order(role === 'teknisi' ? 'online' : 'created_at', { ascending: role === 'teknisi' }).limit(50)).data || [];
 
       if (role === 'teknisi') {
         const devs = (await db.from('devices').select('*')).data || [];
@@ -4247,7 +4196,7 @@
         const taskCard = x => {
           const u = c.data.find(v => v.id === x.customer_id) || {};
           const phone = String(u.phone || '').replace(/\D/g, '').replace(/^0/, '62');
-          const map = u.latitude != null && u.longitude != null && u.latitude !== '' && u.longitude !== '' ? `${u.latitude},${u.longitude}` : u.address;
+          const map = u.latitude && u.longitude ? `${u.latitude},${u.longitude}` : u.address;
           const [pLabel, pTone, pBorder] = PRIORITY[x.priority] || PRIORITY.low;
           return `<article class="min-w-0 bg-white rounded-3xl shadow-sm ring-1 ring-slate-200/70 border-l-4 ${pBorder} p-4 space-y-3">
             <div class="flex flex-wrap items-start justify-between gap-2"><h3 class="font-bold text-slate-900 break-words">${e(x.subject)}</h3>
@@ -4278,7 +4227,6 @@
               ${tile('Selesai', done.length, 'total tiket')}
             </div>
           </header>
-          ${techTicketNotifHtml(open, c.data)}
           ${techRegisterBox(c.data, devs, pk.data)}
           <section class="min-w-0 space-y-3"><h2 class="font-bold text-slate-900 px-1">Tugas saya</h2>
             ${open.map(taskCard).join('') || card('<p class="text-sm text-slate-500">Tidak ada tugas aktif. Selamat beristirahat!</p>')}</section>
@@ -4363,7 +4311,6 @@
       await resolveCurrentUserRole();
       updateSessionUI();
       await refreshAllData();
-      startAutoNotifWatchers();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -4399,13 +4346,6 @@
       [...view.children].forEach(c => c.style.display = (c === panel) === special ? '' : 'none');
       if (!special) {
         adminDashboard();
-        let notifBox = document.getElementById('admin-verif-notif');
-        if (!notifBox) {
-          notifBox = document.createElement('div');
-          notifBox.id = 'admin-verif-notif';
-          view.appendChild(notifBox);
-        }
-        notifBox.innerHTML = adminVerifNotifHtml();
         let recap = document.getElementById('verif-recap');
         if (!recap) { recap = document.createElement('div'); recap.id = 'verif-recap'; view.appendChild(recap); }
         recap.innerHTML = verifRecapHtml(null);
@@ -4462,7 +4402,7 @@
 
     async function openMapPicker({ lat, lng, onPick }) {
       try { await loadLeaflet(); } catch (err) { return showToast(err.message, 'error'); }
-      let point = lat !== '' && lat != null && lng !== '' && lng != null ? { lat: Number(lat), lng: Number(lng) } : null;
+      let point = lat && lng ? { lat: Number(lat), lng: Number(lng) } : null;
       const root = document.createElement('div');
       root.className = 'fixed inset-0 z-[60] bg-white flex flex-col';
       root.setAttribute('role', 'dialog');
@@ -4676,7 +4616,7 @@
       const total = list.reduce((n, g) => g.sums.map((v, i) => n[i] + v), [0, 0, 0]);
       return `<section class="mt-4 bg-white border border-slate-200 rounded-2xl p-4">
         <h2 class="font-bold">${onlyId ? 'Verifikasi Lunas Saya' : 'Rekap Verifikasi Lunas per Verifikator'}</h2>
-        <p class="text-xs text-slate-500 mb-2">Jumlah pelanggan unik per verifikator (baris Total menghitung pelanggan unik gabungan). Minggu dimulai hari Senin.</p>
+        <p class="text-xs text-slate-500 mb-2">Jumlah pelanggan unik yang pembayarannya diverifikasi. Minggu dimulai hari Senin.</p>
         <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs text-slate-500">
           <th class="px-3 py-2">Verifikator</th><th class="px-3 py-2 text-center">Hari ini</th><th class="px-3 py-2 text-center">Minggu ini</th><th class="px-3 py-2 text-center">Bulan ini</th></tr></thead>
           <tbody class="divide-y divide-slate-100">${list.map(g => `<tr><td class="px-3 py-2"><div class="font-semibold">${escapeHtml(g.name)}</div>
@@ -4730,13 +4670,13 @@
         <div>${lab('Jenis PON')}<select name="pon_type" class="${f}"><option value="">-</option><option>GPON</option><option>EPON</option><option>XGS-PON</option></select></div>
         <div>${lab('Redaman Rx (dBm)')}<input name="rx_power_dbm" type="number" step="0.01" min="-60" max="10" placeholder="-20.5" class="${f}"></div>
         <div>${lab('Catatan pemasangan')}<textarea name="location_note" maxlength="300" class="${f}"></textarea></div>
-        <button type="submit" class="min-h-[48px] w-full rounded-xl bg-blue-900 text-white font-semibold">Simpan</button></form>`;
+        <button class="min-h-[48px] w-full rounded-xl bg-blue-900 text-white font-semibold">Simpan</button></form>`;
       document.body.appendChild(root);
       const form = root.querySelector('form');
       root.querySelector('[data-close]').onclick = () => root.remove();
       form.onsubmit = async ev => {
         ev.preventDefault();
-        const button = form.querySelector('button[type="submit"]');
+        const button = form.querySelector('button:last-of-type');
         button.disabled = true;
         const { data, error } = await db.rpc('tech_register_customer', { p: Object.fromEntries(new FormData(form)) });
         button.disabled = false;
@@ -4803,6 +4743,27 @@
       }
     }
 
+    // SEGARKAN DATA UANG: status lunas dari perangkat lain tampil tanpa menunggu muat ulang manual
+    let moneyRefreshAt = 0;
+    async function refreshMoneyData() {
+      if (!appState.currentUser || !['admin', 'kasir', 'cs'].includes(getEffectiveRole())) return;
+      if (document.visibilityState !== 'visible' || Date.now() - moneyRefreshAt < 15000) return;
+      moneyRefreshAt = Date.now();
+      const [bills, payments] = await Promise.all([
+        db.from('bills').select('*').order('created_at', { ascending: false }),
+        db.from('payments').select('*').order('created_at', { ascending: false })
+      ]);
+      if (bills.error || payments.error) return;
+      appState.bills = bills.data || [];
+      appState.payments = payments.data || [];
+      const bb = document.getElementById('badge-bills'); if (bb) bb.textContent = String(appState.bills.length);
+      const pb = document.getElementById('badge-payments'); if (pb) pb.textContent = String(appState.payments.length);
+      if (['dashboard', 'bills', 'payments'].includes(appState.activeView)) renderCurrentSection();
+    }
+    document.addEventListener('visibilitychange', refreshMoneyData);
+    window.addEventListener('online', refreshMoneyData);
+    setInterval(refreshMoneyData, 60000);
+
     // PAGINATION 20 DATA PER HALAMAN
     [['packages', 'renderPackages'], ['technicians', 'renderTechnicians'], ['tickets', 'renderTickets'],
      ['devices', 'renderDevices'], ['users', 'renderUsers'], ['logs', 'renderLogs']].forEach(([key, name]) => {
@@ -4845,340 +4806,6 @@
       }).observe(card, { attributes: true, attributeFilter: ['class'] });
     });
   
-    // =========================================================
-    // NOTIFIKASI OTOMATIS (ADMIN VERIFIKASI LUNAS & TEKNISI TIKET)
-    // =========================================================
-    const notifState = {
-      channel: null,
-      pollTimer: null,
-      activeKey: null,
-      adminOnlyKasir: true,
-      knownAdminPaymentIds: null,
-      knownTechTicketIds: null,
-      busyRefresh: false
-    };
-
-    function formatDateTimeId(val) {
-      if (!val) return '-';
-      const d = new Date(val);
-      if (Number.isNaN(d.getTime())) return String(val);
-      return d.toLocaleString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      });
-    }
-
-    function getNotifStorageKey(prefix) {
-      return `${prefix}_${appState.currentUser?.id || 'anon'}`;
-    }
-
-    function loadReadIds(prefix) {
-      try {
-        const raw = localStorage.getItem(getNotifStorageKey(prefix));
-        const arr = raw ? JSON.parse(raw) : [];
-        return new Set(Array.isArray(arr) ? arr : []);
-      } catch {
-        return new Set();
-      }
-    }
-
-    function saveReadIds(prefix, idSet) {
-      try {
-        const arr = [...idSet].slice(-500);
-        localStorage.setItem(getNotifStorageKey(prefix), JSON.stringify(arr));
-      } catch { /* abaikan jika storage penuh/diblokir */ }
-    }
-
-    function notifyBrowserIfAllowed(title, body) {
-      try {
-        if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification(title, { body });
-        }
-      } catch { /* abaikan */ }
-    }
-
-    function requestNotifPermission(btnEl) {
-      if (!('Notification' in window)) return showToast('Browser ini tidak mendukung notifikasi desktop.', 'info');
-      Notification.requestPermission().then(res => {
-        if (res === 'granted') {
-          showToast('Notifikasi browser diaktifkan.', 'success');
-          if (btnEl) btnEl.remove();
-        } else {
-          showToast('Izin notifikasi tidak diberikan.', 'info');
-        }
-      });
-    }
-
-    function getAdminVerifiedPaymentsSorted(onlyKasir = notifState.adminOnlyKasir) {
-      const userMap = new Map(appState.users.map(u => [u.id, u]));
-      const verified = appState.payments.filter(p => p.status === 'success');
-      const filtered = onlyKasir
-        ? verified.filter(p => userMap.get(p.received_by)?.role === 'kasir')
-        : verified;
-      return filtered.sort((a, b) => {
-        const ta = new Date(a.paid_at || a.created_at || 0).getTime();
-        const tb = new Date(b.paid_at || b.created_at || 0).getTime();
-        return tb - ta;
-      });
-    }
-
-    function adminVerifNotifHtml() {
-      if (!isAdminRole()) return '';
-      const readIds = loadReadIds('admin_verif_read');
-      const allKasir = getAdminVerifiedPaymentsSorted(true);
-      const list = getAdminVerifiedPaymentsSorted(notifState.adminOnlyKasir);
-      const unreadCount = list.filter(p => !readIds.has(p.id)).length;
-      const shown = list.slice(0, 12);
-
-      const userMap = new Map(appState.users.map(u => [u.id, u]));
-      const custMap = new Map(appState.customers.map(c => [c.id, c]));
-      const billMap = new Map(appState.bills.map(b => [b.id, b]));
-
-      const canAskPerm = 'Notification' in window && Notification.permission === 'default';
-      const rowsHtml = shown.map((p, idx) => {
-        const verifier = userMap.get(p.received_by);
-        const cust = custMap.get(p.customer_id);
-        const bill = billMap.get(p.bill_id);
-        const isUnread = !readIds.has(p.id);
-        const roleLabel = verifier?.role ? verifier.role.toUpperCase() : 'STAF';
-        const vName = verifier?.full_name || p.verifier_name || (p.received_by ? 'Pengguna dihapus' : 'Tanpa verifikator');
-        const ts = p.paid_at || p.created_at;
-        return `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border ${isUnread ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50/60 border-slate-100'}">
-            <div class="min-w-0 flex items-start gap-2.5">
-              <span class="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold ${isUnread ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'}">${idx + 1}</span>
-              <div class="min-w-0">
-                <p class="text-xs sm:text-sm font-semibold text-slate-900 break-words">
-                  ${isUnread ? '<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">BARU</span>' : ''}
-                  ${escapeHtml(cust?.full_name || '-')} — <span class="text-emerald-700 font-bold">${formatRupiah(p.amount)}</span>
-                </p>
-                <p class="text-[11px] text-slate-600">
-                  Invoice <span class="font-mono">${escapeHtml(bill?.invoice_number || '-')}</span> • Diverifikasi <strong>${escapeHtml(vName)}</strong>
-                  <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-700 text-[10px] font-semibold">${escapeHtml(roleLabel)}</span>
-                </p>
-              </div>
-            </div>
-            <div class="text-left sm:text-right shrink-0 pl-8 sm:pl-0">
-              <p class="text-[11px] font-mono font-semibold text-slate-700">${formatDateTimeId(ts)}</p>
-              <p class="text-[10px] uppercase text-slate-400">${escapeHtml(p.payment_method || '-')}</p>
-            </div>
-          </div>`;
-      }).join('');
-
-      return `
-        <section class="mt-4 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div>
-              <h2 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                <span>Notifikasi Verifikasi Lunas</span>
-                ${unreadCount ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold">${unreadCount} baru</span>` : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-semibold">Semua terbaca</span>'}
-              </h2>
-              <p class="text-xs text-slate-500">Diurutkan otomatis berdasarkan waktu verifikasi terbaru (${notifState.adminOnlyKasir ? 'khusus kasir' : 'semua verifikator'}).</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="toggleAdminNotifFilter(true)" class="min-h-[34px] px-3 rounded-lg text-xs font-semibold border transition ${notifState.adminOnlyKasir ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">Kasir (${allKasir.length})</button>
-              <button type="button" onclick="toggleAdminNotifFilter(false)" class="min-h-[34px] px-3 rounded-lg text-xs font-semibold border transition ${!notifState.adminOnlyKasir ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">Semua</button>
-              ${unreadCount ? `<button type="button" onclick="markAdminNotifRead()" class="min-h-[34px] px-3 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">Tandai Dibaca</button>` : ''}
-              ${canAskPerm ? `<button type="button" onclick="requestNotifPermission(this)" class="min-h-[34px] px-3 rounded-lg text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 transition">Aktifkan Notif Browser</button>` : ''}
-            </div>
-          </div>
-          <div class="space-y-2">
-            ${rowsHtml || `<p class="text-xs text-slate-500 py-3 text-center">${notifState.adminOnlyKasir ? 'Belum ada pembayaran yang diverifikasi oleh kasir.' : 'Belum ada pembayaran terverifikasi.'}</p>`}
-          </div>
-        </section>`;
-    }
-
-    function toggleAdminNotifFilter(onlyKasir) {
-      notifState.adminOnlyKasir = Boolean(onlyKasir);
-      const box = document.getElementById('admin-verif-notif');
-      if (box) box.innerHTML = adminVerifNotifHtml();
-    }
-
-    function markAdminNotifRead() {
-      const readIds = loadReadIds('admin_verif_read');
-      getAdminVerifiedPaymentsSorted(false).forEach(p => readIds.add(p.id));
-      saveReadIds('admin_verif_read', readIds);
-      const box = document.getElementById('admin-verif-notif');
-      if (box) box.innerHTML = adminVerifNotifHtml();
-    }
-
-    function techTicketNotifHtml(openTickets, customers) {
-      const readIds = loadReadIds('tech_ticket_read');
-      const sorted = [...openTickets].sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
-      const unread = sorted.filter(t => !readIds.has(t.id));
-      const shown = (unread.length ? unread : sorted).slice(0, 5);
-      const canAskPerm = 'Notification' in window && Notification.permission === 'default';
-
-      return `
-        <section id="tech-ticket-notif" class="min-w-0 bg-white rounded-3xl shadow-sm ring-1 ring-slate-200/70 p-4 sm:p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="font-bold text-slate-900 flex items-center gap-2">
-                <span>Notifikasi Tiket Masuk</span>
-                ${unread.length ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-xs font-bold">${unread.length} baru</span>` : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold">Tidak ada yang baru</span>'}
-              </h2>
-              <p class="text-xs text-slate-500">Pembaruan otomatis saat ada tiket gangguan/instalasi baru.</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              ${unread.length ? `<button type="button" onclick="markTechNotifRead(${JSON.stringify(sorted.map(t => t.id)).replace(/"/g, '&quot;')})" class="min-h-[38px] px-3.5 rounded-full text-xs font-semibold bg-emerald-600 text-white">Tandai Dibaca</button>` : ''}
-              ${canAskPerm ? `<button type="button" onclick="requestNotifPermission(this)" class="min-h-[38px] px-3.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200">Aktifkan Notif Browser</button>` : ''}
-            </div>
-          </div>
-          <div class="divide-y divide-slate-100">
-            ${shown.map(t => {
-              const cust = customers.find(c => c.id === t.customer_id) || {};
-              const isNew = !readIds.has(t.id);
-              const [pLabel, pTone] = PRIORITY[t.priority] || PRIORITY.low;
-              return `
-                <div class="py-2.5 flex items-start justify-between gap-3 ${isNew ? 'bg-amber-50/70 -mx-2 px-2 rounded-xl' : ''}">
-                  <div class="min-w-0">
-                    <p class="text-sm font-semibold text-slate-900 break-words">
-                      ${isNew ? '<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">BARU</span>' : ''}
-                      ${escapeHtml(t.subject)}
-                    </p>
-                    <p class="text-xs text-slate-600">${escapeHtml(cust.full_name || '-')} • <span class="font-mono">${escapeHtml(t.ticket_number)}</span></p>
-                    <p class="text-[11px] text-slate-400 mt-0.5">${formatDateTimeId(t.created_at)}</p>
-                  </div>
-                  <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-semibold ${pTone}">${pLabel}</span>
-                </div>`;
-            }).join('') || '<p class="py-2 text-sm text-slate-500">Belum ada tiket masuk.</p>'}
-          </div>
-        </section>`;
-    }
-
-    function markTechNotifRead(ids) {
-      const readIds = loadReadIds('tech_ticket_read');
-      (ids || []).forEach(id => readIds.add(id));
-      saveReadIds('tech_ticket_read', readIds);
-      renderPortal();
-    }
-
-    function stopAutoNotifWatchers() {
-      if (notifState.pollTimer) {
-        clearInterval(notifState.pollTimer);
-        notifState.pollTimer = null;
-      }
-      if (notifState.channel) {
-        try { db.removeChannel(notifState.channel); } catch { /* abaikan */ }
-        notifState.channel = null;
-      }
-      notifState.activeKey = null;
-    }
-
-    async function checkAdminNewPayments() {
-      if (!isAdminRole() || notifState.busyRefresh) return;
-      notifState.busyRefresh = true;
-      try {
-        const { data: latest, error } = await db
-          .from('payments')
-          .select('id,amount,status,paid_at,created_at,received_by,customer_id')
-          .eq('status', 'success')
-          .order('paid_at', { ascending: false, nullsFirst: false })
-          .order('created_at', { ascending: false })
-          .limit(30);
-        if (error || !latest) return;
-
-        if (!notifState.knownAdminPaymentIds) {
-          notifState.knownAdminPaymentIds = new Set(appState.payments.filter(p => p.status === 'success').map(p => p.id));
-          latest.forEach(p => notifState.knownAdminPaymentIds.add(p.id));
-          return;
-        }
-
-        const newlyVerified = latest
-          .filter(p => !notifState.knownAdminPaymentIds.has(p.id))
-          .sort((a, b) => new Date(a.paid_at || a.created_at || 0).getTime() - new Date(b.paid_at || b.created_at || 0).getTime());
-
-        if (!newlyVerified.length) return;
-        newlyVerified.forEach(p => notifState.knownAdminPaymentIds.add(p.id));
-
-        await refreshAllData();
-        const userMap = new Map(appState.users.map(u => [u.id, u]));
-        const custMap = new Map(appState.customers.map(c => [c.id, c]));
-        newlyVerified.forEach(p => {
-          const verifier = userMap.get(p.received_by);
-          const cust = custMap.get(p.customer_id);
-          const msg = `Verifikasi lunas: ${cust?.full_name || 'Pelanggan'} ${formatRupiah(p.amount)} oleh ${verifier?.full_name || 'Staf'} (${formatDateTimeId(p.paid_at || p.created_at)})`;
-          showToast(msg, 'success');
-          notifyBrowserIfAllowed('Verifikasi Lunas Baru', msg);
-        });
-      } finally {
-        notifState.busyRefresh = false;
-      }
-    }
-
-    async function checkTechNewTickets() {
-      if (getEffectiveRole() !== 'teknisi' || notifState.busyRefresh) return;
-      notifState.busyRefresh = true;
-      try {
-        const { data: latest, error } = await db
-          .from('tickets')
-          .select('id,ticket_number,subject,priority,status,created_at')
-          .in('status', ['open', 'in_progress'])
-          .order('created_at', { ascending: false })
-          .limit(30);
-        if (error || !latest) return;
-
-        if (!notifState.knownTechTicketIds) {
-          notifState.knownTechTicketIds = new Set(latest.map(t => t.id));
-          return;
-        }
-
-        const newTickets = latest.filter(t => !notifState.knownTechTicketIds.has(t.id));
-        if (!newTickets.length) return;
-        newTickets.forEach(t => notifState.knownTechTicketIds.add(t.id));
-
-        await renderPortal();
-        newTickets.forEach(t => {
-          const msg = `Tiket baru masuk: ${t.ticket_number} — ${t.subject}`;
-          showToast(msg, 'info');
-          notifyBrowserIfAllowed('Tiket Baru Masuk', msg);
-        });
-      } finally {
-        notifState.busyRefresh = false;
-      }
-    }
-
-    function startAutoNotifWatchers() {
-      const role = getEffectiveRole();
-      if (!appState.currentUser || !['admin', 'teknisi'].includes(role)) {
-        stopAutoNotifWatchers();
-        return;
-      }
-      const key = `${appState.currentUser.id}:${role}`;
-      if (notifState.activeKey === key) return;
-      stopAutoNotifWatchers();
-      notifState.activeKey = key;
-
-      if (role === 'admin') {
-        notifState.knownAdminPaymentIds = new Set(appState.payments.filter(p => p.status === 'success').map(p => p.id));
-        notifState.pollTimer = setInterval(checkAdminNewPayments, 25000);
-        try {
-          notifState.channel = db.channel(`admin-verif-${appState.currentUser.id}`)
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'payments' }, payload => {
-              const row = payload.new;
-              if (row && row.status === 'success') checkAdminNewPayments();
-            })
-            .subscribe();
-        } catch { /* fallback polling tetap aktif */ }
-      } else if (role === 'teknisi') {
-        notifState.knownTechTicketIds = null;
-        checkTechNewTickets();
-        notifState.pollTimer = setInterval(checkTechNewTickets, 25000);
-        try {
-          notifState.channel = db.channel(`tech-tickets-${appState.currentUser.id}`)
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'tickets' }, payload => {
-              const row = payload.new;
-              if (row && ['open', 'in_progress'].includes(row.status)) checkTechNewTickets();
-            })
-            .subscribe();
-        } catch { /* fallback polling tetap aktif */ }
-      }
-    }
-
     // PWA
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.warn);
     window.addEventListener('beforeinstallprompt', event => {
