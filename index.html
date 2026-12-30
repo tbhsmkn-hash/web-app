@@ -1670,6 +1670,9 @@
         customer_code: customer.customer_code,
         customer_name: customer.full_name,
         pppoe_username: customer.pppoe_username || null,
+        connection_type: customer.connection_type || null,
+        ip_address: customer.ip_address || null,
+        mac_address: customer.mac_address || null,
         target_status: targetStatus,
         pppoe_profile: pppoeProfile,
         router_host: matchedDevice?.ip_address || null,
@@ -1973,6 +1976,7 @@
       if (!ctx) return;
       const fd = new FormData(e.target);
       const payload = ctx.buildPayload(fd);
+      if (!payload) return;
 
       const { data: updatedRow, error } = await db.from(ctx.table).update(payload).eq('id', ctx.id).select().maybeSingle();
       if (error) {
@@ -2286,6 +2290,7 @@
         packages: 'Paket Internet',
         bills: 'Tagihan (Bills)',
         hutang: 'Hutang',
+        layanan: 'Layanan Koneksi',
         payments: 'Pembayaran',
         tickets: 'Tiket Gangguan',
         technicians: 'Teknisi',
@@ -2320,6 +2325,7 @@
         case 'packages': renderPackages(); break;
         case 'bills': renderBills(); break;
         case 'hutang': renderHutang(); break;
+        case 'layanan': renderLayanan(); break;
         case 'payments': renderPayments(); break;
         case 'tickets': renderTickets(); break;
         case 'technicians': renderTechnicians(); break;
@@ -4093,7 +4099,7 @@
           <p class="flex items-center gap-1.5 text-xs text-slate-500"><span class="w-2 h-2 rounded-full ${dot}"></span>${state}
             <span class="ml-auto">${escapeHtml(code || '')}</span></p>
           <h3 class="mt-1 text-sm font-semibold truncate" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</h3>
-          <p class="text-xs text-slate-500 break-words">${escapeHtml(r.online ? r.info : r.kind === 'ont' ? 'Tidak terhubung' : r.info)}</p>
+          <p class="text-xs text-slate-500 break-words">${escapeHtml(r.info)}</p>
         </article>`;
       };
       const onts = rows.filter(r => r.kind === 'ont');
@@ -4105,11 +4111,14 @@
       </div>`;
     }
 
+    var monType = '';
     async function renderMonitor() {
       const el = document.getElementById('view-monitor');
       const { data, error } = await db.from('monitor_status').select('*').order('kind').order('online');
       el.innerHTML = '<button onclick="renderMonitor()" class="min-h-[44px] px-4 bg-slate-200 rounded-xl">Muat ulang</button>' +
-        (error ? escapeHtml(error.message) : monitorRows(data));
+        (error ? escapeHtml(error.message) : '<div class="flex flex-wrap gap-2 my-2">' +
+        ['', 'PPPoE', 'Hotspot', 'Static IP', 'DHCP'].map(t => `<button onclick="monType='${t}';renderMonitor()" class="min-h-[44px] px-4 rounded-full text-sm font-semibold ${monType === t ? 'bg-brand-600 text-white' : 'bg-white border border-slate-200'}">${t || 'Semua'}</button>`).join('') +
+        '</div>' + monitorRows(data.filter(r => !monType || r.kind !== 'ont' || String(r.info).startsWith(monType))));
     }
 
     // PESAN
@@ -4378,7 +4387,7 @@
     // HAK MENU & DASHBOARD PER PERAN
     var ROLE_MENU = {
       kasir: ['dashboard', 'customers', 'bills', 'hutang', 'payments', 'monitor', 'pesan'],
-      cs: ['dashboard', 'customers', 'packages', 'bills', 'hutang', 'tickets', 'technicians', 'devices', 'monitor', 'pesan']
+      cs: ['dashboard', 'customers', 'packages', 'bills', 'hutang', 'layanan', 'tickets', 'technicians', 'devices', 'monitor', 'pesan']
     };
     const baseNavigate = window.navigateTo;
     window.navigateTo = (view) => {
@@ -4905,6 +4914,57 @@
       let t, done = false;
       while ((t = walk.nextNode())) if (t.textContent.trim()) { t.textContent = done ? '' : 'Hutang'; done = true; }
       src.after(nav);
+      const v2 = view.cloneNode(false);
+      v2.id = 'view-layanan';
+      view.after(v2);
+      const n2 = nav.cloneNode(true);
+      n2.dataset.nav = 'layanan';
+      n2.setAttribute('onclick', "navigateTo('layanan')");
+      const w2 = document.createTreeWalker(n2, NodeFilter.SHOW_TEXT);
+      let x;
+      while ((x = w2.nextNode())) if (x.textContent === 'Hutang') x.textContent = 'Layanan Koneksi';
+      nav.after(n2);
+    }
+
+    // LAYANAN KONEKSI: PPPoE, Hotspot, Static IP, DHCP
+    const CONN = { pppoe: 'PPPoE', hotspot: 'Hotspot', static: 'Static IP', dhcp: 'DHCP' };
+    let connFilter = 'all';
+    function connError(d) {
+      if (['pppoe', 'hotspot'].includes(d.connection_type) && !d.pppoe_username) return 'Username wajib diisi untuk PPPoE dan Hotspot.';
+      if (d.connection_type === 'static' && !d.ip_address) return 'IP Address wajib diisi untuk Static IP.';
+      if (d.connection_type === 'dhcp' && !d.mac_address) return 'MAC Address wajib diisi untuk DHCP.';
+      return '';
+    }
+    function editConnModal(id) {
+      const c = appState.customers.find(x => x.id === id);
+      if (!c || !isAdminRole()) return;
+      openEditModal({
+        table: 'customers', id, title: `Koneksi: ${c.full_name}`,
+        fields: [
+          { name: 'connection_type', label: 'Jenis Koneksi *', type: 'select', value: c.connection_type || 'pppoe', options: Object.entries(CONN).map(([value, label]) => ({ value, label })) },
+          { name: 'pppoe_username', label: 'Username (PPPoE / Hotspot)', value: c.pppoe_username || '' },
+          { name: 'ip_address', label: 'IP Address (Static)', value: c.ip_address || '' },
+          { name: 'mac_address', label: 'MAC Address (DHCP)', value: c.mac_address || '' }
+        ],
+        buildPayload: fd => {
+          const d = Object.fromEntries(['connection_type', 'pppoe_username', 'ip_address', 'mac_address'].map(k => [k, fd.get(k).trim() || null]));
+          const err = connError(d);
+          if (err) { showToast(err, 'error'); return null; }
+          return d;
+        }
+      });
+    }
+    function setConnFilter(v) { connFilter = v; renderLayanan(); }
+    function renderLayanan() {
+      const all = appState.customers.filter(c => c.status !== 'terminated');
+      const tabs = [['all', 'Semua'], ...Object.entries(CONN), ['', 'Belum diatur']];
+      const match = (c, k) => k === 'all' || (c.connection_type || '') === k;
+      document.getElementById('view-layanan').innerHTML = '<div class="flex flex-wrap gap-2">' +
+        tabs.map(([k, label]) => `<button onclick="setConnFilter('${k}')" class="min-h-[44px] px-4 rounded-full text-sm font-semibold ${connFilter === k ? 'bg-brand-600 text-white' : 'bg-white border border-slate-200'}">${label} (${all.filter(c => match(c, k)).length})</button>`).join('') +
+        '</div><div class="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100">' +
+        (all.filter(c => match(c, connFilter)).map(c => `<div class="flex justify-between items-center gap-2 p-3 text-sm"><div class="min-w-0"><p class="font-semibold truncate">${escapeHtml(c.full_name)}</p>
+          <p class="text-xs text-slate-500 break-all">${escapeHtml([CONN[c.connection_type] || 'Belum diatur', c.pppoe_username, c.ip_address, c.mac_address].filter(Boolean).join(', '))}</p></div>
+          ${isAdminRole() ? `<button onclick="editConnModal('${c.id}')" class="min-h-[44px] px-4 rounded-xl bg-slate-100 font-semibold">Atur</button>` : ''}</div>`).join('') || '<p class="p-4 text-sm text-slate-500">Tidak ada pelanggan.</p>') + '</div>';
     }
 
     // PWA
