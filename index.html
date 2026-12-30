@@ -240,6 +240,10 @@
         <button onclick="refreshAllData()" aria-label="Sinkronkan Data" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 rounded-xl transition" title="Sinkronkan Supabase">
           <i data-lucide="refresh-cw" class="w-5 h-5"></i>
         </button>
+        <button id="mobile-quick-add-btn" onclick="handleMobileQuickAdd()" class="min-h-[44px] px-3.5 py-2 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white text-xs font-semibold rounded-xl shadow-sm flex items-center gap-1.5 transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span id="mobile-quick-add-label">Tambah</span>
+        </button>
       </div>
     </header>
 
@@ -307,7 +311,7 @@
         </button>
 
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Monitoring & Pesan</p>
-        <button onclick="navigateTo('monitor')" data-nav="monitor" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition"><i data-lucide="life-monitor" class="w-4 h-4 shrink-0"></i>Monitoring</button>
+        <button onclick="navigateTo('monitor')" data-nav="monitor" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">Monitoring</button>
         <button onclick="navigateTo('pesan')" data-nav="pesan" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">Pesan</button>
         
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Operasional & NOC</p>
@@ -1631,8 +1635,8 @@
       const editBtn = (canManage && onEdit)
         ? `<button type="button" onclick="${onEdit}" title="Edit Data (Khusus Admin)" aria-label="Edit Data" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-600 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>`
         : '';
-      const deleteBtn = canManage
-        ? `<button type="button" onclick="confirmDeleteRecord('${table}', '${id}', '${escapeHtml(label)}')" title="Hapus Data (Khusus Admin)" aria-label="Hapus Data" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
+      const deleteBtn = canManage && table !== 'payments'
+        ? `<button type="button" onclick="confirmDeleteRecord('${table}', '${id}', '${escapeHtml(String(label).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/[\r\n]+/g,' '))}')" title="Hapus Data (Khusus Admin)" aria-label="Hapus Data" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
         : '';
       return `<div class="inline-flex items-center gap-1">${viewBtn}${editBtn}${deleteBtn}</div>`;
     }
@@ -2218,6 +2222,43 @@
       card.classList.toggle('hidden');
     }
 
+    function handleMobileQuickAdd() {
+      const map = {
+        dashboard: () => navigateTo(getEffectiveRole() === 'kasir' ? 'bills' : 'customers'),
+        customers: () => {
+          const el = document.getElementById('form-card-customer');
+          if (el) el.classList.remove('hidden');
+        },
+        packages: () => {
+          const el = document.getElementById('form-card-package');
+          if (el) el.classList.remove('hidden');
+        },
+        bills: () => {
+          const el = document.getElementById('form-card-bill');
+          if (el) el.classList.remove('hidden');
+        },
+        payments: () => {
+          const el = document.getElementById('form-card-payment');
+          if (el) el.classList.remove('hidden');
+        },
+        tickets: () => {
+          const el = document.getElementById('form-card-ticket');
+          if (el) el.classList.remove('hidden');
+        },
+        technicians: () => {
+          const el = document.getElementById('form-card-technician');
+          if (el) el.classList.remove('hidden');
+        },
+        devices: () => {
+          const el = document.getElementById('form-card-device');
+          if (el) el.classList.remove('hidden');
+        },
+        users: () => toggleFormCard('form-card-staff')
+      };
+      const fn = map[appState.activeView];
+      if (fn) fn();
+    }
+
     function navigateTo(viewName) {
       appState.activeView = viewName;
       document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
@@ -2244,6 +2285,7 @@
         customers: 'Pelanggan',
         packages: 'Paket Internet',
         bills: 'Tagihan (Bills)',
+        hutang: 'Hutang',
         payments: 'Pembayaran',
         tickets: 'Tiket Gangguan',
         technicians: 'Teknisi',
@@ -2277,6 +2319,7 @@
         case 'customers': renderCustomers(); break;
         case 'packages': renderPackages(); break;
         case 'bills': renderBills(); break;
+        case 'hutang': renderHutang(); break;
         case 'payments': renderPayments(); break;
         case 'tickets': renderTickets(); break;
         case 'technicians': renderTechnicians(); break;
@@ -2838,7 +2881,7 @@
 
       const { data, error } = await db.from('bills').insert(payload).select().single();
       if (error) {
-        showToast(`Gagal membuat tagihan: ${error.message}`, 'error');
+        showToast(error.message.includes('bills_one_active_per_month') ? 'Pelanggan ini sudah punya tagihan aktif pada bulan tersebut.' : `Gagal membuat tagihan: ${error.message}`, 'error');
         return;
       }
 
@@ -3193,9 +3236,9 @@
               <p class="text-[11px] text-rose-600 font-medium mt-1">Jatuh tempo: ${formatDate(b.due_date)}</p>
             </div>
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-              ${b.status !== 'paid'
+              ${!['paid', 'void'].includes(b.status)
                 ? `<button onclick="quickPayBill('${b.id}')" class="flex-1 min-h-[40px] px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition">Bayar Lunas</button>`
-                : `<span class="text-xs font-semibold text-emerald-600">Lunas</span>`
+                : `<span class="text-xs font-semibold text-emerald-600">${b.status === 'void' ? 'Batal' : 'Lunas'}</span>`
               }
               ${renderActionButtons({
                 table: 'bills',
@@ -3229,7 +3272,7 @@
             <td class="px-4 py-3.5">${renderStatusBadge(b.status)}</td>
             <td class="px-4 py-3.5 text-right">
               <div class="inline-flex items-center gap-1.5">
-                ${b.status !== 'paid'
+                ${!['paid', 'void'].includes(b.status)
                   ? `<button onclick="quickPayBill('${b.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold transition">Bayar</button>`
                   : ''
                 }
@@ -3274,20 +3317,15 @@
         id: p.id,
         title: `Edit Pembayaran: ${p.payment_code}`,
         fields: [
-          { name: 'amount', label: 'Nominal (Rp) *', type: 'number', value: p.amount, required: true },
           {
             name: 'status', label: 'Status Transaksi', type: 'select', value: p.status,
-            options: [
-              { value: 'success', label: 'Success' },
-              { value: 'pending', label: 'Pending' },
-              { value: 'failed', label: 'Failed' },
-              { value: 'refunded', label: 'Refunded' }
-            ]
+            options: [{ value: p.status, label: p.status },
+              ...(p.status === 'success' ? [{ value: 'refunded', label: 'Batalkan pembayaran' }] : []),
+              ...(p.status === 'pending' ? [{ value: 'success', label: 'Setujui' }, { value: 'failed', label: 'Tolak' }] : [])]
           },
           { name: 'notes', label: 'Catatan', value: p.notes || '', fullWidth: true }
         ],
         buildPayload: (fd) => ({
-          amount: Number(fd.get('amount')),
           status: fd.get('status'),
           notes: fd.get('notes').trim() || null
         })
@@ -4179,7 +4217,7 @@
           <p class="lp-up mt-2 text-sm sm:text-base text-white/75" style="animation-delay:.3s">Teknisi Profesional | Koneksi Terpercaya</p>
           <div class="mt-6 flex flex-wrap justify-center gap-2">${chips}</div>
           <button onclick="toggleAuthModal(true)" class="lp-up mt-10 min-h-[52px] px-12 rounded-full bg-white text-blue-900 font-bold text-base shadow-xl active:scale-95 hover:scale-105 transition-transform" style="animation-delay:.9s">Masuk</button>
-          <p class="lp-up mt-10 text-xs text-white/50" style="animation-delay:1.1s">© ${new Date().getFullYear()} Mitra - Kagura</p>
+          <p class="lp-up mt-10 text-xs text-white/50" style="animation-delay:1.1s">© ${new Date().getFullYear()} Mitra Berkah</p>
         </div>`;
         return;
       }
@@ -4292,6 +4330,7 @@
           </div>
         </header>
         <div class="grid md:grid-cols-2 gap-4 items-start">
+          ${hutangOf(b.data).length ? panel('Hutang', hutangHtml(hutangOf(b.data))) : ''}
           ${panel('Tagihan', b.data.slice(0, 6).map(x => row(e(x.invoice_number), `Jatuh tempo ${formatDate(x.due_date)}`, `${formatRupiah(x.total_amount)}<br>${chip(x.status)}`)).join('') || empty('Belum ada tagihan.'))}
           ${panel('Pembayaran terakhir', p.data.slice(0, 6).map(x => row(formatRupiah(x.amount), `${formatDate(x.paid_at || x.created_at)}, ${e(x.payment_method)}`, chip(x.status))).join('') || empty('Belum ada pembayaran.'))}
           ${panel('Pesan', extra.slice(0, 3).map(message).join('') + (extra.length > 3 ? `<details class="py-3"><summary class="text-sm font-semibold cursor-pointer">Pesan lainnya (${extra.length - 3})</summary>${extra.slice(3).map(message).join('')}</details>` : '') || empty('Belum ada pesan.'))}
@@ -4338,8 +4377,8 @@
   
     // HAK MENU & DASHBOARD PER PERAN
     var ROLE_MENU = {
-      kasir: ['dashboard', 'customers', 'bills', 'payments', 'monitor', 'pesan'],
-      cs: ['dashboard', 'customers', 'packages', 'bills', 'tickets', 'technicians', 'devices', 'monitor', 'pesan']
+      kasir: ['dashboard', 'customers', 'bills', 'hutang', 'payments', 'monitor', 'pesan'],
+      cs: ['dashboard', 'customers', 'packages', 'bills', 'hutang', 'tickets', 'technicians', 'devices', 'monitor', 'pesan']
     };
     const baseNavigate = window.navigateTo;
     window.navigateTo = (view) => {
@@ -4777,7 +4816,7 @@
       appState.payments = scopePayments(payments.data);
       const bb = document.getElementById('badge-bills'); if (bb) bb.textContent = String(appState.bills.length);
       const pb = document.getElementById('badge-payments'); if (pb) pb.textContent = String(appState.payments.length);
-      if (['dashboard', 'bills', 'payments'].includes(appState.activeView)) renderCurrentSection();
+      if (['dashboard', 'bills', 'payments', 'hutang'].includes(appState.activeView)) renderCurrentSection();
     }
     document.addEventListener('visibilitychange', refreshMoneyData);
     window.addEventListener('online', refreshMoneyData);
@@ -4825,6 +4864,49 @@
       }).observe(card, { attributes: true, attributeFilter: ['class'] });
     });
   
+    // HUTANG: tagihan belum lunas yang jatuh temponya sudah lewat lebih dari 1 bulan
+    function hutangOf(bills, now = new Date()) {
+      const limit = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      limit.setDate(Math.min(now.getDate(), new Date(now.getFullYear(), now.getMonth(), 0).getDate()));
+      const cut = limit.toLocaleDateString('sv-SE');
+      return bills.filter(b => !['paid', 'void'].includes(b.status) && b.due_date < cut)
+        .map(b => ({ ...b, sisa: Math.max(0, Number(b.total_amount) - Number(b.paid_amount || 0)) }))
+        .sort((a, b) => a.due_date.localeCompare(b.due_date));
+    }
+    function hutangHtml(list, payable) {
+      const months = new Set(list.map(b => String(b.billing_period_start).slice(0, 7))).size;
+      return `<p class="py-2 text-sm font-bold text-rose-700">${months} bulan, total ${formatRupiah(list.reduce((n, b) => n + b.sisa, 0))}</p>` +
+        list.map(b => `<div class="flex justify-between items-center gap-2 py-2 border-t border-slate-100 text-sm">
+          <div><p class="font-semibold">${new Date(b.billing_period_start).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</p>
+          <p class="text-xs text-slate-500">${escapeHtml(b.invoice_number)}, jatuh tempo ${formatDate(b.due_date)}${Number(b.paid_amount) > 0 ? ', dibayar ' + formatRupiah(b.paid_amount) : ''}</p></div>
+          <div class="text-right font-semibold">${formatRupiah(b.sisa)}${payable ? `<br><button onclick="quickPayBill('${b.id}')" class="min-h-[40px] px-3 bg-emerald-600 text-white text-xs rounded-lg">Bayar</button>` : ''}</div></div>`).join('');
+    }
+    function renderHutang() {
+      const groups = {};
+      hutangOf(appState.bills).forEach(b => (groups[b.customer_id] ??= []).push(b));
+      const list = Object.entries(groups).sort((a, b) => b[1].length - a[1].length);
+      const total = list.reduce((n, [, l]) => n + l.reduce((m, b) => m + b.sisa, 0), 0);
+      const payable = ['admin', 'kasir'].includes(getEffectiveRole());
+      document.getElementById('view-hutang').innerHTML = `<p class="font-bold">${list.length} pelanggan berhutang, total ${formatRupiah(total)}</p>` +
+        (list.map(([id, l]) => `<details class="bg-white border border-slate-200 rounded-2xl p-4"><summary class="cursor-pointer font-semibold">${escapeHtml(appState.customers.find(c => c.id === id)?.full_name || '-')}
+          <span class="text-rose-700">(${l.length} tagihan, ${formatRupiah(l.reduce((n, b) => n + b.sisa, 0))})</span></summary>${hutangHtml(l, payable)}</details>`).join('') || '<p class="text-sm text-slate-500">Tidak ada hutang.</p>');
+    }
+    {
+      const view = document.createElement('div');
+      view.id = 'view-hutang';
+      view.className = 'view-section hidden space-y-3';
+      document.getElementById('view-bills').after(view);
+      const src = document.querySelector('[data-nav="bills"]');
+      const nav = src.cloneNode(true);
+      nav.dataset.nav = 'hutang';
+      nav.setAttribute('onclick', "navigateTo('hutang')");
+      nav.querySelector('[id^="badge-"]')?.remove();
+      const walk = document.createTreeWalker(nav, NodeFilter.SHOW_TEXT);
+      let t, done = false;
+      while ((t = walk.nextNode())) if (t.textContent.trim()) { t.textContent = done ? '' : 'Hutang'; done = true; }
+      src.after(nav);
+    }
+
     // PWA
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.warn);
     window.addEventListener('beforeinstallprompt', event => {
