@@ -101,10 +101,8 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white overflow-x-hidden">
-
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-16 lg:top-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
-
   <!-- Custom Confirm Modal (Menggantikan window.confirm) -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-100">
@@ -122,7 +120,6 @@
       </div>
     </div>
   </div>
-
   <!-- Auth Modal (Login / Daftar Staf) -->
   <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto p-4" style="background:linear-gradient(160deg,#0b1f45 0%,#12408a 55%,#0e7490 100%)" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
     <div class="relative w-full max-w-md my-auto bg-white rounded-3xl shadow-2xl p-6 sm:p-8">
@@ -133,7 +130,7 @@
       <div class="text-center mb-6">
         <img src="icon-192.png" alt="Logo Mitra Berkah" width="84" height="84" class="mx-auto w-20 h-20 rounded-full shadow-md ring-4 ring-blue-50">
         <h3 id="auth-modal-title" class="mt-4 text-xl font-extrabold text-slate-900">Masuk ke Mitraberkah Manage</h3>
-        <p class="text-sm text-slate-500">Akun dibuat oleh admin ISP</p>
+        <p class="text-sm text-slate-500">Akun dibuat oleh admin</p>
       </div>
       <form onsubmit="handleAuthSubmit(event)" class="space-y-4" autocomplete="on" novalidate>
         <div id="auth-fullname-wrap" class="hidden">
@@ -172,7 +169,7 @@
           </div>
           <div>
             <h3 id="detail-modal-title" class="text-base font-bold text-slate-900">Detail Data</h3>
-            <p id="detail-modal-subtitle" class="text-xs text-slate-500">Informasi lengkap record Supabase</p>
+            <p id="detail-modal-subtitle" class="text-xs text-slate-500">Informasi lengkap record</p>
           </div>
         </div>
         <button onclick="closeDetailModal()" aria-label="Tutup Detail" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl">
@@ -197,7 +194,7 @@
           </div>
           <div>
             <h3 id="edit-modal-title" class="text-base font-bold text-slate-900">Edit Data</h3>
-            <p id="edit-modal-subtitle" class="text-xs text-slate-500">Perbarui data langsung ke Supabase</p>
+            <p id="edit-modal-subtitle" class="text-xs text-slate-500">Perbarui data langsung</p>
           </div>
         </div>
         <button onclick="closeEditModal()" aria-label="Tutup Edit" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl">
@@ -213,10 +210,8 @@
       </form>
     </div>
   </div>
-
   <!-- Main App Layout -->
   <div class="min-h-screen flex flex-col lg:flex-row">
-    
     <!-- Sticky Mobile & Tablet Header (Tampil di < lg) -->
     <header class="lg:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between sticky top-0 z-30">
       <div class="flex items-center gap-2 min-w-0">
@@ -231,7 +226,6 @@
           <h1 id="mobile-page-title" class="font-bold text-slate-900 text-base leading-tight truncate">Dashboard</h1>
         </div>
       </div>
-
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="mobile-role-badge" onclick="cycleTestRole()" title="Indikator & Penguji Peran (Klik untuk uji Admin/Staf)" class="min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition flex items-center gap-1">
           <i data-lucide="shield" class="w-3.5 h-3.5"></i>
@@ -240,12 +234,11 @@
         <button onclick="refreshAllData()" aria-label="Sinkronkan Data" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 rounded-xl transition" title="Sinkronkan Supabase">
           <i data-lucide="refresh-cw" class="w-5 h-5"></i>
         </button>
+
       </div>
     </header>
-
     <!-- Sidebar Overlay Backdrop (Mobile & Tablet) -->
     <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
-
     <!-- Sidebar Navigation Drawer -->
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-dvh w-72 sm:w-80 lg:w-72 bg-slate-900 text-slate-300 flex flex-col transition-transform duration-300 ease-out -translate-x-full lg:translate-x-0 shrink-0 shadow-2xl lg:shadow-none">
       <!-- Brand Logo -->
@@ -263,7 +256,6 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-
       <!-- Supabase Status Pill -->
       <div class="px-4 pt-4">
         <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
@@ -279,7 +271,6 @@
           </button>
         </div>
       </div>
-
       <!-- Navigation Links (Touch-friendly min-h-[44px]) -->
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-sm">
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Utama</p>
@@ -287,7 +278,6 @@
           <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
           <span>Dashboard</span>
         </button>
-
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Billing & Pelanggan</p>
         <button onclick="navigateTo('customers')" data-nav="customers" class="nav-item w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium transition">
           <span class="flex items-center gap-3"><i data-lucide="users" class="w-4 h-4 shrink-0"></i> Pelanggan</span>
@@ -305,11 +295,9 @@
           <span class="flex items-center gap-3"><i data-lucide="wallet" class="w-4 h-4 shrink-0"></i> Pembayaran</span>
           <span id="badge-payments" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0</span>
         </button>
-
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Monitoring & Pesan</p>
         <button onclick="navigateTo('monitor')" data-nav="monitor" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">Monitoring</button>
         <button onclick="navigateTo('pesan')" data-nav="pesan" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">Pesan</button>
-        
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Operasional & NOC</p>
         <button onclick="navigateTo('tickets')" data-nav="tickets" class="nav-item w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium transition">
           <span class="flex items-center gap-3"><i data-lucide="life-buoy" class="w-4 h-4 shrink-0"></i> Tiket Gangguan</span>
@@ -323,7 +311,6 @@
           <span class="flex items-center gap-3"><i data-lucide="cpu" class="w-4 h-4 shrink-0"></i> Perangkat (ONT/OLT)</span>
           <span id="badge-devices" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0</span>
         </button>
-
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Sistem</p>
         <button onclick="navigateTo('users')" data-nav="users" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">
           <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
@@ -339,7 +326,6 @@
           <span>System Config</span>
         </button>
       </nav>
-
       <!-- User Session Footer -->
       <div class="p-4 border-t border-slate-800 space-y-2.5">
         <div class="flex items-center justify-between gap-2 bg-slate-800/70 px-3 py-2 rounded-xl border border-slate-700/70">
@@ -381,7 +367,6 @@
           Login / Daftar Staf
         </button>
       </div>
-
       <!-- ========================================================= -->
       <!-- VIEW 1: DASHBOARD                                         -->
       <!-- ========================================================= -->
@@ -392,7 +377,6 @@
             <p class="text-xs sm:text-sm text-slate-500">Ringkasan operasional jaringan, pelanggan, dan tagihan real-time dari Supabase.</p>
           </div>
         </div>
-
         <!-- KPI Summary Cards (1 kol di HP kecil, 2 kol di HP lebar/tablet, 4 kol di desktop) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
           <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
@@ -564,7 +548,7 @@
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="user-plus" class="w-4 h-4 text-brand-600"></i>
-              <span>Tambah Pelanggan Baru</span>
+              <span>Tambah Pelanggan Baru ke Supabase</span>
             </h3>
             <button type="button" onclick="toggleFormCard('form-card-customer')" class="md:hidden text-xs text-slate-400 hover:text-slate-600 px-2 py-1">Tutup</button>
           </div>
@@ -587,13 +571,7 @@
                 <option value="">-- Pilih Paket --</option>
               </select>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Username PPPoE / Hotspot</label>
-              <input type="text" name="pppoe_username" placeholder="ahmad@isp" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
-            </div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Koneksi</label><select name="connection_type" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option value="">Belum diatur</option><option value="pppoe">PPPoE</option><option value="hotspot">Hotspot</option><option value="static">Static IP</option><option value="dhcp">DHCP</option></select></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">IP Address (Static)</label><input name="ip_address" placeholder="10.10.10.5" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">MAC Address (DHCP)</label><input name="mac_address" placeholder="AA:BB:CC:DD:EE:FF" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
+            <div class="sm:col-span-2" data-net></div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Zona / Area</label>
               <input type="text" name="area_zone" placeholder="Blok A / ODP-01" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
@@ -1077,6 +1055,9 @@
                 <option value="OLT">OLT</option>
                 <option value="Switch">Switch</option>
                 <option value="Access Point">Access Point</option>
+                <option value="Splitter">Splitter</option>
+                <option value="ODC">ODC</option>
+                <option value="ODP">ODP</option>
               </select>
             </div>
             <div>
@@ -2734,20 +2715,22 @@
         longitude: fd.get('longitude') ? Number(fd.get('longitude')) : null,
         area_zone: fd.get('area_zone').trim() || null,
         package_id: fd.get('package_id') || null,
-        pppoe_username: fd.get('pppoe_username').trim() || null,
         billing_day: Number(fd.get('billing_day') || 1),
         status: fd.get('status') || 'active',
-        connection_type: fd.get('connection_type') || null,
-        ip_address: fd.get('ip_address').trim() || null,
-        mac_address: fd.get('mac_address').trim() || null
       };
-      const connMsg = connError(payload);
+      const net = netRead(Object.fromEntries(fd));
+      Object.assign(payload, net.compat);
+      const connMsg = net.error;
       if (connMsg) return showToast(connMsg, 'error');
 
       const { data, error } = await db.from('customers').insert(payload).select().single();
       if (error) {
         showToast(`Gagal menambah pelanggan: ${error.message}`, 'error');
         return;
+      }
+      {
+        const { error: netError } = await db.rpc('save_customer_network', { p_customer: (Array.isArray(data) ? data[0] : data)?.id, p: { ...Object.fromEntries(fd), connections: net.connections } });
+        if (netError) alert('Pelanggan tersimpan, tetapi koneksi/perangkat GAGAL: ' + netError.message);
       }
       await writeActivityLog('CREATE_CUSTOMER', 'customers', data.id, payload);
 
@@ -4695,9 +4678,7 @@
         <div>${lab('Zona / Area')}<input name="area_zone" maxlength="80" class="${f}"></div>
         <div>${lab('Paket internet')}<select name="package_id" class="${f}"><option value="">-- Pilih paket --</option>
           ${(appState.portalPackages || []).map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.download_mbps}/${p.upload_mbps} Mbps)</option>`).join('')}</select></div>
-        <div>${lab('Jenis koneksi')}<select name="connection_type" class="${f}"><option value="">Belum diatur</option><option value="pppoe">PPPoE</option><option value="hotspot">Hotspot</option><option value="static">Static IP</option><option value="dhcp">DHCP</option></select></div>
-        <div>${lab('Username PPPoE / Hotspot')}<input name="pppoe_username" maxlength="80" class="${f}"></div>
-        <div>${lab('IP address (Static)')}<input name="ip_address" class="${f}"></div>
+        <div class="sm:col-span-2">${netHtml(false)}</div>
         <h3 class="font-bold pt-2">Spesifikasi ONT</h3>
         <div>${lab('Merek *')}<input name="brand" required maxlength="60" placeholder="Huawei, ZTE, Fiberhome" class="${f}"></div>
         <div>${lab('Model / tipe *')}<input name="model" required maxlength="60" placeholder="HG8145V5" class="${f}"></div>
@@ -4715,9 +4696,12 @@
         const button = form.querySelector('button:last-of-type');
         button.disabled = true;
         const input = Object.fromEntries(new FormData(form));
-        const connMsg = connError(input);
+        const net = netRead(input);
+        Object.assign(input, net.compat, { connections: net.connections, dhcp_mac: net.compat.mac_address });
+        input.mac_address = new FormData(form).get('mac_address');
+        const connMsg = net.error;
         if (connMsg) { button.disabled = false; return showToast(connMsg, 'error'); }
-        const { data, error } = await db.rpc('tech_register_customer_v2', { p: input });
+        const { data, error } = await db.rpc('tech_register_customer_v3', { p: input });
         button.disabled = false;
         if (error) return showToast(error.message, 'error');
         showToast(`Pelanggan ${data} tercatat. Menunggu aktivasi admin.`, 'success');
@@ -4938,6 +4922,49 @@
           <p class="text-xs text-slate-500 break-all">${escapeHtml([CONN[c.connection_type] || 'Belum diatur', c.pppoe_username, c.ip_address, c.mac_address].filter(Boolean).join(', '))}</p></div>
           ${isAdminRole() ? `<button onclick="editConnModal('${c.id}')" class="min-h-[44px] px-4 rounded-xl bg-slate-100 font-semibold">Atur</button>` : ''}</div>`).join('') || '<p class="p-4 text-sm text-slate-500">Tidak ada pelanggan.</p>') + '</div>';
     }
+
+    // ISIAN KONEKSI mengikuti centang
+    function netHtml(withDevice) {
+      const cls = 'w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white';
+      const inp = (n, l, req) => `<label class="text-xs font-semibold text-slate-600">${l}${req ? ' *' : ''}<input name="${n}" ${req ? 'required' : ''} maxlength="80" autocomplete="off" class="${cls}"></label>`;
+      const box = (k, title, body) => `<fieldset data-conn="${k}" disabled hidden class="border border-slate-200 rounded-xl p-3"><legend class="text-sm font-bold">${title}</legend><div class="grid sm:grid-cols-2 gap-2">${body}</div></fieldset>`;
+      const sel = (n, l, type) => `<label class="text-xs font-semibold text-slate-600">${l}<select name="${n}" data-dev="${type}" class="${cls}"><option value="">Belum dipilih</option></select></label>`;
+      return `<div class="space-y-3"><p class="text-xs font-semibold text-slate-600">Jenis koneksi</p><div class="flex flex-wrap gap-3">` +
+        Object.entries(CONN).map(([k, v]) => `<label class="min-h-[44px] flex items-center gap-2 text-sm"><input type="checkbox" name="conn_${k}" onchange="syncNet(this.form, this)">${v}</label>`).join('') + '</div>' +
+        box('pppoe', 'PPPoE', inp('pppoe_user', 'Username', 1) + inp('pppoe_pass', 'Password', 1) + inp('pppoe_ip', 'IP PPPoE')) +
+        box('hotspot', 'Hotspot', inp('hotspot_user', 'Username', 1) + inp('hotspot_pass', 'Password', 1)) +
+        box('static', 'Static IP', inp('static_ip', 'IP Address', 1) + inp('static_gw', 'Gateway') + inp('static_mask', 'Netmask')) +
+        box('dhcp', 'DHCP Manajemen', inp('dhcp_mac', 'MAC Address', 1) + inp('dhcp_ip', 'IP DHCP')) +
+        '<div class="grid sm:grid-cols-2 gap-2">' + sel('odp_id', 'ODP', 'ODP') + sel('splitter_id', 'Splitter', 'Splitter') +
+        (withDevice ? inp('brand', 'Merek ONT') + inp('model', 'Model ONT') + inp('serial_number', 'Serial Number ONT') + inp('rx_power_dbm', 'Redaman (dBm)') + inp('pon_type', 'Jenis PON') : '') + '</div></div>';
+    }
+    async function syncNet(form, changed) {
+      const chk = k => form.elements['conn_' + k];
+      if (changed?.checked) Object.keys(CONN).forEach(k => { if ((changed.name === 'conn_static') !== (k === 'static')) chk(k).checked = false; });
+      form.querySelectorAll('[data-conn]').forEach(f => { f.hidden = f.disabled = !chk(f.dataset.conn).checked; });
+      const selects = [...form.querySelectorAll('[data-dev]')].filter(x => x.options.length === 1);
+      if (!changed || !selects.length) return;
+      const { data } = await db.rpc('list_network_devices');
+      selects.forEach(x => { if (x.options.length === 1) (data || []).filter(d => d.device_type === x.dataset.dev).forEach(d => x.add(new Option(d.label, d.id))); });
+    }
+    function netRead(d) {
+      const v = k => String(d[k] || '').trim();
+      const connections = Object.keys(CONN).filter(k => d['conn_' + k]).map(type => ({
+        type, username: v(type + '_user'), password: v(type + '_pass'), ip: v(type + '_ip'),
+        gateway: type === 'static' ? v('static_gw') : '', netmask: type === 'static' ? v('static_mask') : '', mac: type === 'dhcp' ? v('dhcp_mac') : '' }));
+      const get = t => connections.find(c => c.type === t);
+      const ip = x => !x || /^(\d{1,3}\.){3}\d{1,3}$/.test(x);
+      let error = '';
+      if (!connections.length) error = 'Centang minimal satu jenis koneksi.';
+      else if (connections.some(c => !ip(c.ip) || !ip(c.gateway))) error = 'Format IP tidak valid.';
+      else if (get('dhcp') && !/^([0-9a-f]{2}[:-]){5}[0-9a-f]{2}$/i.test(get('dhcp').mac)) error = 'Format MAC tidak valid.';
+      return { connections, error, compat: {
+        connection_type: connections[0]?.type || null,
+        pppoe_username: (get('pppoe') || get('hotspot'))?.username || null,
+        ip_address: get('static')?.ip || null, mac_address: get('dhcp')?.mac || null } };
+    }
+    document.querySelectorAll('[data-net]').forEach(x => { x.innerHTML = netHtml(true); });
+    document.addEventListener('reset', e => setTimeout(() => syncNet(e.target)));
 
     // PWA
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.warn);
