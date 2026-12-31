@@ -101,8 +101,10 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white overflow-x-hidden">
+
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-16 lg:top-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
+
   <!-- Custom Confirm Modal (Menggantikan window.confirm) -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-100">
@@ -120,6 +122,7 @@
       </div>
     </div>
   </div>
+
   <!-- Auth Modal (Login / Daftar Staf) -->
   <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto p-4" style="background:linear-gradient(160deg,#0b1f45 0%,#12408a 55%,#0e7490 100%)" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
     <div class="relative w-full max-w-md my-auto bg-white rounded-3xl shadow-2xl p-6 sm:p-8">
@@ -130,7 +133,7 @@
       <div class="text-center mb-6">
         <img src="icon-192.png" alt="Logo Mitra Berkah" width="84" height="84" class="mx-auto w-20 h-20 rounded-full shadow-md ring-4 ring-blue-50">
         <h3 id="auth-modal-title" class="mt-4 text-xl font-extrabold text-slate-900">Masuk ke Mitraberkah Manage</h3>
-        <p class="text-sm text-slate-500">Akun dibuat oleh admin</p>
+        <p class="text-sm text-slate-500">Akun dibuat oleh admin ISP</p>
       </div>
       <form onsubmit="handleAuthSubmit(event)" class="space-y-4" autocomplete="on" novalidate>
         <div id="auth-fullname-wrap" class="hidden">
@@ -169,7 +172,7 @@
           </div>
           <div>
             <h3 id="detail-modal-title" class="text-base font-bold text-slate-900">Detail Data</h3>
-            <p id="detail-modal-subtitle" class="text-xs text-slate-500">Informasi lengkap record</p>
+            <p id="detail-modal-subtitle" class="text-xs text-slate-500">Informasi lengkap record Supabase</p>
           </div>
         </div>
         <button onclick="closeDetailModal()" aria-label="Tutup Detail" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl">
@@ -210,8 +213,10 @@
       </form>
     </div>
   </div>
+
   <!-- Main App Layout -->
   <div class="min-h-screen flex flex-col lg:flex-row">
+    
     <!-- Sticky Mobile & Tablet Header (Tampil di < lg) -->
     <header class="lg:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between sticky top-0 z-30">
       <div class="flex items-center gap-2 min-w-0">
@@ -226,6 +231,7 @@
           <h1 id="mobile-page-title" class="font-bold text-slate-900 text-base leading-tight truncate">Dashboard</h1>
         </div>
       </div>
+
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="mobile-role-badge" onclick="cycleTestRole()" title="Indikator & Penguji Peran (Klik untuk uji Admin/Staf)" class="min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition flex items-center gap-1">
           <i data-lucide="shield" class="w-3.5 h-3.5"></i>
@@ -234,11 +240,12 @@
         <button onclick="refreshAllData()" aria-label="Sinkronkan Data" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 rounded-xl transition" title="Sinkronkan Supabase">
           <i data-lucide="refresh-cw" class="w-5 h-5"></i>
         </button>
-
       </div>
     </header>
+
     <!-- Sidebar Overlay Backdrop (Mobile & Tablet) -->
     <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
     <!-- Sidebar Navigation Drawer -->
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-dvh w-72 sm:w-80 lg:w-72 bg-slate-900 text-slate-300 flex flex-col transition-transform duration-300 ease-out -translate-x-full lg:translate-x-0 shrink-0 shadow-2xl lg:shadow-none">
       <!-- Brand Logo -->
@@ -256,6 +263,7 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
+
       <!-- Supabase Status Pill -->
       <div class="px-4 pt-4">
         <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
@@ -271,6 +279,7 @@
           </button>
         </div>
       </div>
+
       <!-- Navigation Links (Touch-friendly min-h-[44px]) -->
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-sm">
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Utama</p>
@@ -278,6 +287,7 @@
           <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
           <span>Dashboard</span>
         </button>
+
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Billing & Pelanggan</p>
         <button onclick="navigateTo('customers')" data-nav="customers" class="nav-item w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium transition">
           <span class="flex items-center gap-3"><i data-lucide="users" class="w-4 h-4 shrink-0"></i> Pelanggan</span>
@@ -295,9 +305,11 @@
           <span class="flex items-center gap-3"><i data-lucide="wallet" class="w-4 h-4 shrink-0"></i> Pembayaran</span>
           <span id="badge-payments" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0</span>
         </button>
+
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Monitoring & Pesan</p>
         <button onclick="navigateTo('monitor')" data-nav="monitor" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">Monitoring</button>
         <button onclick="navigateTo('pesan')" data-nav="pesan" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">Pesan</button>
+        
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Operasional & NOC</p>
         <button onclick="navigateTo('tickets')" data-nav="tickets" class="nav-item w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium transition">
           <span class="flex items-center gap-3"><i data-lucide="life-buoy" class="w-4 h-4 shrink-0"></i> Tiket Gangguan</span>
@@ -311,6 +323,7 @@
           <span class="flex items-center gap-3"><i data-lucide="cpu" class="w-4 h-4 shrink-0"></i> Perangkat (ONT/OLT)</span>
           <span id="badge-devices" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0</span>
         </button>
+
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Sistem</p>
         <button onclick="navigateTo('users')" data-nav="users" class="nav-item w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">
           <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
@@ -326,6 +339,7 @@
           <span>System Config</span>
         </button>
       </nav>
+
       <!-- User Session Footer -->
       <div class="p-4 border-t border-slate-800 space-y-2.5">
         <div class="flex items-center justify-between gap-2 bg-slate-800/70 px-3 py-2 rounded-xl border border-slate-700/70">
@@ -360,13 +374,14 @@
           </div>
           <div>
             <h4 class="text-sm font-bold text-amber-900">Akses Database Dibatasi Row Level Security (RLS)</h4>
-            <p class="text-xs text-amber-800 mt-0.5 leading-relaxed" id="rls-warning-detail">Supabase menolak akses anonim. Silakan login atau daftar akun staf agar aplikasi dapat membaca dan menyimpan data.</p>
+            <p class="text-xs text-amber-800 mt-0.5 leading-relaxed" id="rls-warning-detail">Database menolak akses anonim. Silakan login atau daftar akun staf agar aplikasi dapat membaca dan menyimpan data.</p>
           </div>
         </div>
         <button onclick="toggleAuthModal(true)" class="min-h-[44px] px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shrink-0 transition">
           Login / Daftar Staf
         </button>
       </div>
+
       <!-- ========================================================= -->
       <!-- VIEW 1: DASHBOARD                                         -->
       <!-- ========================================================= -->
@@ -374,9 +389,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Dashboard Mitra Billing</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Ringkasan operasional jaringan, pelanggan, dan tagihan real-time dari Supabase.</p>
+            <p class="text-xs sm:text-sm text-slate-500">Ringkasan operasional jaringan, pelanggan, dan tagihan real-time.</p>
           </div>
         </div>
+
         <!-- KPI Summary Cards (1 kol di HP kecil, 2 kol di HP lebar/tablet, 4 kol di desktop) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
           <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
@@ -548,7 +564,7 @@
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="user-plus" class="w-4 h-4 text-brand-600"></i>
-              <span>Tambah Pelanggan Baru ke Supabase</span>
+              <span>Tambah Pelanggan Baru</span>
             </h3>
             <button type="button" onclick="toggleFormCard('form-card-customer')" class="md:hidden text-xs text-slate-400 hover:text-slate-600 px-2 py-1">Tutup</button>
           </div>
@@ -1058,6 +1074,7 @@
                 <option value="Splitter">Splitter</option>
                 <option value="ODC">ODC</option>
                 <option value="ODP">ODP</option>
+                <option value="Tiang">Tiang</option>
               </select>
             </div>
             <div>
@@ -1887,6 +1904,7 @@
     }
 
     function openEditModal(config) {
+      if (config.table === 'devices') config = withDevExtra(config);
       if (!isAdminRole()) {
         showToast('Fitur edit hanya tersedia untuk role ADMIN.', 'error');
         return;
@@ -1973,7 +1991,7 @@
         }
       }
 
-      showToast('Perubahan berhasil disimpan ke Supabase!', 'success');
+      showToast('Perubahan berhasil disimpan!', 'success');
       closeEditModal();
       await refreshAllData();
     }
@@ -2029,7 +2047,7 @@
           ? 'w-2 h-2 rounded-full bg-emerald-500 shrink-0'
           : 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
       }
-      if (txt) txt.textContent = labelText || (connected ? 'Terhubung Supabase' : 'Koneksi Bermasalah');
+      if (txt) txt.textContent = labelText || (connected ? 'Terhubung' : 'Koneksi Bermasalah');
     }
 
     function toggleRlsBanner(show, detailMsg) {
@@ -2366,7 +2384,7 @@
       set('employee_code', nextCode(appState.technicians, 'employee_code', 'TECH-', 2));
       const select = document.querySelector('select[name="device_type"]');
       if (!select) return;
-      const short = { Router: 'RTR', ONT: 'ONT', OLT: 'OLT', Switch: 'SW', 'Access Point': 'AP' }[select.value] || 'DEV';
+      const short = { Router: 'RTR', ONT: 'ONT', OLT: 'OLT', Switch: 'SW', 'Access Point': 'AP', ODC: 'ODC', ODP: 'ODP', Splitter: 'SPL', Tiang: 'TG' }[select.value] || 'DEV';
       set('device_code', nextCode(appState.devices, 'device_code', `DEV-${short}-`, 3));
       select.onchange = fillCodes;
     }
@@ -3633,10 +3651,10 @@
         buildPayload: (fd) => ({
           device_type: fd.get('device_type').trim(),
           status: fd.get('status').trim() || 'active',
-          brand: fd.get('brand').trim() || null,
-          model: fd.get('model').trim() || null,
-          ip_address: fd.get('ip_address').trim() || null,
-          serial_number: fd.get('serial_number').trim() || null,
+          brand: fd.get('brand')?.trim() || null,
+          model: fd.get('model')?.trim() || null,
+          ip_address: fd.get('ip_address')?.trim() || null,
+          serial_number: fd.get('serial_number')?.trim() || null,
           customer_id: fd.get('customer_id') || null
         })
       });
@@ -3666,6 +3684,7 @@
               </div>
               <div class="mt-2 text-xs text-slate-600 space-y-0.5">
                 <p>IP/Host: <span class="font-mono">${escapeHtml(d.ip_address || '-')}</span> • SN: <span class="font-mono">${escapeHtml(d.serial_number || '-')}</span></p>
+                <p>${escapeHtml(devInfo(d))}</p>
                 <p>Pelanggan: <strong>${escapeHtml(cust?.full_name || 'Gudang / Infrastruktur')}</strong></p>
               </div>
             </div>
@@ -3863,9 +3882,10 @@
         model: fd.get('model').trim() || null,
         serial_number: fd.get('serial_number').trim() || null,
         mac_address: fd.get('mac_address').trim() || null,
-        ip_address: fd.get('ip_address').trim() || null,
+        ip_address: fd.get('ip_address')?.trim() || null,
         customer_id: fd.get('customer_id') || null,
-        status: 'active'
+        status: 'active',
+        ...devExtra(fd)
       };
 
       const { data, error } = await db.from('devices').insert(payload).select().single();
@@ -4965,6 +4985,86 @@
     }
     document.querySelectorAll('[data-net]').forEach(x => { x.innerHTML = netHtml(true); });
     document.addEventListener('reset', e => setTimeout(() => syncNet(e.target)));
+
+    // DATA PERANGKAT: isian mengikuti jenis
+    const DEV_TYPES = ['Router', 'ONT', 'OLT', 'Switch', 'Access Point', 'Splitter', 'ODC', 'ODP', 'Tiang'];
+    const DEV_PARENT = { ODC: ['OLT'], ODP: ['ODC', 'Splitter'], Splitter: ['ODC', 'ODP'], ONT: ['ODP'] };
+    const opt = list => [['', 'Belum dipilih'], ...list.map(x => [x, x])];
+    const byType = types => [['', 'Belum dipilih'], ...appState.devices.filter(d => types.includes(d.device_type)).map(d => [d.id, [d.device_code, d.location_note].filter(Boolean).join(' - ')])];
+    // [nama, label, jenis yang memakai, pilihan]
+    const DEV_FIELDS = [
+      ['location_note', 'Alamat / lokasi', DEV_TYPES], ['latitude', 'Latitude', DEV_TYPES], ['longitude', 'Longitude', DEV_TYPES],
+      ['parent_id', 'Perangkat induk', Object.keys(DEV_PARENT), t => byType(DEV_PARENT[t] || [])],
+      ['parent_port', 'Nomor port di induk', Object.keys(DEV_PARENT)],
+      ['capacity', 'Jumlah port', ['OLT', 'ODC', 'ODP']],
+      ['ratio', 'Rasio splitter', ['Splitter'], () => opt(['1:2', '1:4', '1:8', '1:16', '1:32', '1:64'])],
+      ['pole_id', 'Terpasang di tiang', ['ODC', 'ODP', 'Splitter'], () => byType(['Tiang'])],
+      ['pon_type', 'Jenis PON', ['ONT'], () => opt(['GPON', 'EPON', 'XPON'])], ['rx_power_dbm', 'Redaman (dBm)', ['ONT']],
+      ['material', 'Bahan tiang', ['Tiang'], () => opt(['Beton', 'Besi', 'Bambu', 'Kayu'])], ['tinggi_m', 'Tinggi (meter)', ['Tiang']],
+      ['pemilik', 'Kepemilikan', ['Tiang'], () => opt(['Milik sendiri', 'PLN', 'Telkom', 'Sewa / pihak lain'])], ['no_pemilik', 'Nomor tiang dari pemilik', ['Tiang']],
+      ['kondisi', 'Kondisi', ['Tiang'], () => opt(['Baik', 'Miring', 'Keropos / rusak', 'Perlu diganti'])],
+      ['tanggal_pasang', 'Tanggal pasang', ['Tiang']], ['catatan', 'Catatan (kabel, akses, izin)', ['Tiang']]
+    ];
+    const DEV_ATTRS = ['material', 'tinggi_m', 'pemilik', 'no_pemilik', 'kondisi', 'tanggal_pasang', 'catatan'];
+    const DEV_NUM = ['latitude', 'longitude', 'parent_port', 'capacity', 'rx_power_dbm'];
+    const DEV_OLD = { ip_address: ['Router', 'OLT', 'Switch', 'Access Point'], mac_address: ['Router', 'ONT', 'Switch', 'Access Point'], serial_number: ['Router', 'ONT', 'OLT', 'Switch', 'Access Point'], customer_id: ['Router', 'ONT', 'Switch', 'Access Point'] };
+    function devExtra(fd) {
+      const out = {}, attrs = {}, type = fd.get('device_type');
+      DEV_FIELDS.filter(f => f[2].includes(type)).forEach(([k]) => {
+        const v = String(fd.get(k) || '').trim();
+        if (DEV_ATTRS.includes(k)) { if (v) attrs[k] = v; }
+        else out[k] = v === '' ? null : DEV_NUM.includes(k) ? Number(v.replace(',', '.')) : v;
+      });
+      if (type === 'Tiang') out.attrs = attrs;
+      return out;
+    }
+    function withDevExtra(cfg) {
+      const d = appState.devices.find(x => x.id === cfg.id) || {};
+      const fields = cfg.fields.filter(f => !(f.name in DEV_OLD) || DEV_OLD[f.name].includes(d.device_type));
+      const type = fields.find(f => f.name === 'device_type');
+      if (type) type.options = DEV_TYPES.map(value => ({ value, label: value }));
+      if (DEV_OLD.mac_address.includes(d.device_type)) fields.push({ name: 'mac_address', label: 'MAC Address', value: d.mac_address || '' });
+      DEV_FIELDS.filter(f => f[2].includes(d.device_type)).forEach(([name, label, , options]) => fields.push({
+        name, label, value: (DEV_ATTRS.includes(name) ? d.attrs?.[name] : d[name]) ?? '',
+        ...(options ? { type: 'select', options: options(d.device_type).map(([value, l]) => ({ value, label: l })) } : {}) }));
+      return { ...cfg, fields, buildPayload: fd => ({ ...cfg.buildPayload(fd), ...(fd.has('mac_address') ? { mac_address: fd.get('mac_address').trim() || null } : {}), ...devExtra(fd) }) };
+    }
+    function devInfo(d) {
+      const parent = appState.devices.find(x => x.id === d.parent_id);
+      const used = appState.devices.filter(x => x.parent_id === d.id).length;
+      return [d.location_note, parent && `induk ${parent.device_code}${d.parent_port ? ' port ' + d.parent_port : ''}`,
+        d.capacity && `port terpakai ${used}/${d.capacity}`, d.attrs?.material, d.attrs?.kondisi].filter(Boolean).join(', ');
+    }
+    function syncDeviceForm() {
+      const form = document.getElementById('form-device'), type = form.elements.device_type.value;
+      Object.entries(DEV_OLD).forEach(([k, types]) => {
+        const el = form.elements[k], show = types.includes(type);
+        el.closest('div').hidden = !show;
+        if (!show) el.value = '';
+      });
+      const cls = 'w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white';
+      form.querySelector('[data-extra]').innerHTML = DEV_FIELDS.filter(f => f[2].includes(type)).map(([name, label, , options]) =>
+        `<label class="text-xs font-semibold text-slate-600">${label}` + (options
+          ? `<select name="${name}" class="${cls}">${options(type).map(([v, l]) => `<option value="${escapeHtml(v)}">${escapeHtml(l)}</option>`).join('')}</select>`
+          : `<input name="${name}" ${name === 'tanggal_pasang' ? 'type="date"' : ''} class="${cls}">`) + '</label>').join('') +
+        '<button type="button" onclick="fillGps(this.form)" class="min-h-[44px] rounded-xl bg-slate-100 text-sm font-semibold">Ambil lokasi GPS</button>';
+    }
+    function fillGps(form) {
+      navigator.geolocation.getCurrentPosition(p => {
+        form.elements.latitude.value = p.coords.latitude.toFixed(6);
+        form.elements.longitude.value = p.coords.longitude.toFixed(6);
+      }, () => showToast('Lokasi tidak bisa diambil. Izinkan akses lokasi.', 'error'), { enableHighAccuracy: true });
+    }
+    {
+      const form = document.getElementById('form-device');
+      const box = document.createElement('div');
+      box.dataset.extra = '';
+      box.className = 'col-span-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3';
+      form.querySelector('[type="submit"]').closest('#form-device > *').before(box);
+      form.elements.device_type.addEventListener('change', syncDeviceForm);
+      form.addEventListener('focusin', () => { if (!box.childElementCount) syncDeviceForm(); });
+      form.addEventListener('reset', () => setTimeout(syncDeviceForm));
+    }
 
     // PWA
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.warn);
