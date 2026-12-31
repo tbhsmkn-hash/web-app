@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mitra</title>
+  <title>Mitraberkah Manage</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0f2d5c">
   <link rel="icon" href="icon-192.png">
@@ -94,9 +94,6 @@
     .lp-up { opacity: 0; animation: lp-up .7s ease-out forwards; }
     .lp-blob { animation: lp-drift 9s ease-in-out infinite; }
     @media (prefers-reduced-motion: reduce) { .lp-float, .lp-ring, .lp-up, .lp-blob { animation: none; opacity: 1; } .lp-ring { opacity: 0; } }
-    @keyframes auth-shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
-    .auth-shake { animation: auth-shake .35s ease-in-out; }
-    @media (prefers-reduced-motion: reduce) { .auth-shake { animation: none; } }
     @media (max-width: 767px) { main.pb-safe { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)) !important; } }
   </style>
 </head>
@@ -115,7 +112,7 @@
         </div>
         <h3 class="text-lg font-bold text-slate-900" id="confirm-title">Konfirmasi Hapus</h3>
       </div>
-      <p class="text-sm text-slate-600 mb-6 leading-relaxed" id="confirm-message">Apakah Anda yakin ingin menghapus data ini dari database Supabase?</p>
+      <p class="text-sm text-slate-600 mb-6 leading-relaxed" id="confirm-message">Apakah Anda yakin ingin menghapus data ini ?</p>
       <div class="grid grid-cols-2 sm:flex sm:justify-end gap-3">
         <button id="confirm-cancel-btn" class="min-h-[44px] px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
         <button id="confirm-ok-btn" class="min-h-[44px] px-4 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition">Ya, Hapus</button>
@@ -124,37 +121,35 @@
   </div>
 
   <!-- Auth Modal (Login / Daftar Staf) -->
-  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto p-4" style="background:linear-gradient(160deg,#0b1f45 0%,#12408a 55%,#0e7490 100%)" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-    <div class="relative w-full max-w-md my-auto bg-white rounded-3xl shadow-2xl p-6 sm:p-8">
-      <button type="button" onclick="toggleAuthModal(false)" aria-label="Tutup Login" class="absolute top-3 right-3 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-full text-xl leading-none">&times;</button>
-      <div id="auth-error" role="alert" aria-live="assertive" class="hidden mb-5 mt-6 sm:mt-4 rounded-2xl bg-rose-50 ring-1 ring-rose-300 p-3.5 text-sm font-medium text-rose-800 flex items-start gap-2">
-        <span aria-hidden="true">&#9888;&#65039;</span><span id="auth-error-text"></span>
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden"></div>
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 id="auth-modal-title" class="text-base font-bold text-slate-900">Masuk ke Mitraberkah Manage</h3>
+          <p class="text-xs text-slate-500">Akun dibuat oleh admin ISP</p>
+        </div>
+        <button onclick="toggleAuthModal(false)" aria-label="Tutup Login" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
-      <div class="text-center mb-6">
-        <img src="icon-192.png" alt="Logo Mitra Berkah" width="84" height="84" class="mx-auto w-20 h-20 rounded-full shadow-md ring-4 ring-blue-50">
-        <h3 id="auth-modal-title" class="mt-4 text-xl font-extrabold text-slate-900">Masuk ke Mitraberkah Manage</h3>
-        <p class="text-sm text-slate-500">Akun dibuat oleh admin ISP</p>
-      </div>
-      <form onsubmit="handleAuthSubmit(event)" class="space-y-4" autocomplete="on" novalidate>
+      <form onsubmit="handleAuthSubmit(event)" class="pt-4 space-y-3.5 text-xs">
         <div id="auth-fullname-wrap" class="hidden">
-          <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
-          <input type="text" id="auth-fullname" placeholder="Admin ISP" class="w-full min-h-[48px] px-4 py-2.5 border border-slate-200 rounded-xl text-base bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-700/30 focus:border-blue-700" />
+          <label class="block font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
+          <input type="text" id="auth-fullname" placeholder="Admin ISP" class="w-full min-h-[44px] px-3 py-2 border border-slate-200 rounded-xl" />
         </div>
         <div>
-          <label for="auth-email" class="block text-sm font-semibold text-slate-700 mb-1">Email</label>
-          <input type="email" id="auth-email" required autocomplete="username" inputmode="email" placeholder="nama@email.com" oninput="clearAuthError()" class="w-full min-h-[48px] px-4 py-2.5 border border-slate-200 rounded-xl text-base bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-700/30 focus:border-blue-700" />
+          <label class="block font-semibold text-slate-700 mb-1">Email *</label>
+          <input type="email" id="auth-email" required placeholder="admin@isp.local" class="w-full min-h-[44px] px-3 py-2 border border-slate-200 rounded-xl" />
         </div>
         <div>
-          <label for="auth-password" class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
-          <div class="relative">
-            <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" placeholder="Masukkan password" oninput="clearAuthError()" class="w-full min-h-[48px] px-4 py-2.5 border border-slate-200 rounded-xl text-base bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-700/30 focus:border-blue-700 pr-24" />
-            <button type="button" id="auth-pass-toggle" onclick="toggleAuthPassword()" aria-pressed="false" class="absolute right-1 top-1/2 -translate-y-1/2 min-h-[40px] px-3 text-xs font-semibold text-blue-900 rounded-lg">Tampilkan</button>
-          </div>
+          <label class="block font-semibold text-slate-700 mb-1">Password *</label>
+          <input type="password" id="auth-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full min-h-[44px] px-3 py-2 border border-slate-200 rounded-xl" />
         </div>
-        <button type="submit" id="auth-submit-btn" class="w-full min-h-[52px] py-3 px-4 bg-blue-900 hover:bg-blue-800 text-white text-base font-bold rounded-xl shadow-lg transition active:scale-[.98] disabled:opacity-60">
+        <button type="submit" id="auth-submit-btn" class="w-full min-h-[46px] py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
           Masuk Sekarang
         </button>
-        <div class="text-center">
+        <div class="text-center pt-1">
           <button type="button" id="auth-switch-btn" hidden></button>
         </div>
       </form>
@@ -172,7 +167,7 @@
           </div>
           <div>
             <h3 id="detail-modal-title" class="text-base font-bold text-slate-900">Detail Data</h3>
-            <p id="detail-modal-subtitle" class="text-xs text-slate-500">Informasi lengkap record Supabase</p>
+            <p id="detail-modal-subtitle" class="text-xs text-slate-500">Informasi lengkap record</p>
           </div>
         </div>
         <button onclick="closeDetailModal()" aria-label="Tutup Detail" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl">
@@ -374,7 +369,7 @@
           </div>
           <div>
             <h4 class="text-sm font-bold text-amber-900">Akses Database Dibatasi Row Level Security (RLS)</h4>
-            <p class="text-xs text-amber-800 mt-0.5 leading-relaxed" id="rls-warning-detail">Database menolak akses anonim. Silakan login atau daftar akun staf agar aplikasi dapat membaca dan menyimpan data.</p>
+            <p class="text-xs text-amber-800 mt-0.5 leading-relaxed" id="rls-warning-detail">System menolak akses anonim. Silakan login atau daftar akun staf agar aplikasi dapat membaca dan menyimpan data.</p>
           </div>
         </div>
         <button onclick="toggleAuthModal(true)" class="min-h-[44px] px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shrink-0 transition">
@@ -389,7 +384,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Dashboard Mitra Billing</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Ringkasan operasional jaringan, pelanggan, dan tagihan real-time.</p>
+            <p class="text-xs sm:text-sm text-slate-500">Ringkasan operasional jaringan, pelanggan, dan tagihan real-time dari Supabase.</p>
           </div>
         </div>
 
@@ -564,7 +559,7 @@
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="user-plus" class="w-4 h-4 text-brand-600"></i>
-              <span>Tambah Pelanggan Baru</span>
+              <span>Tambah Pelanggan Baru ke</span>
             </h3>
             <button type="button" onclick="toggleFormCard('form-card-customer')" class="md:hidden text-xs text-slate-400 hover:text-slate-600 px-2 py-1">Tutup</button>
           </div>
@@ -587,7 +582,10 @@
                 <option value="">-- Pilih Paket --</option>
               </select>
             </div>
-            <div class="sm:col-span-2" data-net></div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Username PPPoE</label>
+              <input type="text" name="pppoe_username" placeholder="ahmad@isp" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+            </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Zona / Area</label>
               <input type="text" name="area_zone" placeholder="Blok A / ODP-01" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
@@ -1071,10 +1069,6 @@
                 <option value="OLT">OLT</option>
                 <option value="Switch">Switch</option>
                 <option value="Access Point">Access Point</option>
-                <option value="Splitter">Splitter</option>
-                <option value="ODC">ODC</option>
-                <option value="ODP">ODP</option>
-                <option value="Tiang">Tiang</option>
               </select>
             </div>
             <div>
@@ -1523,14 +1517,6 @@
       return appState.currentUser ? appState.currentRole : 'none';
     }
 
-    function showCode() { return getEffectiveRole() !== 'kasir'; }
-
-    // Kasir hanya melihat pembayaran yang ia verifikasi sendiri (admin melihat semuanya)
-    function scopePayments(rows) {
-      const list = rows || [];
-      return getEffectiveRole() === 'kasir' ? list.filter(p => p.received_by === appState.currentUser?.id) : list;
-    }
-
     function isAdminRole() {
       return getEffectiveRole() === 'admin';
     }
@@ -1632,8 +1618,8 @@
       const editBtn = (canManage && onEdit)
         ? `<button type="button" onclick="${onEdit}" title="Edit Data (Khusus Admin)" aria-label="Edit Data" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-600 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>`
         : '';
-      const deleteBtn = canManage && table !== 'payments'
-        ? `<button type="button" onclick="confirmDeleteRecord('${table}', '${id}', '${escapeHtml(String(label).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/[\r\n]+/g,' '))}')" title="Hapus Data (Khusus Admin)" aria-label="Hapus Data" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
+      const deleteBtn = canManage
+        ? `<button type="button" onclick="confirmDeleteRecord('${table}', '${id}', '${escapeHtml(label)}')" title="Hapus Data (Khusus Admin)" aria-label="Hapus Data" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
         : '';
       return `<div class="inline-flex items-center gap-1">${viewBtn}${editBtn}${deleteBtn}</div>`;
     }
@@ -1667,9 +1653,6 @@
         customer_code: customer.customer_code,
         customer_name: customer.full_name,
         pppoe_username: customer.pppoe_username || null,
-        connection_type: customer.connection_type || null,
-        ip_address: customer.ip_address || null,
-        mac_address: customer.mac_address || null,
         target_status: targetStatus,
         pppoe_profile: pppoeProfile,
         router_host: matchedDevice?.ip_address || null,
@@ -1904,7 +1887,6 @@
     }
 
     function openEditModal(config) {
-      if (config.table === 'devices') config = withDevExtra(config);
       if (!isAdminRole()) {
         showToast('Fitur edit hanya tersedia untuk role ADMIN.', 'error');
         return;
@@ -1974,7 +1956,6 @@
       if (!ctx) return;
       const fd = new FormData(e.target);
       const payload = ctx.buildPayload(fd);
-      if (!payload) return;
 
       const { data: updatedRow, error } = await db.from(ctx.table).update(payload).eq('id', ctx.id).select().maybeSingle();
       if (error) {
@@ -1991,7 +1972,7 @@
         }
       }
 
-      showToast('Perubahan berhasil disimpan!', 'success');
+      showToast('Perubahan berhasil disimpan ke Supabase!', 'success');
       closeEditModal();
       await refreshAllData();
     }
@@ -2047,7 +2028,7 @@
           ? 'w-2 h-2 rounded-full bg-emerald-500 shrink-0'
           : 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
       }
-      if (txt) txt.textContent = labelText || (connected ? 'Terhubung' : 'Koneksi Bermasalah');
+      if (txt) txt.textContent = labelText || (connected ? 'Terhubung Supabase' : 'Koneksi Bermasalah');
     }
 
     function toggleRlsBanner(show, detailMsg) {
@@ -2098,60 +2079,18 @@
       updateRoleUI();
     }
 
-    function clearAuthError() {
-      document.getElementById('auth-error')?.classList.add('hidden');
-    }
-
-    function showAuthError(message) {
-      const box = document.getElementById('auth-error');
-      document.getElementById('auth-error-text').textContent = message;
-      box.classList.remove('hidden');
-      box.classList.remove('auth-shake');
-      void box.offsetWidth;
-      box.classList.add('auth-shake');
-      box.scrollIntoView?.({ block: 'nearest' });
-    }
-
-    function friendlyAuthError(error) {
-      const text = `${error?.code || ''} ${error?.message || ''}`.toLowerCase();
-      if (/invalid.*(login|credentials)|invalid_credentials|invalid grant/.test(text)) return 'Email atau password salah. Periksa kembali, lalu coba lagi.';
-      if (/email.*not.*confirmed|email_not_confirmed/.test(text)) return 'Email belum dikonfirmasi. Hubungi admin ISP.';
-      if (/rate limit|too many|over_request_rate_limit/.test(text)) return 'Terlalu banyak percobaan. Tunggu beberapa saat, lalu coba lagi.';
-      if (/failed to fetch|network|load failed|fetch/.test(text)) return 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
-      if (/user.*banned|banned/.test(text)) return 'Akun ini dinonaktifkan. Hubungi admin ISP.';
-      return `Login gagal: ${error?.message || 'terjadi kesalahan'}`;
-    }
-
-    function toggleAuthPassword() {
-      const input = document.getElementById('auth-password');
-      const button = document.getElementById('auth-pass-toggle');
-      const show = input.type === 'password';
-      input.type = show ? 'text' : 'password';
-      button.textContent = show ? 'Sembunyikan' : 'Tampilkan';
-      button.setAttribute('aria-pressed', String(show));
-    }
-
     function toggleAuthModal(show) {
       const modal = document.getElementById('auth-modal');
       if (!modal) return;
       if (show) {
-        clearAuthError();
         modal.classList.remove('hidden');
         modal.classList.add('flex');
-        setTimeout(() => document.getElementById('auth-email')?.focus(), 50);
       } else {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
-        const password = document.getElementById('auth-password');
-        if (password) { password.value = ''; password.type = 'password'; }
-        const toggle = document.getElementById('auth-pass-toggle');
-        if (toggle) { toggle.textContent = 'Tampilkan'; toggle.setAttribute('aria-pressed', 'false'); }
       }
       lucide.createIcons();
     }
-    document.addEventListener('keydown', ev => {
-      if (ev.key === 'Escape' && document.getElementById('auth-modal')?.classList.contains('flex')) toggleAuthModal(false);
-    });
 
     function switchAuthMode() {
       appState.authMode = appState.authMode === 'login' ? 'register' : 'login';
@@ -2170,29 +2109,16 @@
       const password = document.getElementById('auth-password').value;
       const fullName = document.getElementById('auth-fullname').value.trim();
 
-      const submitBtn = document.getElementById('auth-submit-btn');
-      clearAuthError();
-      if (!email || !password) return showAuthError('Isi email dan password terlebih dahulu.');
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Memproses...';
-      let data, error;
-      try {
-        ({ data, error } = await db.auth.signInWithPassword({ email, password }));
-      } catch (err) {
-        error = err;
-      }
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Masuk Sekarang';
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
       if (error) {
-        showAuthError(friendlyAuthError(error));
-        document.getElementById('auth-password').select?.();
+        showToast(`Login gagal: ${error.message}`, 'error');
         return;
       }
       appState.currentUser = data?.user || null;
       await resolveCurrentUserRole();
       updateSessionUI();
       toggleAuthModal(false);
-      showToast('Berhasil masuk ke Mitraberkah Manage!', 'success');
+      showToast('Berhasil login ke Mitra Billing!', 'success');
       await refreshAllData();
     }
 
@@ -2250,8 +2176,6 @@
         customers: 'Pelanggan',
         packages: 'Paket Internet',
         bills: 'Tagihan (Bills)',
-        hutang: 'Hutang',
-        layanan: 'Layanan Koneksi',
         payments: 'Pembayaran',
         tickets: 'Tiket Gangguan',
         technicians: 'Teknisi',
@@ -2285,8 +2209,6 @@
         case 'customers': renderCustomers(); break;
         case 'packages': renderPackages(); break;
         case 'bills': renderBills(); break;
-        case 'hutang': renderHutang(); break;
-        case 'layanan': renderLayanan(); break;
         case 'payments': renderPayments(); break;
         case 'tickets': renderTickets(); break;
         case 'technicians': renderTechnicians(); break;
@@ -2331,7 +2253,7 @@
         appState.customers = results[0].data || [];
         appState.packages = results[1].data || [];
         appState.bills = results[2].data || [];
-        appState.payments = scopePayments(results[3].data);
+        appState.payments = results[3].data || [];
         appState.tickets = results[4].data || [];
         appState.technicians = results[5].data || [];
         appState.devices = results[6].data || [];
@@ -2362,7 +2284,7 @@
         lucide.createIcons();
       } catch (err) {
         setDbConnectionStatus(false, 'Gagal Memuat');
-        showToast(`Gagal memuat data Supabase: ${err.message || err}`, 'error');
+        showToast(`Gagal memuat data: ${err.message || err}`, 'error');
       }
     }
 
@@ -2384,7 +2306,7 @@
       set('employee_code', nextCode(appState.technicians, 'employee_code', 'TECH-', 2));
       const select = document.querySelector('select[name="device_type"]');
       if (!select) return;
-      const short = { Router: 'RTR', ONT: 'ONT', OLT: 'OLT', Switch: 'SW', 'Access Point': 'AP', ODC: 'ODC', ODP: 'ODP', Splitter: 'SPL', Tiang: 'TG' }[select.value] || 'DEV';
+      const short = { Router: 'RTR', ONT: 'ONT', OLT: 'OLT', Switch: 'SW', 'Access Point': 'AP' }[select.value] || 'DEV';
       set('device_code', nextCode(appState.devices, 'device_code', `DEV-${short}-`, 3));
       select.onchange = fillCodes;
     }
@@ -2403,7 +2325,7 @@
       if (billCustSel) {
         const cur = billCustSel.value;
         billCustSel.innerHTML = '<option value="">-- Pilih Pelanggan --</option>' +
-          appState.customers.map(c => `<option value="${escapeHtml(c.id)}">${showCode() ? escapeHtml(c.customer_code) + ' - ' : ''}${escapeHtml(c.full_name)}</option>`).join('');
+          appState.customers.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.customer_code)} - ${escapeHtml(c.full_name)}</option>`).join('');
         billCustSel.value = cur;
       }
 
@@ -2549,8 +2471,8 @@
       const c = appState.customers.find(x => x.id === id);
       if (!c) return;
       const pkg = appState.packages.find(p => p.id === c.package_id);
-      openDetailModal('Detail Pelanggan', showCode() ? `${c.customer_code} • ${c.full_name}` : c.full_name, [
-        ...(showCode() ? [['Kode Pelanggan', c.customer_code]] : []),
+      openDetailModal('Detail Pelanggan', `${c.customer_code} • ${c.full_name}`, [
+        ['Kode Pelanggan', c.customer_code],
         ['Nama Lengkap', c.full_name],
         ['No. HP / WA', c.phone],
         ['Alamat', c.address],
@@ -2618,8 +2540,6 @@
 
       const pageMeta = getPaginatedSlice(filtered, 'customers');
       renderPaginationBar('pagination-customers', 'customers', pageMeta);
-      const codeHead = document.querySelector('#view-customers thead th');
-      if (codeHead) codeHead.textContent = showCode() ? 'Kode & Nama' : 'Nama';
 
       const tbody = document.getElementById('table-customers');
       const cards = document.getElementById('cards-customers');
@@ -2638,7 +2558,7 @@
             <div>
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  ${showCode() ? `<span class="text-[11px] font-mono font-bold text-slate-500">${escapeHtml(c.customer_code)}</span>` : ''}
+                  <span class="text-[11px] font-mono font-bold text-slate-500">${escapeHtml(c.customer_code)}</span>
                   <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(c.full_name)}</h4>
                 </div>
                 ${renderStatusBadge(c.status)}
@@ -2679,7 +2599,7 @@
         return `
           <tr class="hover:bg-slate-50/80">
             <td class="px-4 py-3.5">
-              ${showCode() ? `<div class="font-mono text-[11px] font-bold text-slate-500">${escapeHtml(c.customer_code)}</div>` : ''}
+              <div class="font-mono text-[11px] font-bold text-slate-500">${escapeHtml(c.customer_code)}</div>
               <div class="font-bold text-slate-900">${escapeHtml(c.full_name)}</div>
             </td>
             <td class="px-4 py-3.5">
@@ -2733,22 +2653,15 @@
         longitude: fd.get('longitude') ? Number(fd.get('longitude')) : null,
         area_zone: fd.get('area_zone').trim() || null,
         package_id: fd.get('package_id') || null,
+        pppoe_username: fd.get('pppoe_username').trim() || null,
         billing_day: Number(fd.get('billing_day') || 1),
-        status: fd.get('status') || 'active',
+        status: fd.get('status') || 'active'
       };
-      const net = netRead(Object.fromEntries(fd));
-      Object.assign(payload, net.compat);
-      const connMsg = net.error;
-      if (connMsg) return showToast(connMsg, 'error');
 
       const { data, error } = await db.from('customers').insert(payload).select().single();
       if (error) {
         showToast(`Gagal menambah pelanggan: ${error.message}`, 'error');
         return;
-      }
-      {
-        const { error: netError } = await db.rpc('save_customer_network', { p_customer: (Array.isArray(data) ? data[0] : data)?.id, p: { ...Object.fromEntries(fd), connections: net.connections } });
-        if (netError) alert('Pelanggan tersimpan, tetapi koneksi/perangkat GAGAL: ' + netError.message);
       }
       await writeActivityLog('CREATE_CUSTOMER', 'customers', data.id, payload);
 
@@ -2855,7 +2768,7 @@
 
       const { data, error } = await db.from('bills').insert(payload).select().single();
       if (error) {
-        showToast(error.message.includes('bills_one_active_per_month') ? 'Pelanggan ini sudah punya tagihan aktif pada bulan tersebut.' : `Gagal membuat tagihan: ${error.message}`, 'error');
+        showToast(`Gagal membuat tagihan: ${error.message}`, 'error');
         return;
       }
 
@@ -2866,74 +2779,56 @@
       await refreshAllData();
     }
 
-    const payingBills = new Set();
+    async function quickPayBill(billId) {
+      const bill = appState.bills.find(b => b.id === billId);
+      if (!bill) return;
+      const sisa = Math.max(0, Number(bill.total_amount) - Number(bill.paid_amount || 0));
+      if (sisa <= 0) return;
+      if (!['admin', 'kasir'].includes(getEffectiveRole())) return showToast('Hanya admin atau kasir.', 'error');
+      if (!await askConfirm({ title: 'Terima pembayaran tunai', message: `Lunasi ${bill.invoice_number} sebesar ${formatRupiah(sisa)}?`, okText: 'Ya, Lunasi' })) return;
 
-    async function fetchFreshBill(billId) {
-      const { data, error } = await db.from('bills').select('id,invoice_number,customer_id,total_amount,paid_amount,status').eq('id', billId).single();
-      if (error || !data) return null;
-      const local = appState.bills.find(b => b.id === billId);
-      if (local) Object.assign(local, data);
-      return data;
+      const payCode = `PAY-${Date.now().toString().slice(-6)}`;
+      const { error } = await db.from('payments').insert({
+        payment_code: payCode,
+        bill_id: bill.id,
+        customer_id: bill.customer_id,
+        received_by: appState.currentUser?.id || null,
+        amount: sisa,
+        payment_method: 'cash',
+        status: 'success',
+        paid_at: new Date().toISOString(),
+        notes: 'Pelunasan cepat dari daftar tagihan'
+      });
+
+      if (error) {
+        showToast(`Gagal memproses pembayaran cepat: ${error.message}`, 'error');
+        return;
+      }
+      await writeActivityLog('QUICK_PAY_BILL', 'bills', bill.id, { amount: sisa });
+      showToast(`Tagihan ${bill.invoice_number} berhasil dilunasi!`, 'success');
+      await refreshAllData();
     }
 
-    async function quickPayBill(billId) {
-      if (payingBills.has(billId)) return;
-      if (!['admin', 'kasir'].includes(getEffectiveRole())) return showToast('Hanya admin atau kasir.', 'error');
-      payingBills.add(billId);
-      try {
-        const bill = await fetchFreshBill(billId);
-        if (!bill) return showToast('Tagihan tidak ditemukan. Muat ulang data.', 'error');
-        const sisa = Math.max(0, Number(bill.total_amount) - Number(bill.paid_amount || 0));
-        if (['paid', 'void'].includes(bill.status) || sisa <= 0) {
-          showToast(`Tagihan ${bill.invoice_number} sudah ${bill.status === 'void' ? 'dibatalkan' : 'lunas'}. Data diperbarui.`, 'info');
-          return await refreshAllData();
-        }
-        if (!await askConfirm({ title: 'Terima pembayaran tunai', message: `Lunasi ${bill.invoice_number} sebesar ${formatRupiah(sisa)}?`, okText: 'Ya, Lunasi' })) return;
-
-        const payCode = `PAY-${Date.now().toString().slice(-6)}`;
-        const { error } = await db.from('payments').insert({
-          payment_code: payCode,
-          bill_id: bill.id,
-          customer_id: bill.customer_id,
-          received_by: appState.currentUser?.id || null,
-          amount: sisa,
-          payment_method: 'cash',
-          status: 'success',
-          paid_at: new Date().toISOString(),
-          notes: 'Pelunasan cepat dari daftar tagihan'
-        });
-        if (error) {
-          showToast(`Pembayaran ditolak: ${error.message}`, 'error');
-          return await refreshAllData();
-        }
-        await writeActivityLog('QUICK_PAY_BILL', 'bills', bill.id, { amount: sisa });
-        showToast(`Tagihan ${bill.invoice_number} berhasil dilunasi!`, 'success');
-        await refreshAllData();
-      } finally {
-        payingBills.delete(billId);
-      }
+    // 12. CRUD PEMBAYARAN (PAYMENTS)
+    function autoFillPaymentAmount(billId) {
+      const bill = appState.bills.find(b => b.id === billId);
+      if (!bill) return;
+      const sisa = Math.max(0, Number(bill.total_amount || 0) - Number(bill.paid_amount || 0));
+      const amtInput = document.getElementById('payment-amount-input');
+      if (amtInput) amtInput.value = sisa;
     }
 
     async function handleCreatePayment(e) {
       e.preventDefault();
       const fd = new FormData(e.target);
       const billId = fd.get('bill_id');
-      if (!appState.bills.find(b => b.id === billId)) {
+      const bill = appState.bills.find(b => b.id === billId);
+      if (!bill) {
         showToast('Silakan pilih tagihan terlebih dahulu.', 'error');
         return;
       }
-      const bill = await fetchFreshBill(billId);
-      if (!bill) return showToast('Tagihan tidak ditemukan. Muat ulang data.', 'error');
 
       const status = fd.get('status') || 'success';
-      if (status === 'success') {
-        const sisa = Math.max(0, Number(bill.total_amount) - Number(bill.paid_amount || 0));
-        if (['paid', 'void'].includes(bill.status) || sisa <= 0) {
-          showToast(`Tagihan ${bill.invoice_number} sudah ${bill.status === 'void' ? 'dibatalkan' : 'lunas'}. Data diperbarui.`, 'info');
-          return await refreshAllData();
-        }
-        if (Number(fd.get('amount')) > sisa) return showToast(`Nominal melebihi sisa tagihan (sisa ${formatRupiah(sisa)}).`, 'error');
-      }
       const payload = {
         payment_code: fd.get('payment_code').trim(),
         bill_id: billId,
@@ -2949,7 +2844,6 @@
       const { data, error } = await db.from('payments').insert(payload).select().single();
       if (error) {
         showToast(`Gagal mencatat pembayaran: ${error.message}`, 'error');
-        await refreshAllData();
         return;
       }
 
@@ -3210,9 +3104,9 @@
               <p class="text-[11px] text-rose-600 font-medium mt-1">Jatuh tempo: ${formatDate(b.due_date)}</p>
             </div>
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-              ${!['paid', 'void'].includes(b.status)
+              ${b.status !== 'paid'
                 ? `<button onclick="quickPayBill('${b.id}')" class="flex-1 min-h-[40px] px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition">Bayar Lunas</button>`
-                : `<span class="text-xs font-semibold text-emerald-600">${b.status === 'void' ? 'Batal' : 'Lunas'}</span>`
+                : `<span class="text-xs font-semibold text-emerald-600">Lunas</span>`
               }
               ${renderActionButtons({
                 table: 'bills',
@@ -3233,7 +3127,7 @@
             <td class="px-4 py-3.5 font-mono font-bold text-slate-900">${escapeHtml(b.invoice_number)}</td>
             <td class="px-4 py-3.5">
               <div class="font-semibold text-slate-900">${escapeHtml(cust?.full_name || '-')}</div>
-              <div class="text-[11px] text-slate-500">${showCode() ? escapeHtml(cust?.customer_code || '') : ''}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(cust?.customer_code || '')}</div>
             </td>
             <td class="px-4 py-3.5">
               <div class="text-slate-700">${formatDate(b.billing_period_start)} - ${formatDate(b.billing_period_end)}</div>
@@ -3246,7 +3140,7 @@
             <td class="px-4 py-3.5">${renderStatusBadge(b.status)}</td>
             <td class="px-4 py-3.5 text-right">
               <div class="inline-flex items-center gap-1.5">
-                ${!['paid', 'void'].includes(b.status)
+                ${b.status !== 'paid'
                   ? `<button onclick="quickPayBill('${b.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold transition">Bayar</button>`
                   : ''
                 }
@@ -3291,15 +3185,20 @@
         id: p.id,
         title: `Edit Pembayaran: ${p.payment_code}`,
         fields: [
+          { name: 'amount', label: 'Nominal (Rp) *', type: 'number', value: p.amount, required: true },
           {
             name: 'status', label: 'Status Transaksi', type: 'select', value: p.status,
-            options: [{ value: p.status, label: p.status },
-              ...(p.status === 'success' ? [{ value: 'refunded', label: 'Batalkan pembayaran' }] : []),
-              ...(p.status === 'pending' ? [{ value: 'success', label: 'Setujui' }, { value: 'failed', label: 'Tolak' }] : [])]
+            options: [
+              { value: 'success', label: 'Success' },
+              { value: 'pending', label: 'Pending' },
+              { value: 'failed', label: 'Failed' },
+              { value: 'refunded', label: 'Refunded' }
+            ]
           },
           { name: 'notes', label: 'Catatan', value: p.notes || '', fullWidth: true }
         ],
         buildPayload: (fd) => ({
+          amount: Number(fd.get('amount')),
           status: fd.get('status'),
           notes: fd.get('notes').trim() || null
         })
@@ -3651,10 +3550,10 @@
         buildPayload: (fd) => ({
           device_type: fd.get('device_type').trim(),
           status: fd.get('status').trim() || 'active',
-          brand: fd.get('brand')?.trim() || null,
-          model: fd.get('model')?.trim() || null,
-          ip_address: fd.get('ip_address')?.trim() || null,
-          serial_number: fd.get('serial_number')?.trim() || null,
+          brand: fd.get('brand').trim() || null,
+          model: fd.get('model').trim() || null,
+          ip_address: fd.get('ip_address').trim() || null,
+          serial_number: fd.get('serial_number').trim() || null,
           customer_id: fd.get('customer_id') || null
         })
       });
@@ -3684,7 +3583,6 @@
               </div>
               <div class="mt-2 text-xs text-slate-600 space-y-0.5">
                 <p>IP/Host: <span class="font-mono">${escapeHtml(d.ip_address || '-')}</span> • SN: <span class="font-mono">${escapeHtml(d.serial_number || '-')}</span></p>
-                <p>${escapeHtml(devInfo(d))}</p>
                 <p>Pelanggan: <strong>${escapeHtml(cust?.full_name || 'Gudang / Infrastruktur')}</strong></p>
               </div>
             </div>
@@ -3882,10 +3780,9 @@
         model: fd.get('model').trim() || null,
         serial_number: fd.get('serial_number').trim() || null,
         mac_address: fd.get('mac_address').trim() || null,
-        ip_address: fd.get('ip_address')?.trim() || null,
+        ip_address: fd.get('ip_address').trim() || null,
         customer_id: fd.get('customer_id') || null,
-        status: 'active',
-        ...devExtra(fd)
+        status: 'active'
       };
 
       const { data, error } = await db.from('devices').insert(payload).select().single();
@@ -4064,12 +3961,12 @@
       if (!rows.length) return '<p class="text-sm text-slate-500">Belum ada data monitoring.</p>';
       const card = (r, wide) => {
         const [state, dot] = monitorState(r);
-        const code = showCode() ? appState.customers.find(c => c.id === r.customer_id)?.customer_code : '';
+        const code = appState.customers.find(c => c.id === r.customer_id)?.customer_code;
         return `<article class="min-w-0 bg-white border border-slate-200 rounded-xl p-3 ${wide ? 'col-span-full' : ''}">
           <p class="flex items-center gap-1.5 text-xs text-slate-500"><span class="w-2 h-2 rounded-full ${dot}"></span>${state}
             <span class="ml-auto">${escapeHtml(code || '')}</span></p>
           <h3 class="mt-1 text-sm font-semibold truncate" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</h3>
-          <p class="text-xs text-slate-500 break-words">${escapeHtml(r.info)}</p>
+          <p class="text-xs text-slate-500 break-words">${escapeHtml(r.online ? r.info : r.kind === 'ont' ? 'Tidak terhubung' : r.info)}</p>
         </article>`;
       };
       const onts = rows.filter(r => r.kind === 'ont');
@@ -4081,14 +3978,11 @@
       </div>`;
     }
 
-    var monType = '';
     async function renderMonitor() {
       const el = document.getElementById('view-monitor');
       const { data, error } = await db.from('monitor_status').select('*').order('kind').order('online');
       el.innerHTML = '<button onclick="renderMonitor()" class="min-h-[44px] px-4 bg-slate-200 rounded-xl">Muat ulang</button>' +
-        (error ? escapeHtml(error.message) : '<div class="flex flex-wrap gap-2 my-2">' +
-        ['', 'PPPoE', 'Hotspot', 'Static IP', 'DHCP'].map(t => `<button onclick="monType='${t}';renderMonitor()" class="min-h-[44px] px-4 rounded-full text-sm font-semibold ${monType === t ? 'bg-brand-600 text-white' : 'bg-white border border-slate-200'}">${t || 'Semua'}</button>`).join('') +
-        '</div>' + monitorRows(data.filter(r => !monType || r.kind !== 'ont' || String(r.info).startsWith(monType))));
+        (error ? escapeHtml(error.message) : monitorRows(data));
     }
 
     // PESAN
@@ -4112,7 +4006,7 @@
       const areas = [...new Set(list.map(c => c.area_zone).filter(Boolean))];
       document.getElementById('msg-target').innerHTML = '<option value="all">Semua penerima</option>' +
         areas.map(a => `<option value="area:${escapeHtml(a)}">Area ${escapeHtml(a)}</option>`).join('') +
-        list.map(c => `<option value="${c.id}">${showCode() ? escapeHtml(c.customer_code) + ' - ' : ''}${escapeHtml(c.full_name)}</option>`).join('');
+        list.map(c => `<option value="${c.id}">${escapeHtml(c.customer_code)} - ${escapeHtml(c.full_name)}</option>`).join('');
     }
 
     async function renderPesan() {
@@ -4217,57 +4111,25 @@
 
       if (role === 'teknisi') {
         const devs = (await db.from('devices').select('*')).data || [];
-        const meRow = (await db.from('users').select('full_name').eq('id', appState.currentUser.id).maybeSingle()).data;
         const open = t.data.filter(x => ['open', 'in_progress'].includes(x.status));
         const done = t.data.filter(x => ['resolved', 'closed'].includes(x.status));
-        const urgent = open.filter(x => ['critical', 'high'].includes(x.priority)).length;
         const rank = { critical: 0, high: 1, medium: 2, low: 3 };
         open.sort((x, y) => rank[x.priority] - rank[y.priority]);
-        const net = extra.filter(r => r.kind === 'ont');
-        const online = net.filter(r => monitorState(r)[0] === 'Online').length;
-        const pill = 'inline-flex items-center justify-center min-h-[44px] px-4 rounded-full text-sm font-semibold';
-        const taskCard = x => {
-          const u = c.data.find(v => v.id === x.customer_id) || {};
-          const phone = String(u.phone || '').replace(/\D/g, '').replace(/^0/, '62');
-          const map = u.latitude && u.longitude ? `${u.latitude},${u.longitude}` : u.address;
-          const [pLabel, pTone, pBorder] = PRIORITY[x.priority] || PRIORITY.low;
-          return `<article class="min-w-0 bg-white rounded-3xl shadow-sm ring-1 ring-slate-200/70 border-l-4 ${pBorder} p-4 space-y-3">
-            <div class="flex flex-wrap items-start justify-between gap-2"><h3 class="font-bold text-slate-900 break-words">${e(x.subject)}</h3>
-              <span class="flex gap-1.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${pTone}">${pLabel}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${x.status === 'open' ? 'bg-sky-100 text-sky-800' : 'bg-violet-100 text-violet-800'}">${x.status === 'open' ? 'Baru' : 'Dikerjakan'}</span></span></div>
-            <p class="text-xs text-slate-500">${e(x.ticket_number)}</p>
-            ${x.description ? `<p class="text-sm text-slate-700">${e(x.description)}</p>` : ''}
-            <div class="rounded-2xl bg-slate-50 p-3 text-sm"><p class="font-semibold text-slate-800">${e(u.full_name)}</p><p class="text-slate-600">${e(u.address)}</p>
-              <p class="text-xs text-slate-500 mt-1">PPPoE: ${e(u.pppoe_username || '-')}</p></div>
-            <div class="flex flex-wrap gap-2">
-              ${phone ? `<a target="_blank" rel="noopener" class="${pill} bg-emerald-600 text-white" href="https://wa.me/${phone}">WhatsApp</a>` : ''}
-              ${map ? `<a target="_blank" rel="noopener" class="${pill} bg-blue-900 text-white" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(map)}">Buka peta</a>` : ''}
-            </div>
-            <textarea id="note-${x.id}" class="${field}" placeholder="Catatan pekerjaan">${e(x.resolution_notes)}</textarea>
-            <div class="flex flex-wrap gap-2">${x.status === 'open' ? `<button class="${pill} border border-slate-300 text-slate-700" onclick="techUpdate('${x.id}','in_progress')">Mulai kerjakan</button>` : ''}
-              <button class="${pill} flex-1 bg-emerald-600 text-white" onclick="techUpdate('${x.id}','resolved')">Tandai selesai</button></div></article>`;
-        };
-        const top = 'min-h-[44px] px-4 rounded-full text-sm font-semibold bg-white/15 hover:bg-white/25';
-        el.innerHTML = `<div class="max-w-2xl mx-auto p-4 space-y-4">
-          <header class="rounded-3xl p-6 text-white shadow-lg" style="background:${HERO_BG}">
-            <div class="flex flex-wrap justify-between items-start gap-3">
-              <div><p class="text-sm text-white/70">${TODAY_ID()}</p><h1 class="text-2xl font-bold">${e(meRow?.full_name || 'Teknisi')}</h1><p class="text-xs text-white/70">Teknisi lapangan</p></div>
-              <div class="flex gap-2"><button class="${top}" onclick="renderPortal()">Muat ulang</button><button class="${top}" onclick="handleLogout()">Keluar</button></div>
-            </div>
-            <div class="mt-5 grid grid-cols-3 gap-2">
-              ${tile('Tugas aktif', open.length, 'perlu dikerjakan')}
-              ${tile('Mendesak', urgent, 'kritis dan tinggi', urgent ? 'text-rose-300' : '')}
-              ${tile('Selesai', done.length, 'total tiket')}
-            </div>
-          </header>
-          ${techRegisterBox(c.data, devs, pk.data)}
-          <section class="min-w-0 space-y-3"><h2 class="font-bold text-slate-900 px-1">Tugas saya</h2>
-            ${open.map(taskCard).join('') || card('<p class="text-sm text-slate-500">Tidak ada tugas aktif. Selamat beristirahat!</p>')}</section>
-          <details class="bg-white rounded-3xl shadow-sm ring-1 ring-slate-200/70 p-5"><summary class="font-bold text-slate-900 cursor-pointer">Status jaringan
-            <span class="ml-1 text-xs font-medium text-slate-500">${net.length ? `${online} dari ${net.length} pelanggan online` : 'belum ada data'}</span></summary>
-            <div class="mt-3">${monitorRows(extra)}</div></details>
-        </div>`;
-        return;
+        return wrap(head('Tugas teknisi') + techRegisterBox(c.data, devs, pk.data) + box('<h2 class="font-bold">Status jaringan</h2>' + monitorRows(extra)) + box(`<b>${open.length}</b> tugas aktif, <b>${done.length}</b> selesai`) +
+          (open.map(x => {
+            const u = c.data.find(v => v.id === x.customer_id) || {};
+            const phone = String(u.phone || '').replace(/\D/g, '').replace(/^0/, '62');
+            const map = u.latitude && u.longitude ? `${u.latitude},${u.longitude}` : u.address;
+            return box(`<div class="flex justify-between gap-2"><b>${e(x.subject)}</b><span>${renderStatusBadge(x.status)}</span></div>
+              <p class="text-sm">${e(x.ticket_number)}, prioritas ${e(x.priority)}</p><p class="text-sm">${e(x.description)}</p>
+              <p class="text-sm"><b>${e(u.full_name)}</b><br>${e(u.address)}<br>PPPoE: ${e(u.pppoe_username || '-')}</p>
+              <p class="text-sm font-semibold text-brand-600 flex gap-4">
+                ${phone ? `<a target="_blank" rel="noopener" href="https://wa.me/${phone}">WhatsApp</a>` : ''}
+                ${map ? `<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(map)}">Buka peta</a>` : ''}</p>
+              <textarea id="note-${x.id}" class="${field}" placeholder="Catatan pekerjaan">${e(x.resolution_notes)}</textarea>
+              <div class="flex gap-2">${x.status === 'open' ? `<button class="${btn} bg-slate-200" onclick="techUpdate('${x.id}','in_progress')">Mulai kerjakan</button>` : ''}
+              <button class="${btn} bg-brand-600 text-white" onclick="techUpdate('${x.id}','resolved')">Tandai selesai</button></div>`);
+          }).join('') || box('Tidak ada tugas aktif.')));
       }
 
       const me = c.data[0] || {};
@@ -4309,7 +4171,6 @@
           </div>
         </header>
         <div class="grid md:grid-cols-2 gap-4 items-start">
-          ${hutangOf(b.data).length ? panel('Hutang', hutangHtml(hutangOf(b.data))) : ''}
           ${panel('Tagihan', b.data.slice(0, 6).map(x => row(e(x.invoice_number), `Jatuh tempo ${formatDate(x.due_date)}`, `${formatRupiah(x.total_amount)}<br>${chip(x.status)}`)).join('') || empty('Belum ada tagihan.'))}
           ${panel('Pembayaran terakhir', p.data.slice(0, 6).map(x => row(formatRupiah(x.amount), `${formatDate(x.paid_at || x.created_at)}, ${e(x.payment_method)}`, chip(x.status))).join('') || empty('Belum ada pembayaran.'))}
           ${panel('Pesan', extra.slice(0, 3).map(message).join('') + (extra.length > 3 ? `<details class="py-3"><summary class="text-sm font-semibold cursor-pointer">Pesan lainnya (${extra.length - 3})</summary>${extra.slice(3).map(message).join('')}</details>` : '') || empty('Belum ada pesan.'))}
@@ -4356,8 +4217,8 @@
   
     // HAK MENU & DASHBOARD PER PERAN
     var ROLE_MENU = {
-      kasir: ['dashboard', 'customers', 'bills', 'hutang', 'payments', 'monitor', 'pesan'],
-      cs: ['dashboard', 'customers', 'packages', 'bills', 'hutang', 'layanan', 'tickets', 'technicians', 'devices', 'monitor', 'pesan']
+      kasir: ['dashboard', 'customers', 'bills', 'payments', 'monitor', 'pesan'],
+      cs: ['dashboard', 'customers', 'packages', 'bills', 'tickets', 'technicians', 'devices', 'monitor', 'pesan']
     };
     const baseNavigate = window.navigateTo;
     window.navigateTo = (view) => {
@@ -4385,12 +4246,24 @@
         recap.innerHTML = verifRecapHtml(null);
         return;
       }
-      if (role === 'kasir') { panel.innerHTML = kasirDashboardHtml(); return; }
       const stat = (label, value) => `<div class="bg-white border border-slate-200 rounded-xl p-3"><p class="text-xs text-slate-500">${label}</p><p class="text-xl font-bold">${value}</p></div>`;
       const go = (target, label) => `<button onclick="navigateTo('${target}')" class="min-h-[44px] px-4 bg-brand-600 text-white rounded-xl text-sm font-semibold">${label}</button>`;
       const name = id => escapeHtml(appState.customers.find(c => c.id === id)?.full_name || '-');
       let stats, actions, title, rows;
-      {
+      if (role === 'kasir') {
+        const paid = appState.payments.filter(p => p.status === 'success');
+        const day = d => new Date(d).toLocaleDateString('sv-SE');
+        const today = day(Date.now());
+        const sum = list => formatRupiah(list.reduce((n, p) => n + Number(p.amount), 0));
+        const due = appState.bills.filter(b => !['paid', 'void'].includes(b.status)).sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+        stats = stat('Diterima hari ini', sum(paid.filter(p => day(p.paid_at || p.created_at) === today))) +
+          stat('Diterima bulan ini', sum(paid.filter(p => day(p.paid_at || p.created_at).slice(0, 7) === today.slice(0, 7)))) +
+          stat('Tagihan belum lunas', due.length) + stat('Lewat jatuh tempo', due.filter(b => b.due_date < today).length);
+        actions = go('pesan', 'Kirim tagihan');
+        title = 'Jatuh tempo terdekat';
+        rows = due.slice(0, 10).map(b => `<span>${name(b.customer_id)}<br>${formatDate(b.due_date)}</span>
+          <button onclick="quickPayBill('${b.id}')" class="min-h-[44px] px-3 border rounded-xl font-semibold">Bayar ${formatRupiah(b.total_amount - b.paid_amount)}</button>`);
+      } else {
         const open = appState.tickets.filter(t => ['open', 'in_progress'].includes(t.status));
         stats = stat('Tiket baru', open.filter(t => t.status === 'open').length) + stat('Dikerjakan', open.filter(t => t.status === 'in_progress').length) +
           stat('Pelanggan aktif', appState.customers.filter(c => c.status === 'active').length) +
@@ -4402,6 +4275,7 @@
       panel.innerHTML = `<h2 class="text-lg font-bold">Dashboard ${role === 'cs' ? 'CS' : 'Kasir'}</h2><div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${stats}</div>
         <div class="flex flex-wrap gap-2">${actions}</div><div class="bg-white border border-slate-200 rounded-xl p-3"><h3 class="font-bold">${title}</h3>
         ${rows.map(r => `<div class="flex justify-between items-center gap-2 border-t py-2 text-sm">${r}</div>`).join('') || '<p class="text-sm">Tidak ada.</p>'}</div>`;
+      if (role === 'kasir') panel.insertAdjacentHTML('beforeend', verifRecapHtml(appState.currentUser.id));
     };
 
     // PETA LOKASI PELANGGAN (Leaflet + OpenStreetMap)
@@ -4570,71 +4444,12 @@
       if (quickAdd) quickAdd.style.display = ADD_VIEWS[role]?.includes(appState.activeView) ? '' : 'none';
     }
 
-    // TAMPILAN DASHBOARD KASIR & TEKNISI
-    const HERO_BG = 'linear-gradient(135deg,#0f172a,#1e3a8a 60%,#0e7490)';
-    const TODAY_ID = () => new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    const PRIORITY = {
-      critical: ['Kritis', 'bg-rose-100 text-rose-800', 'border-rose-500'],
-      high: ['Tinggi', 'bg-orange-100 text-orange-800', 'border-orange-500'],
-      medium: ['Sedang', 'bg-amber-100 text-amber-800', 'border-amber-400'],
-      low: ['Rendah', 'bg-slate-100 text-slate-700', 'border-slate-300']
-    };
-    const tile = (label, value, sub, tone = '') => `<div class="rounded-2xl bg-white/10 p-3 min-w-0">
-      <p class="text-[11px] text-white/70">${label}</p><p class="text-xl font-bold truncate ${tone}">${value}</p>${sub ? `<p class="text-[11px] text-white/60 truncate">${sub}</p>` : ''}</div>`;
-    const card = html => `<section class="min-w-0 bg-white rounded-3xl shadow-sm ring-1 ring-slate-200/70 p-5">${html}</section>`;
-
-    function kasirDashboardHtml() {
-      const uid = appState.currentUser?.id;
-      const name = appState.users.find(u => u.id === uid)?.full_name || appState.currentUser?.email || 'Kasir';
-      const day = d => new Date(d).toLocaleDateString('sv-SE');
-      const today = day(Date.now());
-      const paidToday = appState.payments.filter(p => p.status === 'success' && p.received_by === uid && day(p.paid_at || p.created_at) === today);
-      const sum = list => list.reduce((n, p) => n + Number(p.amount || 0), 0);
-      const mine = paidToday;
-      const due = appState.bills.filter(b => !['paid', 'void'].includes(b.status)).sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
-      const overdue = due.filter(b => b.due_date < today);
-      const outstanding = due.reduce((n, b) => n + Math.max(0, b.total_amount - b.paid_amount), 0);
-      const customerName = id => escapeHtml(appState.customers.find(c => c.id === id)?.full_name || '-');
-      const when = b => {
-        const diff = Math.round((new Date(b.due_date) - new Date(today)) / 864e5);
-        return diff < 0 ? ['Terlambat ' + Math.abs(diff) + ' hari', 'bg-rose-100 text-rose-800'] : diff === 0 ? ['Jatuh tempo hari ini', 'bg-amber-100 text-amber-800'] : [diff + ' hari lagi', 'bg-slate-100 text-slate-700'];
-      };
-      const rows = due.slice(0, 8).map(b => {
-        const [label, tone] = when(b);
-        return `<div class="flex items-center justify-between gap-3 py-3"><div class="min-w-0">
-          <p class="font-semibold text-slate-800 truncate">${customerName(b.customer_id)}</p>
-          <p class="text-xs text-slate-500 truncate">${escapeHtml(b.invoice_number)}</p>
-          <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${tone}">${label}</span></div>
-          <button onclick="quickPayBill('${b.id}')" class="shrink-0 min-h-[44px] px-4 rounded-xl bg-emerald-600 text-white text-sm font-semibold active:scale-95">Bayar<br><span class="text-[11px] font-medium">${formatRupiah(b.total_amount - b.paid_amount)}</span></button></div>`;
-      }).join('');
-      return `<header class="rounded-3xl p-6 text-white shadow-lg" style="background:${HERO_BG}">
-          <p class="text-sm text-white/70">${TODAY_ID()}</p>
-          <h2 class="text-xl font-bold">Halo, ${escapeHtml(name)}</h2>
-          <p class="mt-5 text-sm text-white/70">Diverifikasi Anda hari ini</p>
-          <p class="text-4xl font-bold tracking-tight">${formatRupiah(sum(paidToday))}</p>
-          <p class="text-sm text-emerald-200">${paidToday.length} transaksi sukses</p>
-          <div class="mt-5 grid grid-cols-3 gap-2">
-            ${tile('Belum lunas', due.length, formatRupiah(outstanding))}
-            ${tile('Lewat tempo', overdue.length, 'perlu ditagih', overdue.length ? 'text-rose-300' : '')}
-            ${tile('Verifikasi saya', new Set(mine.map(p => p.customer_id)).size, 'pelanggan hari ini')}
-          </div>
-          <div class="mt-5 flex flex-wrap gap-2">
-            <button onclick="navigateTo('bills')" class="min-h-[44px] px-4 rounded-full bg-white text-blue-900 text-sm font-semibold">Semua tagihan</button>
-            <button onclick="navigateTo('pesan')" class="min-h-[44px] px-4 rounded-full bg-white/15 text-sm font-semibold">Kirim tagihan</button>
-          </div>
-        </header>
-        ${card(`<h3 class="font-bold text-slate-900">Perlu ditagih</h3><div class="divide-y divide-slate-100">${rows || '<p class="py-3 text-sm text-slate-500">Semua tagihan sudah lunas.</p>'}</div>`)}
-        ${verifRecapHtml(uid)}`;
-    }
-
     // VERIFIKASI LUNAS
     function verifierName(p) {
       return appState.users.find(u => u.id === p.received_by)?.full_name || p.verifier_name || (p.received_by ? 'Pengguna dihapus' : '-');
     }
     function verifierLine(p) {
-      if (!isAdminRole()) return '';
-      const time = new Date(p.paid_at || p.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      return `<p class="text-[11px] text-indigo-600 mt-0.5">Diverifikasi: ${escapeHtml(verifierName(p))}, ${time}</p>`;
+      return isAdminRole() ? `<p class="text-[11px] text-indigo-600 mt-0.5">Diverifikasi: ${escapeHtml(verifierName(p))}</p>` : '';
     }
     function verifRecapHtml(onlyId) {
       const now = new Date();
@@ -4643,9 +4458,8 @@
       const groups = {};
       const all = starts.map(() => new Set());
       appState.payments.filter(p => p.status === 'success' && (!onlyId || p.received_by === onlyId)).forEach(p => {
-        const g = groups[p.received_by || 'x'] ??= { name: verifierName(p), id: p.received_by, sets: starts.map(() => new Set()), sums: [0, 0, 0], last: 0 };
+        const g = groups[p.received_by || 'x'] ??= { name: verifierName(p), id: p.received_by, sets: starts.map(() => new Set()), sums: [0, 0, 0] };
         const t = new Date(p.paid_at || p.created_at).getTime();
-        g.last = Math.max(g.last, t);
         starts.forEach((s, i) => { if (t >= s) { g.sets[i].add(p.customer_id); all[i].add(p.customer_id); g.sums[i] += Number(p.amount); } });
       });
       const cell = (n, sum) => `<td class="px-3 py-2 text-center"><b>${n}</b><div class="text-[11px] text-slate-500">${formatRupiah(sum)}</div></td>`;
@@ -4657,7 +4471,7 @@
         <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs text-slate-500">
           <th class="px-3 py-2">Verifikator</th><th class="px-3 py-2 text-center">Hari ini</th><th class="px-3 py-2 text-center">Minggu ini</th><th class="px-3 py-2 text-center">Bulan ini</th></tr></thead>
           <tbody class="divide-y divide-slate-100">${list.map(g => `<tr><td class="px-3 py-2"><div class="font-semibold">${escapeHtml(g.name)}</div>
-            <div class="text-[11px] text-slate-400">${g.id ? `ID ${g.id.slice(0, 8)}` : 'Tanpa verifikator'}${g.last ? `, terakhir ${new Date(g.last).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}` : ''}</div></td>${[0, 1, 2].map(i => cell(g.sets[i].size, g.sums[i])).join('')}</tr>`).join('')
+            <div class="text-[11px] text-slate-400">${g.id ? `ID ${g.id.slice(0, 8)}` : 'Tanpa verifikator'}</div></td>${[0, 1, 2].map(i => cell(g.sets[i].size, g.sums[i])).join('')}</tr>`).join('')
             || '<tr><td colspan="4" class="px-3 py-4 text-center text-slate-400">Belum ada verifikasi.</td></tr>'}</tbody>
           ${!onlyId && list.length > 1 ? `<tfoot><tr class="font-bold border-t-2 border-slate-200"><td class="px-3 py-2">Total</td>${[0, 1, 2].map(i => cell(all[i].size, total[i])).join('')}</tr></tfoot>` : ''}
         </table></div></section>`;
@@ -4674,10 +4488,9 @@
           <p class="text-xs text-slate-500">${escapeHtml(c.customer_code)}, ${escapeHtml(c.address)}</p>
           ${d ? `<p class="text-xs">ONT ${escapeHtml(d.brand)} ${escapeHtml(d.model)}, SN ${escapeHtml(d.serial_number)}${d.rx_power_dbm != null ? `, ${d.rx_power_dbm} dBm` : ''}</p>` : ''}</div>`;
       }).join('');
-      return `<section class="min-w-0 bg-white rounded-3xl shadow-sm ring-1 ring-slate-200/70 p-5"><div class="flex justify-between items-center gap-3">
-        <div><h2 class="font-bold text-slate-900">Pelanggan baru</h2><p class="text-xs text-slate-500">Catat pemasangan beserta lokasi dan ONT</p></div>
-        <button class="shrink-0 min-h-[44px] px-5 rounded-full text-sm font-semibold bg-blue-900 text-white active:scale-95" onclick="openTechRegister()">+ Catat</button></div>
-        <div class="divide-y divide-slate-100 mt-2">${items || '<p class="py-3 text-sm text-slate-500">Belum ada pelanggan yang Anda catat.</p>'}</div></section>`;
+      return box(`<div class="flex justify-between items-center gap-2"><h2 class="font-bold">Pelanggan baru</h2>
+        <button class="min-h-[44px] px-4 rounded-xl text-sm font-semibold bg-blue-900 text-white" onclick="openTechRegister()">+ Catat pelanggan</button></div>
+        <div class="divide-y divide-slate-100">${items || '<p class="text-sm text-slate-500">Belum ada pelanggan yang Anda catat.</p>'}</div>`);
     }
 
     function openTechRegister() {
@@ -4698,7 +4511,7 @@
         <div>${lab('Zona / Area')}<input name="area_zone" maxlength="80" class="${f}"></div>
         <div>${lab('Paket internet')}<select name="package_id" class="${f}"><option value="">-- Pilih paket --</option>
           ${(appState.portalPackages || []).map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.download_mbps}/${p.upload_mbps} Mbps)</option>`).join('')}</select></div>
-        <div class="sm:col-span-2">${netHtml(false)}</div>
+        <div>${lab('Username PPPoE')}<input name="pppoe_username" maxlength="80" class="${f}"></div>
         <h3 class="font-bold pt-2">Spesifikasi ONT</h3>
         <div>${lab('Merek *')}<input name="brand" required maxlength="60" placeholder="Huawei, ZTE, Fiberhome" class="${f}"></div>
         <div>${lab('Model / tipe *')}<input name="model" required maxlength="60" placeholder="HG8145V5" class="${f}"></div>
@@ -4715,13 +4528,7 @@
         ev.preventDefault();
         const button = form.querySelector('button:last-of-type');
         button.disabled = true;
-        const input = Object.fromEntries(new FormData(form));
-        const net = netRead(input);
-        Object.assign(input, net.compat, { connections: net.connections, dhcp_mac: net.compat.mac_address });
-        input.mac_address = new FormData(form).get('mac_address');
-        const connMsg = net.error;
-        if (connMsg) { button.disabled = false; return showToast(connMsg, 'error'); }
-        const { data, error } = await db.rpc('tech_register_customer_v3', { p: input });
+        const { data, error } = await db.rpc('tech_register_customer', { p: Object.fromEntries(new FormData(form)) });
         button.disabled = false;
         if (error) return showToast(error.message, 'error');
         showToast(`Pelanggan ${data} tercatat. Menunggu aktivasi admin.`, 'success');
@@ -4786,27 +4593,6 @@
       }
     }
 
-    // SEGARKAN DATA UANG: status lunas dari perangkat lain tampil tanpa menunggu muat ulang manual
-    let moneyRefreshAt = 0;
-    async function refreshMoneyData() {
-      if (!appState.currentUser || !['admin', 'kasir', 'cs'].includes(getEffectiveRole())) return;
-      if (document.visibilityState !== 'visible' || Date.now() - moneyRefreshAt < 15000) return;
-      moneyRefreshAt = Date.now();
-      const [bills, payments] = await Promise.all([
-        db.from('bills').select('*').order('created_at', { ascending: false }),
-        db.from('payments').select('*').order('created_at', { ascending: false })
-      ]);
-      if (bills.error || payments.error) return;
-      appState.bills = bills.data || [];
-      appState.payments = scopePayments(payments.data);
-      const bb = document.getElementById('badge-bills'); if (bb) bb.textContent = String(appState.bills.length);
-      const pb = document.getElementById('badge-payments'); if (pb) pb.textContent = String(appState.payments.length);
-      if (['dashboard', 'bills', 'payments', 'hutang'].includes(appState.activeView)) renderCurrentSection();
-    }
-    document.addEventListener('visibilitychange', refreshMoneyData);
-    window.addEventListener('online', refreshMoneyData);
-    setInterval(refreshMoneyData, 60000);
-
     // PAGINATION 20 DATA PER HALAMAN
     [['packages', 'renderPackages'], ['technicians', 'renderTechnicians'], ['tickets', 'renderTickets'],
      ['devices', 'renderDevices'], ['users', 'renderUsers'], ['logs', 'renderLogs']].forEach(([key, name]) => {
@@ -4849,223 +4635,6 @@
       }).observe(card, { attributes: true, attributeFilter: ['class'] });
     });
   
-    // HUTANG: tagihan belum lunas yang jatuh temponya sudah lewat lebih dari 1 bulan
-    function hutangOf(bills, now = new Date()) {
-      const limit = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      limit.setDate(Math.min(now.getDate(), new Date(now.getFullYear(), now.getMonth(), 0).getDate()));
-      const cut = limit.toLocaleDateString('sv-SE');
-      return bills.filter(b => !['paid', 'void'].includes(b.status) && b.due_date < cut)
-        .map(b => ({ ...b, sisa: Math.max(0, Number(b.total_amount) - Number(b.paid_amount || 0)) }))
-        .sort((a, b) => a.due_date.localeCompare(b.due_date));
-    }
-    function hutangHtml(list, payable) {
-      const months = new Set(list.map(b => String(b.billing_period_start).slice(0, 7))).size;
-      return `<p class="py-2 text-sm font-bold text-rose-700">${months} bulan, total ${formatRupiah(list.reduce((n, b) => n + b.sisa, 0))}</p>` +
-        list.map(b => `<div class="flex justify-between items-center gap-2 py-2 border-t border-slate-100 text-sm">
-          <div><p class="font-semibold">${new Date(b.billing_period_start).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</p>
-          <p class="text-xs text-slate-500">${escapeHtml(b.invoice_number)}, jatuh tempo ${formatDate(b.due_date)}${Number(b.paid_amount) > 0 ? ', dibayar ' + formatRupiah(b.paid_amount) : ''}</p></div>
-          <div class="text-right font-semibold">${formatRupiah(b.sisa)}${payable ? `<br><button onclick="quickPayBill('${b.id}')" class="min-h-[40px] px-3 bg-emerald-600 text-white text-xs rounded-lg">Bayar</button>` : ''}</div></div>`).join('');
-    }
-    function renderHutang() {
-      const groups = {};
-      hutangOf(appState.bills).forEach(b => (groups[b.customer_id] ??= []).push(b));
-      const list = Object.entries(groups).sort((a, b) => b[1].length - a[1].length);
-      const total = list.reduce((n, [, l]) => n + l.reduce((m, b) => m + b.sisa, 0), 0);
-      const payable = ['admin', 'kasir'].includes(getEffectiveRole());
-      document.getElementById('view-hutang').innerHTML = `<p class="font-bold">${list.length} pelanggan berhutang, total ${formatRupiah(total)}</p>` +
-        (list.map(([id, l]) => `<details class="bg-white border border-slate-200 rounded-2xl p-4"><summary class="cursor-pointer font-semibold">${escapeHtml(appState.customers.find(c => c.id === id)?.full_name || '-')}
-          <span class="text-rose-700">(${l.length} tagihan, ${formatRupiah(l.reduce((n, b) => n + b.sisa, 0))})</span></summary>${hutangHtml(l, payable)}</details>`).join('') || '<p class="text-sm text-slate-500">Tidak ada hutang.</p>');
-    }
-    {
-      const view = document.createElement('div');
-      view.id = 'view-hutang';
-      view.className = 'view-section hidden space-y-3';
-      document.getElementById('view-bills').after(view);
-      const src = document.querySelector('[data-nav="bills"]');
-      const nav = src.cloneNode(true);
-      nav.dataset.nav = 'hutang';
-      nav.setAttribute('onclick', "navigateTo('hutang')");
-      nav.querySelector('[id^="badge-"]')?.remove();
-      const walk = document.createTreeWalker(nav, NodeFilter.SHOW_TEXT);
-      let t, done = false;
-      while ((t = walk.nextNode())) if (t.textContent.trim()) { t.textContent = done ? '' : 'Hutang'; done = true; }
-      src.after(nav);
-      const v2 = view.cloneNode(false);
-      v2.id = 'view-layanan';
-      view.after(v2);
-      const n2 = nav.cloneNode(true);
-      n2.dataset.nav = 'layanan';
-      n2.setAttribute('onclick', "navigateTo('layanan')");
-      const w2 = document.createTreeWalker(n2, NodeFilter.SHOW_TEXT);
-      let x;
-      while ((x = w2.nextNode())) if (x.textContent === 'Hutang') x.textContent = 'Layanan Koneksi';
-      nav.after(n2);
-    }
-
-    // LAYANAN KONEKSI: PPPoE, Hotspot, Static IP, DHCP
-    const CONN = { pppoe: 'PPPoE', hotspot: 'Hotspot', static: 'Static IP', dhcp: 'DHCP' };
-    let connFilter = 'all';
-    function connError(d) {
-      if (['pppoe', 'hotspot'].includes(d.connection_type) && !d.pppoe_username) return 'Username wajib diisi untuk PPPoE dan Hotspot.';
-      if (d.connection_type === 'static' && !d.ip_address) return 'IP Address wajib diisi untuk Static IP.';
-      if (d.connection_type === 'dhcp' && !d.mac_address) return 'MAC Address wajib diisi untuk DHCP.';
-      return '';
-    }
-    function editConnModal(id) {
-      const c = appState.customers.find(x => x.id === id);
-      if (!c || !isAdminRole()) return;
-      openEditModal({
-        table: 'customers', id, title: `Koneksi: ${c.full_name}`,
-        fields: [
-          { name: 'connection_type', label: 'Jenis Koneksi *', type: 'select', value: c.connection_type || 'pppoe', options: Object.entries(CONN).map(([value, label]) => ({ value, label })) },
-          { name: 'pppoe_username', label: 'Username (PPPoE / Hotspot)', value: c.pppoe_username || '' },
-          { name: 'ip_address', label: 'IP Address (Static)', value: c.ip_address || '' },
-          { name: 'mac_address', label: 'MAC Address (DHCP)', value: c.mac_address || '' }
-        ],
-        buildPayload: fd => {
-          const d = Object.fromEntries(['connection_type', 'pppoe_username', 'ip_address', 'mac_address'].map(k => [k, fd.get(k).trim() || null]));
-          const err = connError(d);
-          if (err) { showToast(err, 'error'); return null; }
-          return d;
-        }
-      });
-    }
-    function setConnFilter(v) { connFilter = v; renderLayanan(); }
-    function renderLayanan() {
-      const all = appState.customers.filter(c => c.status !== 'terminated');
-      const tabs = [['all', 'Semua'], ...Object.entries(CONN), ['', 'Belum diatur']];
-      const match = (c, k) => k === 'all' || (c.connection_type || '') === k;
-      document.getElementById('view-layanan').innerHTML = '<div class="flex flex-wrap gap-2">' +
-        tabs.map(([k, label]) => `<button onclick="setConnFilter('${k}')" class="min-h-[44px] px-4 rounded-full text-sm font-semibold ${connFilter === k ? 'bg-brand-600 text-white' : 'bg-white border border-slate-200'}">${label} (${all.filter(c => match(c, k)).length})</button>`).join('') +
-        '</div><div class="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100">' +
-        (all.filter(c => match(c, connFilter)).map(c => `<div class="flex justify-between items-center gap-2 p-3 text-sm"><div class="min-w-0"><p class="font-semibold truncate">${escapeHtml(c.full_name)}</p>
-          <p class="text-xs text-slate-500 break-all">${escapeHtml([CONN[c.connection_type] || 'Belum diatur', c.pppoe_username, c.ip_address, c.mac_address].filter(Boolean).join(', '))}</p></div>
-          ${isAdminRole() ? `<button onclick="editConnModal('${c.id}')" class="min-h-[44px] px-4 rounded-xl bg-slate-100 font-semibold">Atur</button>` : ''}</div>`).join('') || '<p class="p-4 text-sm text-slate-500">Tidak ada pelanggan.</p>') + '</div>';
-    }
-
-    // ISIAN KONEKSI mengikuti centang
-    function netHtml(withDevice) {
-      const cls = 'w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white';
-      const inp = (n, l, req) => `<label class="text-xs font-semibold text-slate-600">${l}${req ? ' *' : ''}<input name="${n}" ${req ? 'required' : ''} maxlength="80" autocomplete="off" class="${cls}"></label>`;
-      const box = (k, title, body) => `<fieldset data-conn="${k}" disabled hidden class="border border-slate-200 rounded-xl p-3"><legend class="text-sm font-bold">${title}</legend><div class="grid sm:grid-cols-2 gap-2">${body}</div></fieldset>`;
-      const sel = (n, l, type) => `<label class="text-xs font-semibold text-slate-600">${l}<select name="${n}" data-dev="${type}" class="${cls}"><option value="">Belum dipilih</option></select></label>`;
-      return `<div class="space-y-3"><p class="text-xs font-semibold text-slate-600">Jenis koneksi</p><div class="flex flex-wrap gap-3">` +
-        Object.entries(CONN).map(([k, v]) => `<label class="min-h-[44px] flex items-center gap-2 text-sm"><input type="checkbox" name="conn_${k}" onchange="syncNet(this.form, this)">${v}</label>`).join('') + '</div>' +
-        box('pppoe', 'PPPoE', inp('pppoe_user', 'Username', 1) + inp('pppoe_pass', 'Password', 1) + inp('pppoe_ip', 'IP PPPoE')) +
-        box('hotspot', 'Hotspot', inp('hotspot_user', 'Username', 1) + inp('hotspot_pass', 'Password', 1)) +
-        box('static', 'Static IP', inp('static_ip', 'IP Address', 1) + inp('static_gw', 'Gateway') + inp('static_mask', 'Netmask')) +
-        box('dhcp', 'DHCP Manajemen', inp('dhcp_mac', 'MAC Address', 1) + inp('dhcp_ip', 'IP DHCP')) +
-        '<div class="grid sm:grid-cols-2 gap-2">' + sel('odp_id', 'ODP', 'ODP') + sel('splitter_id', 'Splitter', 'Splitter') +
-        (withDevice ? inp('brand', 'Merek ONT') + inp('model', 'Model ONT') + inp('serial_number', 'Serial Number ONT') + inp('rx_power_dbm', 'Redaman (dBm)') + inp('pon_type', 'Jenis PON') : '') + '</div></div>';
-    }
-    async function syncNet(form, changed) {
-      const chk = k => form.elements['conn_' + k];
-      if (changed?.checked) Object.keys(CONN).forEach(k => { if ((changed.name === 'conn_static') !== (k === 'static')) chk(k).checked = false; });
-      form.querySelectorAll('[data-conn]').forEach(f => { f.hidden = f.disabled = !chk(f.dataset.conn).checked; });
-      const selects = [...form.querySelectorAll('[data-dev]')].filter(x => x.options.length === 1);
-      if (!changed || !selects.length) return;
-      const { data } = await db.rpc('list_network_devices');
-      selects.forEach(x => { if (x.options.length === 1) (data || []).filter(d => d.device_type === x.dataset.dev).forEach(d => x.add(new Option(d.label, d.id))); });
-    }
-    function netRead(d) {
-      const v = k => String(d[k] || '').trim();
-      const connections = Object.keys(CONN).filter(k => d['conn_' + k]).map(type => ({
-        type, username: v(type + '_user'), password: v(type + '_pass'), ip: v(type + '_ip'),
-        gateway: type === 'static' ? v('static_gw') : '', netmask: type === 'static' ? v('static_mask') : '', mac: type === 'dhcp' ? v('dhcp_mac') : '' }));
-      const get = t => connections.find(c => c.type === t);
-      const ip = x => !x || /^(\d{1,3}\.){3}\d{1,3}$/.test(x);
-      let error = '';
-      if (!connections.length) error = 'Centang minimal satu jenis koneksi.';
-      else if (connections.some(c => !ip(c.ip) || !ip(c.gateway))) error = 'Format IP tidak valid.';
-      else if (get('dhcp') && !/^([0-9a-f]{2}[:-]){5}[0-9a-f]{2}$/i.test(get('dhcp').mac)) error = 'Format MAC tidak valid.';
-      return { connections, error, compat: {
-        connection_type: connections[0]?.type || null,
-        pppoe_username: (get('pppoe') || get('hotspot'))?.username || null,
-        ip_address: get('static')?.ip || null, mac_address: get('dhcp')?.mac || null } };
-    }
-    document.querySelectorAll('[data-net]').forEach(x => { x.innerHTML = netHtml(true); });
-    document.addEventListener('reset', e => setTimeout(() => syncNet(e.target)));
-
-    // DATA PERANGKAT: isian mengikuti jenis
-    const DEV_TYPES = ['Router', 'ONT', 'OLT', 'Switch', 'Access Point', 'Splitter', 'ODC', 'ODP', 'Tiang'];
-    const DEV_PARENT = { ODC: ['OLT'], ODP: ['ODC', 'Splitter'], Splitter: ['ODC', 'ODP'], ONT: ['ODP'] };
-    const opt = list => [['', 'Belum dipilih'], ...list.map(x => [x, x])];
-    const byType = types => [['', 'Belum dipilih'], ...appState.devices.filter(d => types.includes(d.device_type)).map(d => [d.id, [d.device_code, d.location_note].filter(Boolean).join(' - ')])];
-    // [nama, label, jenis yang memakai, pilihan]
-    const DEV_FIELDS = [
-      ['location_note', 'Alamat / lokasi', DEV_TYPES], ['latitude', 'Latitude', DEV_TYPES], ['longitude', 'Longitude', DEV_TYPES],
-      ['parent_id', 'Perangkat induk', Object.keys(DEV_PARENT), t => byType(DEV_PARENT[t] || [])],
-      ['parent_port', 'Nomor port di induk', Object.keys(DEV_PARENT)],
-      ['capacity', 'Jumlah port', ['OLT', 'ODC', 'ODP']],
-      ['ratio', 'Rasio splitter', ['Splitter'], () => opt(['1:2', '1:4', '1:8', '1:16', '1:32', '1:64'])],
-      ['pole_id', 'Terpasang di tiang', ['ODC', 'ODP', 'Splitter'], () => byType(['Tiang'])],
-      ['pon_type', 'Jenis PON', ['ONT'], () => opt(['GPON', 'EPON', 'XPON'])], ['rx_power_dbm', 'Redaman (dBm)', ['ONT']],
-      ['material', 'Bahan tiang', ['Tiang'], () => opt(['Beton', 'Besi', 'Bambu', 'Kayu'])], ['tinggi_m', 'Tinggi (meter)', ['Tiang']],
-      ['pemilik', 'Kepemilikan', ['Tiang'], () => opt(['Milik sendiri', 'PLN', 'Telkom', 'Sewa / pihak lain'])], ['no_pemilik', 'Nomor tiang dari pemilik', ['Tiang']],
-      ['kondisi', 'Kondisi', ['Tiang'], () => opt(['Baik', 'Miring', 'Keropos / rusak', 'Perlu diganti'])],
-      ['tanggal_pasang', 'Tanggal pasang', ['Tiang']], ['catatan', 'Catatan (kabel, akses, izin)', ['Tiang']]
-    ];
-    const DEV_ATTRS = ['material', 'tinggi_m', 'pemilik', 'no_pemilik', 'kondisi', 'tanggal_pasang', 'catatan'];
-    const DEV_NUM = ['latitude', 'longitude', 'parent_port', 'capacity', 'rx_power_dbm'];
-    const DEV_OLD = { ip_address: ['Router', 'OLT', 'Switch', 'Access Point'], mac_address: ['Router', 'ONT', 'Switch', 'Access Point'], serial_number: ['Router', 'ONT', 'OLT', 'Switch', 'Access Point'], customer_id: ['Router', 'ONT', 'Switch', 'Access Point'] };
-    function devExtra(fd) {
-      const out = {}, attrs = {}, type = fd.get('device_type');
-      DEV_FIELDS.filter(f => f[2].includes(type)).forEach(([k]) => {
-        const v = String(fd.get(k) || '').trim();
-        if (DEV_ATTRS.includes(k)) { if (v) attrs[k] = v; }
-        else out[k] = v === '' ? null : DEV_NUM.includes(k) ? Number(v.replace(',', '.')) : v;
-      });
-      if (type === 'Tiang') out.attrs = attrs;
-      return out;
-    }
-    function withDevExtra(cfg) {
-      const d = appState.devices.find(x => x.id === cfg.id) || {};
-      const fields = cfg.fields.filter(f => !(f.name in DEV_OLD) || DEV_OLD[f.name].includes(d.device_type));
-      const type = fields.find(f => f.name === 'device_type');
-      if (type) type.options = DEV_TYPES.map(value => ({ value, label: value }));
-      if (DEV_OLD.mac_address.includes(d.device_type)) fields.push({ name: 'mac_address', label: 'MAC Address', value: d.mac_address || '' });
-      DEV_FIELDS.filter(f => f[2].includes(d.device_type)).forEach(([name, label, , options]) => fields.push({
-        name, label, value: (DEV_ATTRS.includes(name) ? d.attrs?.[name] : d[name]) ?? '',
-        ...(options ? { type: 'select', options: options(d.device_type).map(([value, l]) => ({ value, label: l })) } : {}) }));
-      return { ...cfg, fields, buildPayload: fd => ({ ...cfg.buildPayload(fd), ...(fd.has('mac_address') ? { mac_address: fd.get('mac_address').trim() || null } : {}), ...devExtra(fd) }) };
-    }
-    function devInfo(d) {
-      const parent = appState.devices.find(x => x.id === d.parent_id);
-      const used = appState.devices.filter(x => x.parent_id === d.id).length;
-      return [d.location_note, parent && `induk ${parent.device_code}${d.parent_port ? ' port ' + d.parent_port : ''}`,
-        d.capacity && `port terpakai ${used}/${d.capacity}`, d.attrs?.material, d.attrs?.kondisi].filter(Boolean).join(', ');
-    }
-    function syncDeviceForm() {
-      const form = document.getElementById('form-device'), type = form.elements.device_type.value;
-      Object.entries(DEV_OLD).forEach(([k, types]) => {
-        const el = form.elements[k], show = types.includes(type);
-        el.closest('div').hidden = !show;
-        if (!show) el.value = '';
-      });
-      const cls = 'w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white';
-      form.querySelector('[data-extra]').innerHTML = DEV_FIELDS.filter(f => f[2].includes(type)).map(([name, label, , options]) =>
-        `<label class="text-xs font-semibold text-slate-600">${label}` + (options
-          ? `<select name="${name}" class="${cls}">${options(type).map(([v, l]) => `<option value="${escapeHtml(v)}">${escapeHtml(l)}</option>`).join('')}</select>`
-          : `<input name="${name}" ${name === 'tanggal_pasang' ? 'type="date"' : ''} class="${cls}">`) + '</label>').join('') +
-        '<button type="button" onclick="fillGps(this.form)" class="min-h-[44px] rounded-xl bg-slate-100 text-sm font-semibold">Ambil lokasi GPS</button>';
-    }
-    function fillGps(form) {
-      navigator.geolocation.getCurrentPosition(p => {
-        form.elements.latitude.value = p.coords.latitude.toFixed(6);
-        form.elements.longitude.value = p.coords.longitude.toFixed(6);
-      }, () => showToast('Lokasi tidak bisa diambil. Izinkan akses lokasi.', 'error'), { enableHighAccuracy: true });
-    }
-    {
-      const form = document.getElementById('form-device');
-      const box = document.createElement('div');
-      box.dataset.extra = '';
-      box.className = 'col-span-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3';
-      form.querySelector('[type="submit"]').closest('#form-device > *').before(box);
-      form.elements.device_type.addEventListener('change', syncDeviceForm);
-      form.addEventListener('focusin', () => { if (!box.childElementCount) syncDeviceForm(); });
-      form.addEventListener('reset', () => setTimeout(syncDeviceForm));
-    }
-
     // PWA
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.warn);
     window.addEventListener('beforeinstallprompt', event => {
