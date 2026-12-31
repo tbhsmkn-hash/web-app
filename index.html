@@ -240,10 +240,6 @@
         <button onclick="refreshAllData()" aria-label="Sinkronkan Data" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 rounded-xl transition" title="Sinkronkan Supabase">
           <i data-lucide="refresh-cw" class="w-5 h-5"></i>
         </button>
-        <button id="mobile-quick-add-btn" onclick="handleMobileQuickAdd()" class="min-h-[44px] px-3.5 py-2 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white text-xs font-semibold rounded-xl shadow-sm flex items-center gap-1.5 transition">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span id="mobile-quick-add-label">Tambah</span>
-        </button>
       </div>
     </header>
 
@@ -592,9 +588,12 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Username PPPoE</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Username PPPoE / Hotspot</label>
               <input type="text" name="pppoe_username" placeholder="ahmad@isp" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
             </div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Koneksi</label><select name="connection_type" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option value="">Belum diatur</option><option value="pppoe">PPPoE</option><option value="hotspot">Hotspot</option><option value="static">Static IP</option><option value="dhcp">DHCP</option></select></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">IP Address (Static)</label><input name="ip_address" placeholder="10.10.10.5" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">MAC Address (DHCP)</label><input name="mac_address" placeholder="AA:BB:CC:DD:EE:FF" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Zona / Area</label>
               <input type="text" name="area_zone" placeholder="Blok A / ODP-01" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl" />
@@ -2226,43 +2225,6 @@
       card.classList.toggle('hidden');
     }
 
-    function handleMobileQuickAdd() {
-      const map = {
-        dashboard: () => navigateTo(getEffectiveRole() === 'kasir' ? 'bills' : 'customers'),
-        customers: () => {
-          const el = document.getElementById('form-card-customer');
-          if (el) el.classList.remove('hidden');
-        },
-        packages: () => {
-          const el = document.getElementById('form-card-package');
-          if (el) el.classList.remove('hidden');
-        },
-        bills: () => {
-          const el = document.getElementById('form-card-bill');
-          if (el) el.classList.remove('hidden');
-        },
-        payments: () => {
-          const el = document.getElementById('form-card-payment');
-          if (el) el.classList.remove('hidden');
-        },
-        tickets: () => {
-          const el = document.getElementById('form-card-ticket');
-          if (el) el.classList.remove('hidden');
-        },
-        technicians: () => {
-          const el = document.getElementById('form-card-technician');
-          if (el) el.classList.remove('hidden');
-        },
-        devices: () => {
-          const el = document.getElementById('form-card-device');
-          if (el) el.classList.remove('hidden');
-        },
-        users: () => toggleFormCard('form-card-staff')
-      };
-      const fn = map[appState.activeView];
-      if (fn) fn();
-    }
-
     function navigateTo(viewName) {
       appState.activeView = viewName;
       document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
@@ -2774,8 +2736,13 @@
         package_id: fd.get('package_id') || null,
         pppoe_username: fd.get('pppoe_username').trim() || null,
         billing_day: Number(fd.get('billing_day') || 1),
-        status: fd.get('status') || 'active'
+        status: fd.get('status') || 'active',
+        connection_type: fd.get('connection_type') || null,
+        ip_address: fd.get('ip_address').trim() || null,
+        mac_address: fd.get('mac_address').trim() || null
       };
+      const connMsg = connError(payload);
+      if (connMsg) return showToast(connMsg, 'error');
 
       const { data, error } = await db.from('customers').insert(payload).select().single();
       if (error) {
@@ -4728,7 +4695,9 @@
         <div>${lab('Zona / Area')}<input name="area_zone" maxlength="80" class="${f}"></div>
         <div>${lab('Paket internet')}<select name="package_id" class="${f}"><option value="">-- Pilih paket --</option>
           ${(appState.portalPackages || []).map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.download_mbps}/${p.upload_mbps} Mbps)</option>`).join('')}</select></div>
-        <div>${lab('Username PPPoE')}<input name="pppoe_username" maxlength="80" class="${f}"></div>
+        <div>${lab('Jenis koneksi')}<select name="connection_type" class="${f}"><option value="">Belum diatur</option><option value="pppoe">PPPoE</option><option value="hotspot">Hotspot</option><option value="static">Static IP</option><option value="dhcp">DHCP</option></select></div>
+        <div>${lab('Username PPPoE / Hotspot')}<input name="pppoe_username" maxlength="80" class="${f}"></div>
+        <div>${lab('IP address (Static)')}<input name="ip_address" class="${f}"></div>
         <h3 class="font-bold pt-2">Spesifikasi ONT</h3>
         <div>${lab('Merek *')}<input name="brand" required maxlength="60" placeholder="Huawei, ZTE, Fiberhome" class="${f}"></div>
         <div>${lab('Model / tipe *')}<input name="model" required maxlength="60" placeholder="HG8145V5" class="${f}"></div>
@@ -4745,7 +4714,10 @@
         ev.preventDefault();
         const button = form.querySelector('button:last-of-type');
         button.disabled = true;
-        const { data, error } = await db.rpc('tech_register_customer', { p: Object.fromEntries(new FormData(form)) });
+        const input = Object.fromEntries(new FormData(form));
+        const connMsg = connError(input);
+        if (connMsg) { button.disabled = false; return showToast(connMsg, 'error'); }
+        const { data, error } = await db.rpc('tech_register_customer_v2', { p: input });
         button.disabled = false;
         if (error) return showToast(error.message, 'error');
         showToast(`Pelanggan ${data} tercatat. Menunggu aktivasi admin.`, 'success');
