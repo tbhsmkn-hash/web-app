@@ -218,7 +218,6 @@
         <button onclick="refreshAllData()" aria-label="Sinkronkan Data" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 rounded-xl transition" title="Sinkronkan Supabase">
           <i data-lucide="refresh-cw" class="w-5 h-5"></i>
         </button>
-
       </div>
     </header>
 
@@ -2333,7 +2332,7 @@
         };
         setBadge('badge-customers', appState.customers.length);
         setBadge('badge-packages', appState.packages.length);
-        setBadge('badge-bills', appState.bills.length);
+        setBadge('badge-bills', appState.bills.filter(b => !['paid', 'void'].includes(b.status)).length);
         setBadge('badge-payments', appState.payments.length);
         setBadge('badge-tickets', appState.tickets.length);
         setBadge('badge-technicians', appState.technicians.length);
@@ -4871,7 +4870,7 @@
       if (bills.error || payments.error) return;
       appState.bills = bills.data || [];
       appState.payments = scopePayments(payments.data);
-      const bb = document.getElementById('badge-bills'); if (bb) bb.textContent = String(appState.bills.length);
+      const bb = document.getElementById('badge-bills'); if (bb) bb.textContent = String(appState.bills.filter(b => !['paid', 'void'].includes(b.status)).length);
       const pb = document.getElementById('badge-payments'); if (pb) pb.textContent = String(appState.payments.length);
       if (['dashboard', 'bills', 'payments', 'hutang'].includes(appState.activeView)) renderCurrentSection();
     }
