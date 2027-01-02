@@ -2234,6 +2234,7 @@
         bills: 'Tagihan (Bills)',
         hutang: 'Hutang',
         layanan: 'Layanan Koneksi',
+        sales: 'Sales & Komisi',
         payments: 'Pembayaran',
         tickets: 'Tiket Gangguan',
         technicians: 'Teknisi',
@@ -2269,6 +2270,7 @@
         case 'bills': renderBills(); break;
         case 'hutang': renderHutang(); break;
         case 'layanan': renderLayanan(); break;
+        case 'sales': renderSales(); break;
         case 'payments': renderPayments(); break;
         case 'tickets': renderTickets(); break;
         case 'technicians': renderTechnicians(); break;
@@ -4678,9 +4680,9 @@
           <p class="text-4xl font-bold tracking-tight">${formatRupiah(sum(paidToday))}</p>
           <p class="text-sm text-emerald-200">${paidToday.length} transaksi sukses</p>
           <div class="mt-5 grid grid-cols-3 gap-2">
-            ${tile('Belum lunas', due.length, formatRupiah(outstanding))}
-            ${tile('Lewat tempo', overdue.length, 'perlu ditagih', overdue.length ? 'text-rose-300' : '')}
-            ${tile('Verifikasi saya', new Set(mine.map(p => p.customer_id)).size, 'pelanggan hari ini')}
+            <button type="button" onclick="showKasirData('due')" class="text-left min-w-0 flex flex-col">${tile('Belum lunas', due.length, formatRupiah(outstanding))}</button>
+            <button type="button" onclick="showKasirData('late')" class="text-left min-w-0 flex flex-col">${tile('Lewat tempo', overdue.length, 'perlu ditagih', overdue.length ? 'text-rose-300' : '')}</button>
+            <button type="button" onclick="showKasirData('mine')" class="text-left min-w-0 flex flex-col">${tile('Verifikasi saya', new Set(mine.map(p => p.customer_id)).size, 'pelanggan hari ini')}</button>
           </div>
           <div class="mt-5 flex flex-wrap gap-2">
             <button onclick="navigateTo('bills')" class="min-h-[44px] px-4 rounded-full bg-white text-blue-900 text-sm font-semibold">Semua tagihan</button>
@@ -4689,6 +4691,58 @@
         </header>
         ${card(`<h3 class="font-bold text-slate-900">Perlu ditagih</h3><div class="divide-y divide-slate-100">${rows || '<p class="py-3 text-sm text-slate-500">Semua tagihan sudah lunas.</p>'}</div>`)}
         ${verifRecapHtml(uid)}`;
+    }
+
+    // RINCIAN KARTU DASHBOARD KASIR
+    function showKasirData(kind) {
+      const uid = appState.currentUser?.id;
+      const day = d => new Date(d).toLocaleDateString('sv-SE');
+      const today = day(Date.now());
+      const cust = id => appState.customers.find(c => c.id === id) || {};
+      const line = (label, value) => `<div class="flex justify-between gap-2"><span class="text-slate-500">${label}</span><span class="font-semibold text-right break-words">${escapeHtml(value || '-')}</span></div>`;
+      const item = (customerId, lines) => {
+        const c = cust(customerId);
+        return `<div class="py-3 border-t border-slate-100 text-sm"><p class="font-bold">${escapeHtml(c.full_name || '-')}</p>
+          ${line('No. HP', c.phone)}${line('Alamat', c.address)}${lines}</div>`;
+      };
+      const sisa = b => Math.max(0, Number(b.total_amount) - Number(b.paid_amount || 0));
+      let title, summary, rows;
+      if (kind === 'mine') {
+        const list = appState.payments.filter(p => p.status === 'success' && p.received_by === uid && day(p.paid_at || p.created_at) === today)
+          .sort((a, b) => String(b.paid_at || b.created_at).localeCompare(String(a.paid_at || a.created_at)));
+        title = 'Verifikasi saya hari ini';
+        summary = `${list.length} transaksi, total ${formatRupiah(list.reduce((n, p) => n + Number(p.amount || 0), 0))}`;
+        rows = list.map(p => {
+          const b = appState.bills.find(x => x.id === p.bill_id) || {};
+          return item(p.customer_id,
+            line('Jam verifikasi', new Date(p.paid_at || p.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })) +
+            line('Jumlah bayar', formatRupiah(p.amount)) + line('Metode', p.payment_method) + line('Kode bayar', p.payment_code) +
+            line('Invoice', b.invoice_number) + line('Status tagihan', b.status === 'paid' ? 'Lunas' : b.status === 'partial' ? `Sebagian, sisa ${formatRupiah(sisa(b))}` : b.status) +
+            line('Catatan', p.notes));
+        });
+      } else {
+        const list = appState.bills.filter(b => !['paid', 'void'].includes(b.status) && (kind !== 'late' || b.due_date < today))
+          .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+        title = kind === 'late' ? 'Lewat jatuh tempo' : 'Belum lunas';
+        summary = `${list.length} tagihan, sisa ${formatRupiah(list.reduce((n, b) => n + sisa(b), 0))}`;
+        rows = list.map(b => {
+          const late = Math.round((new Date(today) - new Date(b.due_date)) / 864e5);
+          return item(b.customer_id,
+            line('Invoice', b.invoice_number) +
+            line('Periode', `${formatDate(b.billing_period_start)} - ${formatDate(b.billing_period_end)}`) +
+            line('Jatuh tempo', formatDate(b.due_date) + (late > 0 ? ` (terlambat ${late} hari)` : '')) +
+            line('Total tagihan', formatRupiah(b.total_amount)) + line('Sudah dibayar', formatRupiah(b.paid_amount)) + line('Sisa', formatRupiah(sisa(b))));
+        });
+      }
+      const root = document.createElement('div');
+      root.id = 'kasir-data';
+      root.className = 'fixed inset-0 z-[55] bg-black/50 overflow-y-auto p-3';
+      root.innerHTML = `<div class="max-w-lg mx-auto bg-white rounded-2xl p-4" role="dialog" aria-modal="true">
+        <div class="flex justify-between items-center gap-2"><h2 class="font-bold text-lg">${title}</h2>
+          <button type="button" class="min-h-[44px] px-3 text-sm font-semibold text-slate-500">Tutup ✕</button></div>
+        <p class="text-sm text-slate-600 mb-2">${summary}</p>${rows.join('') || '<p class="text-sm text-slate-500">Tidak ada data.</p>'}</div>`;
+      root.querySelector('button').onclick = () => root.remove();
+      document.body.appendChild(root);
     }
 
     // VERIFIKASI LUNAS
@@ -5241,6 +5295,109 @@
       search.addEventListener('keydown', ev => { if (ev.key === 'Enter') ev.preventDefault(); });
       select.form.addEventListener('reset', () => { restore(); search.value = ''; });
     });
+
+    // SALES & KOMISI (admin)
+    let salesData = { agents: [], leads: [], fees: [] }, salesTab = 'agents';
+    const LEAD_STATUS = ['prospek', 'survey', 'setuju', 'terpasang', 'batal'];
+    async function renderSales() {
+      if (!isAdminRole()) return;
+      const el = document.getElementById('view-sales');
+      const r = await Promise.all(['sales_agents', 'sales_leads', 'sales_commissions'].map(t => db.from(t).select('*')));
+      const error = r.find(x => x.error)?.error;
+      if (error) return el.innerHTML = `<p class="text-sm text-rose-700">Gagal memuat: ${escapeHtml(error.message)}</p>`;
+      salesData = { agents: r[0].data, leads: r[1].data, fees: r[2].data };
+      drawSales();
+    }
+    function drawSales() {
+      const { agents, leads, fees } = salesData;
+      const btn = 'min-h-[44px] px-4 rounded-xl text-sm font-semibold';
+      const agent = id => agents.find(a => a.id === id)?.name || '-';
+      const cust = id => appState.customers.find(c => c.id === id)?.full_name || '-';
+      const total = list => list.reduce((n, f) => n + Number(f.amount), 0);
+      const month = new Date().toLocaleDateString('sv-SE').slice(0, 7);
+      const inMonth = d => d && new Date(d).toLocaleDateString('sv-SE').startsWith(month);
+      const card = (title, sub, actions) => `<div class="bg-white border border-slate-200 rounded-2xl p-4 text-sm">
+        <p class="font-bold">${escapeHtml(title)}</p><p class="text-xs text-slate-500 break-words">${escapeHtml(sub)}</p><div class="flex flex-wrap gap-2 mt-2">${actions}</div></div>`;
+      const act = (label, call) => `<button type="button" onclick="${call}" class="${btn} bg-slate-100">${label}</button>`;
+      let rows;
+      if (salesTab === 'agents') rows = agents.map(a => {
+        const due = fees.filter(f => f.sales_id === a.id && f.status === 'belum');
+        const done = leads.filter(l => l.sales_id === a.id && l.status === 'terpasang' && inMonth(l.installed_at)).length;
+        return card(a.name + (a.is_active ? '' : ' (nonaktif)'),
+          `${a.phone || '-'}, ${a.area || '-'}. Pasang bulan ini ${done}/${a.target}. Komisi: ${formatRupiah(a.fee_new)} per pasang, ${a.fee_percent}% selama ${a.fee_months} pembayaran. Belum dibayar ${formatRupiah(total(due))}`,
+          act('Edit', `salesForm('agents','${a.id}')`) + (total(due) ? act('Bayar komisi', `paySales('${a.id}')`) : ''));
+      });
+      else if (salesTab === 'leads') rows = leads.map(l => card(l.name,
+        `${l.status.toUpperCase()}, sales ${agent(l.sales_id)}, ${l.phone || '-'}, ${l.address || '-'}${l.customer_id ? ', pelanggan ' + cust(l.customer_id) : ''}${l.note ? '. ' + l.note : ''}`,
+        act('Edit / ubah status', `salesForm('leads','${l.id}')`)));
+      else rows = [...fees].sort((a, b) => b.created_at.localeCompare(a.created_at)).map(f => card(`${agent(f.sales_id)}: ${formatRupiah(f.amount)}`,
+        `${f.kind === 'baru' ? 'Pasang baru' : 'Bulanan'}, ${cust(f.customer_id)}, ${formatDate(f.created_at)}, ${f.status === 'dibayar' ? 'dibayar ' + formatDate(f.paid_at) : f.status === 'batal' ? 'batal' : 'belum dibayar'}`, ''));
+      document.getElementById('view-sales').innerHTML = `<div class="flex flex-wrap gap-2">
+          ${[['agents', 'Sales'], ['leads', 'Prospek'], ['fees', 'Komisi']].map(([k, v]) => `<button onclick="salesTab='${k}';drawSales()" class="${btn} ${salesTab === k ? 'bg-brand-600 text-white' : 'bg-white border border-slate-200'}">${v}</button>`).join('')}
+          ${salesTab !== 'fees' ? `<button onclick="salesForm('${salesTab}')" class="${btn} bg-emerald-600 text-white">+ Baru</button>` : ''}</div>
+        <p class="text-sm font-semibold">Komisi belum dibayar: ${formatRupiah(total(fees.filter(f => f.status === 'belum')))}</p>
+        ${rows.join('') || '<p class="text-sm text-slate-500">Belum ada data.</p>'}`;
+    }
+    function salesForm(kind, id) {
+      const row = salesData[kind].find(x => x.id === id) || {};
+      const opts = list => list.map(([v, l]) => [v, l]);
+      const fields = kind === 'agents' ? [
+        ['name', 'Nama sales *'], ['phone', 'No. HP'], ['area', 'Wilayah'], ['fee_new', 'Komisi per pemasangan (Rp)', 'number'],
+        ['fee_percent', 'Komisi bulanan (% dari pembayaran)', 'number'], ['fee_months', 'Berlaku untuk berapa pembayaran', 'number'],
+        ['target', 'Target pasang per bulan', 'number'], ['is_active', 'Status', opts([['true', 'Aktif'], ['false', 'Nonaktif']])]
+      ] : [
+        ['sales_id', 'Sales *', opts(salesData.agents.filter(a => a.is_active || a.id === row.sales_id).map(a => [a.id, a.name]))],
+        ['name', 'Nama calon pelanggan *'], ['phone', 'No. HP'], ['address', 'Alamat'],
+        ['status', 'Status', opts(LEAD_STATUS.map(x => [x, x]))],
+        ['customer_id', 'Data pelanggan (wajib saat terpasang)', opts([['', 'Belum ada'], ...appState.customers.map(c => [c.id, c.full_name])])],
+        ['note', 'Catatan']
+      ];
+      const cls = 'w-full min-h-[44px] px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white';
+      const root = document.createElement('div');
+      root.className = 'fixed inset-0 z-[55] bg-black/50 overflow-y-auto p-3';
+      root.innerHTML = `<form class="max-w-lg mx-auto bg-white rounded-2xl p-4 space-y-3">${fields.map(([n, l, t]) => `<label class="block text-xs font-semibold text-slate-600">${l}` +
+        (Array.isArray(t) ? `<select name="${n}" class="${cls}">${t.map(([v, x]) => `<option value="${escapeHtml(v)}" ${String(row[n] ?? '') === v ? 'selected' : ''}>${escapeHtml(x)}</option>`).join('')}</select>`
+          : `<input name="${n}" type="${t || 'text'}" ${n === 'name' ? 'required' : ''} ${t ? 'min="0" step="any"' : ''} value="${escapeHtml(row[n] ?? (t ? 0 : ''))}" class="${cls}">`) + '</label>').join('')}
+        <div class="grid grid-cols-2 gap-2"><button type="button" data-x class="min-h-[44px] rounded-xl bg-slate-100 font-semibold">Batal</button>
+        <button class="min-h-[44px] rounded-xl bg-brand-600 text-white font-semibold">Simpan</button></div></form>`;
+      root.querySelector('[data-x]').onclick = () => root.remove();
+      root.querySelector('form').onsubmit = async ev => {
+        ev.preventDefault();
+        const data = Object.fromEntries(new FormData(ev.target));
+        if (kind === 'leads' && !data.sales_id) return showToast('Tambahkan data sales lebih dulu.', 'error');
+        if ('customer_id' in data) data.customer_id ||= null;
+        const table = kind === 'agents' ? 'sales_agents' : 'sales_leads';
+        const { error } = await (id ? db.from(table).update(data).eq('id', id) : db.from(table).insert(data));
+        if (error) return showToast(error.message, 'error');
+        root.remove();
+        showToast('Tersimpan', 'success');
+        await renderSales();
+      };
+      document.body.appendChild(root);
+    }
+    async function paySales(id) {
+      const due = salesData.fees.filter(f => f.sales_id === id && f.status === 'belum');
+      const sum = due.reduce((n, f) => n + Number(f.amount), 0);
+      if (!await askConfirm({ title: 'Bayar komisi', message: `Tandai ${due.length} komisi (${formatRupiah(sum)}) sudah dibayar?`, okText: 'Ya, Dibayar' })) return;
+      const { error } = await db.from('sales_commissions').update({ status: 'dibayar', paid_at: new Date().toISOString() }).in('id', due.map(f => f.id));
+      if (error) return showToast(error.message, 'error');
+      await writeActivityLog('PAY_COMMISSION', 'sales_commissions', id, { amount: sum, count: due.length });
+      await renderSales();
+    }
+    {
+      const view = document.createElement('div');
+      view.id = 'view-sales';
+      view.className = 'view-section hidden space-y-3';
+      document.getElementById('view-bills').after(view);
+      const prev = document.querySelector('[data-nav="layanan"]');
+      const nav = prev.cloneNode(true);
+      nav.dataset.nav = 'sales';
+      nav.setAttribute('onclick', "navigateTo('sales')");
+      const walk = document.createTreeWalker(nav, NodeFilter.SHOW_TEXT);
+      let t;
+      while ((t = walk.nextNode())) if (t.textContent === 'Layanan Koneksi') t.textContent = 'Sales & Komisi';
+      prev.after(nav);
+    }
 
     // PWA
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.warn);
