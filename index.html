@@ -218,10 +218,7 @@
         <button onclick="refreshAllData()" aria-label="Sinkronkan Data" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 rounded-xl transition" title="Sinkronkan Supabase">
           <i data-lucide="refresh-cw" class="w-5 h-5"></i>
         </button>
-        <button id="mobile-quick-add-btn" onclick="handleMobileQuickAdd()" class="min-h-[44px] px-3.5 py-2 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white text-xs font-semibold rounded-xl shadow-sm flex items-center gap-1.5 transition">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span id="mobile-quick-add-label">Tambah</span>
-        </button>
+
       </div>
     </header>
 
@@ -302,7 +299,7 @@
           <span id="badge-technicians" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0</span>
         </button>
         <button onclick="navigateTo('devices')" data-nav="devices" class="nav-item w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium transition">
-          <span class="flex items-center gap-3"><i data-lucide="cpu" class="w-4 h-4 shrink-0"></i>Manage Perangkat</span>
+          <span class="flex items-center gap-3"><i data-lucide="cpu" class="w-4 h-4 shrink-0"></i> Managemen Perangkat/Alat</span>
           <span id="badge-devices" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0</span>
         </button>
 
@@ -1057,6 +1054,7 @@
                 <option value="ODC">ODC</option>
                 <option value="ODP">ODP</option>
                 <option value="Tiang">Tiang</option>
+                <option value="Kabel">Kabel</option>
               </select>
             </div>
             <div>
@@ -1897,6 +1895,7 @@
       const container = document.getElementById('edit-modal-fields');
       container.innerHTML = config.fields.map(f => {
         const spanClass = f.fullWidth ? 'sm:col-span-2' : '';
+        if (f.type === 'net') return `<div class="sm:col-span-2">${netHtml(true)}</div>`;
         if (f.type === 'location') {
           const box = 'flex-1 min-w-[120px] min-h-[42px] px-3 py-2 border border-slate-200 rounded-xl bg-slate-50';
           return `<div class="sm:col-span-2"><label class="block font-semibold text-slate-700 mb-1">${escapeHtml(f.label)}</label>
@@ -1963,6 +1962,8 @@
         showToast(`Gagal memperbarui ${ctx.table}: ${error.message}`, 'error');
         return;
       }
+
+      if (ctx.after && !(await ctx.after())) return;
 
       await writeActivityLog(`UPDATE_${ctx.table.toUpperCase()}`, ctx.table, ctx.id, payload);
 
@@ -2205,45 +2206,8 @@
       if (!card) return;
       card.classList.toggle('hidden');
     }
-
-    function handleMobileQuickAdd() {
-      const map = {
-        dashboard: () => navigateTo(getEffectiveRole() === 'kasir' ? 'bills' : 'customers'),
-        customers: () => {
-          const el = document.getElementById('form-card-customer');
-          if (el) el.classList.remove('hidden');
-        },
-        packages: () => {
-          const el = document.getElementById('form-card-package');
-          if (el) el.classList.remove('hidden');
-        },
-        bills: () => {
-          const el = document.getElementById('form-card-bill');
-          if (el) el.classList.remove('hidden');
-        },
-        payments: () => {
-          const el = document.getElementById('form-card-payment');
-          if (el) el.classList.remove('hidden');
-        },
-        tickets: () => {
-          const el = document.getElementById('form-card-ticket');
-          if (el) el.classList.remove('hidden');
-        },
-        technicians: () => {
-          const el = document.getElementById('form-card-technician');
-          if (el) el.classList.remove('hidden');
-        },
-        devices: () => {
-          const el = document.getElementById('form-card-device');
-          if (el) el.classList.remove('hidden');
-        },
-        users: () => toggleFormCard('form-card-staff')
-      };
-      const fn = map[appState.activeView];
-      if (fn) fn();
-    }
-
-    function navigateTo(viewName) {
+	
+	function navigateTo(viewName) {
       appState.activeView = viewName;
       document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
       const targetSec = document.getElementById(`view-${viewName}`);
@@ -2403,7 +2367,7 @@
       set('employee_code', nextCode(appState.technicians, 'employee_code', 'TECH-', 2));
       const select = document.querySelector('select[name="device_type"]');
       if (!select) return;
-      const short = { Router: 'RTR', ONT: 'ONT', OLT: 'OLT', Switch: 'SW', 'Access Point': 'AP', ODC: 'ODC', ODP: 'ODP', Splitter: 'SPL', Tiang: 'TG' }[select.value] || 'DEV';
+      const short = { Router: 'RTR', ONT: 'ONT', OLT: 'OLT', Switch: 'SW', 'Access Point': 'AP', ODC: 'ODC', ODP: 'ODP', Splitter: 'SPL', Tiang: 'TG', Kabel: 'KBL' }[select.value] || 'DEV';
       set('device_code', nextCode(appState.devices, 'device_code', `DEV-${short}-`, 3));
       select.onchange = fillCodes;
     }
@@ -2584,9 +2548,13 @@
       ]);
     }
 
-    function editCustomerModal(id) {
+    async function editCustomerModal(id) {
       const c = appState.customers.find(x => x.id === id);
-      if (!c) return;
+      if (!c || !isAdminRole()) return;
+      const { data: conns, error } = await db.from('customer_connections').select('*').eq('customer_id', id);
+      if (error) return showToast(`Gagal memuat koneksi: ${error.message}`, 'error');
+      const ont = [...appState.devices].filter(d => d.customer_id === id && d.device_type === 'ONT').sort((x, y) => x.id.localeCompare(y.id))[0] || {};
+      let net;
       openEditModal({
         table: 'customers',
         id: c.id,
@@ -2599,24 +2567,60 @@
             name: 'package_id', label: 'Paket Internet', type: 'select', value: c.package_id || '',
             options: [{ value: '', label: '-- Pilih Paket --' }, ...appState.packages.map(p => ({ value: p.id, label: p.name }))]
           },
-          { name: 'pppoe_username', label: 'Username PPPoE', value: c.pppoe_username || '' },
+          { type: 'net' },
           { name: 'area_zone', label: 'Zona / Area', value: c.area_zone || '' },
           { name: 'billing_day', label: 'Tanggal Tagih (1-28)', type: 'number', value: c.billing_day || 1 },
+          { name: 'status', label: 'Status', type: 'select', value: c.status, options: [['active', 'Active (Aktif)'], ['pending_install', 'Pending Install'], ['suspended', 'Suspended (Isolir)'], ['terminated', 'Terminated']].map(([value, label]) => ({ value, label })) },
           { name: 'address', label: 'Alamat *', value: c.address, required: true, fullWidth: true },
           { type: 'location', label: 'Lokasi di Peta', lat: c.latitude, lng: c.longitude }
         ],
-        buildPayload: (fd) => ({
-          full_name: fd.get('full_name').trim(),
-          phone: fd.get('phone').trim(),
-          package_id: fd.get('package_id') || null,
-          pppoe_username: fd.get('pppoe_username').trim() || null,
-          area_zone: fd.get('area_zone').trim() || null,
-          billing_day: Number(fd.get('billing_day') || 1),
-          address: fd.get('address').trim(),
-          latitude: fd.get('latitude') ? Number(fd.get('latitude')) : null,
-          longitude: fd.get('longitude') ? Number(fd.get('longitude')) : null
-        })
+        buildPayload: (fd) => {
+          const input = Object.fromEntries(fd);
+          net = netRead(input);
+          // pelanggan lama yang belum punya jenis koneksi tetap bisa diedit datanya
+          const untouched = !net.connections.length && !conns.length && !c.connection_type && !c.pppoe_username;
+          if (net.error && !untouched) { showToast(net.error, 'error'); return null; }
+          net = untouched ? null : { ...input, connections: net.connections, compat: net.compat };
+          return {
+            full_name: input.full_name.trim(),
+            phone: input.phone.trim(),
+            package_id: input.package_id || null,
+            area_zone: input.area_zone.trim() || null,
+            billing_day: Number(input.billing_day || 1),
+            status: input.status,
+            address: input.address.trim(),
+            latitude: input.latitude ? Number(input.latitude) : null,
+            longitude: input.longitude ? Number(input.longitude) : null,
+            ...(net ? net.compat : {})
+          };
+        },
+        after: async () => {
+          if (!net) return true;
+          const { error } = await db.rpc('update_customer_network', { p_customer: id, p: net });
+          if (error) showToast(`Data pelanggan tersimpan, tetapi koneksi/perangkat gagal: ${error.message}`, 'error');
+          return !error;
+        }
       });
+      fillNetForm(document.getElementById('edit-modal-form'), c, conns, ont);
+    }
+
+    async function fillNetForm(form, c, conns, ont) {
+      const set = (name, value) => { if (form.elements[name]) form.elements[name].value = String(value ?? '').replace(/\/32$/, ''); };
+      const fallback = c.connection_type || (c.pppoe_username ? 'pppoe' : '');
+      const list = conns.length ? conns : fallback ? [{ type: fallback, username: c.pppoe_username, ip_address: c.ip_address, mac_address: c.mac_address }] : [];
+      list.forEach(x => {
+        form.elements['conn_' + x.type].checked = true;
+        if (x.type === 'pppoe' || x.type === 'hotspot') { set(x.type + '_user', x.username); set(x.type + '_pass', x.password); }
+        if (x.type === 'pppoe') set('pppoe_ip', x.ip_address);
+        if (x.type === 'static') { set('static_ip', x.ip_address); set('static_gw', x.gateway); set('static_mask', x.netmask); }
+        if (x.type === 'dhcp') { set('dhcp_mac', x.mac_address); set('dhcp_ip', x.ip_address); }
+      });
+      // password lama boleh kosong saat edit
+      ['pppoe_pass', 'hotspot_pass'].forEach(n => { form.elements[n].required = false; });
+      ['brand', 'model', 'serial_number', 'rx_power_dbm', 'pon_type'].forEach(k => set(k, ont[k]));
+      await syncNet(form, {});
+      set('odp_id', ont.odp_id);
+      set('splitter_id', ont.splitter_id);
     }
 
     function renderCustomers() {
@@ -2931,6 +2935,11 @@
       } finally {
         payingBills.delete(billId);
       }
+    }
+
+    function autoFillPaymentAmount(billId) {
+      const b = appState.bills.find(x => x.id === billId);
+      document.getElementById('payment-amount-input').value = b ? Math.max(0, Number(b.total_amount || 0) - Number(b.paid_amount || 0)) : '';
     }
 
     async function handleCreatePayment(e) {
@@ -3644,7 +3653,8 @@
         ['MAC Address', d.mac_address || '-'],
         ['IP / Host Router', d.ip_address || '-'],
         ['Pelanggan', cust ? `${cust.full_name} (${cust.customer_code})` : 'Infrastruktur / Gudang'],
-        ['Status', d.status]
+        ['Status', d.status],
+        ...(d.device_type === 'Kabel' ? [['Rincian kabel', devInfo(d)], ['Urutan warna core', coreColors(d.attrs?.jumlah_core)], ['Core terpakai', d.attrs?.core_terpakai || '-']] : [])
       ]);
     }
 
@@ -3769,7 +3779,7 @@
               <div>IP: ${escapeHtml(d.ip_address || '-')}</div>
               <div>SN: ${escapeHtml(d.serial_number || '-')} • MAC: ${escapeHtml(d.mac_address || '-')}</div>
             </td>
-            <td class="px-4 py-3.5 text-slate-700">${escapeHtml(cust?.full_name || 'Gudang / Infrastruktur')}</td>
+            <td class="px-4 py-3.5 text-slate-700">${escapeHtml(cust?.full_name || 'Gudang / Infrastruktur')}<div class="text-[11px] text-slate-500">${escapeHtml(devInfo(d))}</div></td>
             <td class="px-4 py-3.5">${renderStatusBadge(d.status)}</td>
             <td class="px-4 py-3.5 text-right">
               ${renderActionButtons({
@@ -4973,25 +4983,6 @@
       if (d.connection_type === 'dhcp' && !d.mac_address) return 'MAC Address wajib diisi untuk DHCP.';
       return '';
     }
-    function editConnModal(id) {
-      const c = appState.customers.find(x => x.id === id);
-      if (!c || !isAdminRole()) return;
-      openEditModal({
-        table: 'customers', id, title: `Koneksi: ${c.full_name}`,
-        fields: [
-          { name: 'connection_type', label: 'Jenis Koneksi *', type: 'select', value: c.connection_type || 'pppoe', options: Object.entries(CONN).map(([value, label]) => ({ value, label })) },
-          { name: 'pppoe_username', label: 'Username (PPPoE / Hotspot)', value: c.pppoe_username || '' },
-          { name: 'ip_address', label: 'IP Address (Static)', value: c.ip_address || '' },
-          { name: 'mac_address', label: 'MAC Address (DHCP)', value: c.mac_address || '' }
-        ],
-        buildPayload: fd => {
-          const d = Object.fromEntries(['connection_type', 'pppoe_username', 'ip_address', 'mac_address'].map(k => [k, fd.get(k).trim() || null]));
-          const err = connError(d);
-          if (err) { showToast(err, 'error'); return null; }
-          return d;
-        }
-      });
-    }
     function setConnFilter(v) { connFilter = v; renderLayanan(); }
     function renderLayanan() {
       const all = appState.customers.filter(c => c.status !== 'terminated');
@@ -5002,7 +4993,7 @@
         '</div><div class="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100">' +
         (all.filter(c => match(c, connFilter)).map(c => `<div class="flex justify-between items-center gap-2 p-3 text-sm"><div class="min-w-0"><p class="font-semibold truncate">${escapeHtml(c.full_name)}</p>
           <p class="text-xs text-slate-500 break-all">${escapeHtml([CONN[c.connection_type] || 'Belum diatur', c.pppoe_username, c.ip_address, c.mac_address].filter(Boolean).join(', '))}</p></div>
-          ${isAdminRole() ? `<button onclick="editConnModal('${c.id}')" class="min-h-[44px] px-4 rounded-xl bg-slate-100 font-semibold">Atur</button>` : ''}</div>`).join('') || '<p class="p-4 text-sm text-slate-500">Tidak ada pelanggan.</p>') + '</div>';
+          ${isAdminRole() ? `<button onclick="editCustomerModal('${c.id}')" class="min-h-[44px] px-4 rounded-xl bg-slate-100 font-semibold">Atur</button>` : ''}</div>`).join('') || '<p class="p-4 text-sm text-slate-500">Tidak ada pelanggan.</p>') + '</div>';
     }
 
     // ISIAN KONEKSI mengikuti centang
@@ -5049,7 +5040,7 @@
     document.addEventListener('reset', e => setTimeout(() => syncNet(e.target)));
 
     // DATA PERANGKAT: isian mengikuti jenis
-    const DEV_TYPES = ['Router', 'ONT', 'OLT', 'Switch', 'Access Point', 'Splitter', 'ODC', 'ODP', 'Tiang'];
+    const DEV_TYPES = ['Router', 'ONT', 'OLT', 'Switch', 'Access Point', 'Splitter', 'ODC', 'ODP', 'Tiang', 'Kabel'];
     const DEV_PARENT = { ODC: ['OLT'], ODP: ['ODC', 'Splitter'], Splitter: ['ODC', 'ODP'], ONT: ['ODP'] };
     const opt = list => [['', 'Belum dipilih'], ...list.map(x => [x, x])];
     const byType = types => [['', 'Belum dipilih'], ...appState.devices.filter(d => types.includes(d.device_type)).map(d => [d.id, [d.device_code, d.location_note].filter(Boolean).join(' - ')])];
@@ -5065,10 +5056,17 @@
       ['pon_type', 'Jenis PON', ['ONT'], () => opt(['GPON', 'EPON', 'XPON'])], ['rx_power_dbm', 'Redaman (dBm)', ['ONT']],
       ['material', 'Bahan tiang', ['Tiang'], () => opt(['Beton', 'Besi', 'Bambu', 'Kayu'])], ['tinggi_m', 'Tinggi (meter)', ['Tiang']],
       ['pemilik', 'Kepemilikan', ['Tiang'], () => opt(['Milik sendiri', 'PLN', 'Telkom', 'Sewa / pihak lain'])], ['no_pemilik', 'Nomor tiang dari pemilik', ['Tiang']],
-      ['kondisi', 'Kondisi', ['Tiang'], () => opt(['Baik', 'Miring', 'Keropos / rusak', 'Perlu diganti'])],
-      ['tanggal_pasang', 'Tanggal pasang', ['Tiang']], ['catatan', 'Catatan (kabel, akses, izin)', ['Tiang']]
+      ['kondisi', 'Kondisi', ['Tiang', 'Kabel'], () => opt(['Baik', 'Miring', 'Keropos / rusak', 'Perlu diganti'])],
+      ['tanggal_pasang', 'Tanggal pasang', ['Tiang', 'Kabel']], ['catatan', 'Catatan (kabel, akses, izin)', ['Tiang', 'Kabel']],
+      ['jenis_kabel', 'Jenis kabel', ['Kabel'], () => opt(['KU - Kabel Udara', 'KT - Kabel Tanah', 'Duct', 'Drop core', 'Patch cord'])],
+      ['jumlah_core', 'Jumlah core', ['Kabel'], () => opt(['1', '2', '4', '6', '8', '12', '24', '48', '96', '144', '288'])],
+      ['warna', 'Warna selubung luar', ['Kabel'], () => opt(['Hitam', 'Putih', 'Kuning', 'Oranye', 'Biru', 'Aqua'])],
+      ['core_terpakai', 'Core terpakai (mis. 1 biru, 2 oranye)', ['Kabel']],
+      ['dari', 'Dari perangkat', ['Kabel'], () => byType(['OLT', 'ODC', 'ODP', 'Splitter', 'Tiang'])],
+      ['ke', 'Ke perangkat', ['Kabel'], () => byType(['ODC', 'ODP', 'Splitter', 'Tiang', 'ONT'])],
+      ['panjang_m', 'Panjang bentang (meter)', ['Kabel']], ['jalur', 'Titik jalur (diisi dari peta)', ['Kabel']]
     ];
-    const DEV_ATTRS = ['material', 'tinggi_m', 'pemilik', 'no_pemilik', 'kondisi', 'tanggal_pasang', 'catatan'];
+    const DEV_ATTRS = ['material', 'tinggi_m', 'pemilik', 'no_pemilik', 'kondisi', 'tanggal_pasang', 'catatan', 'jenis_kabel', 'jumlah_core', 'warna', 'core_terpakai', 'dari', 'ke', 'panjang_m', 'jalur'];
     const DEV_NUM = ['latitude', 'longitude', 'parent_port', 'capacity', 'rx_power_dbm'];
     const DEV_OLD = { ip_address: ['Router', 'OLT', 'Switch', 'Access Point'], mac_address: ['Router', 'ONT', 'Switch', 'Access Point'], serial_number: ['Router', 'ONT', 'OLT', 'Switch', 'Access Point'], customer_id: ['Router', 'ONT', 'Switch', 'Access Point'] };
     function devExtra(fd) {
@@ -5078,7 +5076,7 @@
         if (DEV_ATTRS.includes(k)) { if (v) attrs[k] = v; }
         else out[k] = v === '' ? null : DEV_NUM.includes(k) ? Number(v.replace(',', '.')) : v;
       });
-      if (type === 'Tiang') out.attrs = attrs;
+      if (type === 'Tiang' || type === 'Kabel') out.attrs = attrs;
       return out;
     }
     function withDevExtra(cfg) {
@@ -5097,9 +5095,21 @@
         form.elements.latitude.closest('div').parentElement.insertAdjacentHTML('beforeend', DEV_MAP_HTML);
         devMap(form);
       }, 50);
+      if (d.device_type === 'Kabel') setTimeout(() => {
+        const form = document.getElementById('edit-modal-form');
+        if (!form?.elements.jalur) return;
+        form.querySelector('[data-pathmap]')?.parentElement.remove();
+        form.elements.jalur.closest('div').parentElement.insertAdjacentHTML('beforeend', PATH_HTML);
+        pathMap(form);
+      }, 50);
       return { ...cfg, fields, buildPayload: fd => ({ ...cfg.buildPayload(fd), ...(fd.has('mac_address') ? { mac_address: fd.get('mac_address').trim() || null } : {}), ...devExtra(fd) }) };
     }
     function devInfo(d) {
+      if (d.device_type === 'Kabel') {
+        const a = d.attrs || {}, code = id => appState.devices.find(x => x.id === id)?.device_code || '?';
+        return [a.jenis_kabel, a.jumlah_core && `${a.jumlah_core} core`, a.warna && `selubung ${a.warna}`,
+          (a.dari || a.ke) && `${code(a.dari)} ke ${code(a.ke)}`, a.panjang_m && `${a.panjang_m} m`, d.location_note, a.kondisi].filter(Boolean).join(', ');
+      }
       const parent = appState.devices.find(x => x.id === d.parent_id);
       const used = appState.devices.filter(x => x.parent_id === d.id).length;
       return [d.location_note, parent && `induk ${parent.device_code}${d.parent_port ? ' port ' + d.parent_port : ''}`,
@@ -5117,8 +5127,9 @@
         `<label class="text-xs font-semibold text-slate-600">${label}` + (options
           ? `<select name="${name}" class="${cls}">${options(type).map(([v, l]) => `<option value="${escapeHtml(v)}">${escapeHtml(l)}</option>`).join('')}</select>`
           : `<input name="${name}" ${name === 'tanggal_pasang' ? 'type="date"' : ''} class="${cls}">`) + '</label>').join('') +
-        (DEV_MAP_TYPES.includes(type) ? DEV_MAP_HTML : '');
+        (DEV_MAP_TYPES.includes(type) ? DEV_MAP_HTML : type === 'Kabel' ? PATH_HTML : '');
       devMap(form);
+      pathMap(form);
     }
     const DEV_MAP_HTML = `<div class="col-span-full sm:col-span-2 lg:col-span-4" style="isolation:isolate">
       <p class="text-xs text-slate-500 mb-1">Ketuk peta untuk menaruh pin, lalu geser ke posisi yang tepat.</p>
@@ -5160,6 +5171,77 @@
       form.addEventListener('focusin', () => { if (!box.childElementCount) syncDeviceForm(); });
       form.addEventListener('reset', () => setTimeout(syncDeviceForm));
     }
+
+    // KABEL: warna core (standar TIA-598) dan jalur bentang di peta
+    function coreColors(n) {
+      const c = ['Biru', 'Oranye', 'Hijau', 'Coklat', 'Abu-abu', 'Putih', 'Merah', 'Hitam', 'Kuning', 'Ungu', 'Pink', 'Toska'];
+      n = Number(n);
+      if (!n) return '-';
+      const list = c.slice(0, Math.min(n, 12)).map((x, i) => `${i + 1} ${x}`).join(', ');
+      return n > 12 ? `${Math.ceil(n / 12)} tube @12 core (warna tube dan core: ${list})` : list;
+    }
+    const PATH_HTML = `<div class="col-span-full sm:col-span-2 lg:col-span-4" style="isolation:isolate">
+      <p class="text-xs text-slate-500 mb-1">Ketuk peta berurutan mengikuti jalur kabel. Panjang dihitung otomatis (belum termasuk kendur dan cadangan).</p>
+      <div data-pathmap class="rounded-xl border border-slate-200" style="height:320px"></div>
+      <div class="grid grid-cols-2 gap-2 mt-2"><button type="button" data-undo class="min-h-[44px] rounded-xl bg-slate-100 text-sm font-semibold">Hapus titik terakhir</button>
+      <button type="button" data-clear class="min-h-[44px] rounded-xl bg-slate-100 text-sm font-semibold">Hapus jalur</button></div></div>`;
+    async function pathMap(form) {
+      const el = form.querySelector('[data-pathmap]');
+      if (!el || el.dataset.ready) return;
+      el.dataset.ready = '1';
+      try { await loadLeaflet(); } catch (err) { return showToast(err.message, 'error'); }
+      const input = form.elements.jalur;
+      input.readOnly = true;
+      let points = [];
+      try { points = JSON.parse(input.value || '[]'); } catch { /* jalur lama rusak: mulai kosong */ }
+      const map = L.map(el).setView(points[0] || [1.0456, 104.0305], points[0] ? 16 : 13);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+      // tiang dan titik jaringan yang sudah didata tampil sebagai patokan
+      appState.devices.filter(d => d.latitude && d.longitude).forEach(d => L.circleMarker([d.latitude, d.longitude], { radius: 5, color: '#1d4ed8', interactive: false }).addTo(map));
+      const line = L.polyline(points, { color: '#dc2626', weight: 4 }).addTo(map);
+      const dots = L.layerGroup().addTo(map);
+      const draw = () => {
+        line.setLatLngs(points);
+        dots.clearLayers();
+        points.forEach(p => L.circleMarker(p, { radius: 4, color: '#dc2626', fillOpacity: 1 }).addTo(dots));
+      };
+      const changed = () => {
+        draw();
+        input.value = points.length ? JSON.stringify(points) : '';
+        const meters = points.slice(1).reduce((n, p, i) => n + map.distance(points[i], p), 0);
+        form.elements.panjang_m.value = meters ? Math.round(meters) : '';
+      };
+      draw();
+      map.on('click', ev => { points.push([+ev.latlng.lat.toFixed(6), +ev.latlng.lng.toFixed(6)]); changed(); });
+      form.querySelector('[data-undo]').onclick = () => { points.pop(); changed(); };
+      form.querySelector('[data-clear]').onclick = () => { points = []; changed(); };
+      new ResizeObserver(() => map.invalidateSize()).observe(el);
+    }
+
+    // PENCARIAN NAMA PELANGGAN DI DROPDOWN
+    ['select-bill-customer', 'select-payment-bill'].forEach(id => {
+      const select = document.getElementById(id);
+      const search = document.createElement('input');
+      search.type = 'search';
+      search.placeholder = 'Cari nama pelanggan...';
+      search.setAttribute('aria-label', 'Cari nama pelanggan');
+      search.autocomplete = 'off';
+      search.className = 'w-full min-h-[44px] px-3 py-2 mb-2 text-sm border border-slate-200 rounded-xl';
+      select.before(search);
+      let all = null;
+      const restore = () => { if (all) { select.replaceChildren(...all); all = null; } };
+      search.addEventListener('input', () => {
+        const q = search.value.trim().toLowerCase();
+        all ??= [...select.options];
+        if (!q) { restore(); select.value = ''; return; }
+        const hits = all.filter(o => o.value && o.textContent.toLowerCase().includes(q));
+        select.replaceChildren(new Option(hits.length ? `${hits.length} hasil, pilih di sini` : 'Tidak ditemukan', ''), ...hits);
+        select.value = hits.length === 1 ? hits[0].value : '';
+        if (hits.length === 1) select.dispatchEvent(new Event('change'));
+      });
+      search.addEventListener('keydown', ev => { if (ev.key === 'Enter') ev.preventDefault(); });
+      select.form.addEventListener('reset', () => { restore(); search.value = ''; });
+    });
 
     // PWA
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.warn);
